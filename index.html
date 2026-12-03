@@ -59,6 +59,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .mirR{flex:1;min-width:0;display:flex;flex-direction:column}#mirList{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;max-height:240px;overflow:auto;padding:2px}
 .mitem{display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;column-gap:8px;text-align:left;background:#fff;border-radius:12px;padding:6px 8px;box-shadow:inset 0 0 0 2px rgba(27,36,51,.12)}
 .mitem i{grid-row:1/3;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(27,36,51,.25);align-self:center}.mitem b{font-size:14px;line-height:1.15}.mitem span{font-size:12px;opacity:.7}
+.mitem.worn{box-shadow:inset 0 0 0 3px var(--teal)}.mitem.worn span{color:var(--teal);font-weight:800;opacity:1}#mirReset{background:#fff}
 .mitem.on{box-shadow:inset 0 0 0 3px var(--gold),0 3px 0 rgba(27,36,51,.15);background:#fff8e1}
 .mirBuy{margin-top:auto;padding-top:8px}.mirBuy b{display:block;font-size:18px}.mirBuy span{font-size:14px;opacity:.75}.mirBtns{display:flex;gap:8px;margin-top:8px}.mirBtns button{flex:1}
 @media (orientation:portrait){.mirbox{flex-direction:column;align-items:stretch}.mirL{align-items:center}#mirC{width:150px;height:225px}#mirList{max-height:150px}}
@@ -235,7 +236,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
       <button class="big" id="bNew" disabled>Memuat kota…</button>
       <button class="big alt" id="bCont" style="display:none">Lanjutkan</button>
     </div>
-    <button class="big alt" id="bInstall" style="display:none;margin-top:8px">Pasang ke layar utama</button>
+    <button class="big alt" id="bInstall" style="display:none;margin-top:8px">Install dulu yuk</button>
     <div class="how" id="iosHint" style="display:none">Di iPhone: ketuk tombol Bagikan lalu pilih "Tambahkan ke Layar Utama".</div>
     <label class="chk"><input type="checkbox" id="lq"> Mode hemat (tanpa bayangan dan garis tepi, lebih ringan di HP lama)</label>
     <div class="how" id="startMsg">Joystick kiri untuk jalan (dorong penuh untuk lari). Geser layar untuk memutar kamera, cubit dua jari atau tombol + / − untuk zoom. Tombol kuning untuk masuk tempat atau ngobrol. Nyalakan suara HP. Di laptop: WASD, Shift lari, E aksi, F motor, M peta, scroll untuk zoom.</div>
@@ -263,6 +264,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
     <button class="pbtn" id="saveNow">Simpan sekarang</button>
     <div class="prow"><button class="pbtn" id="copyCode">Salin kode simpanan</button><button class="pbtn" id="loadCode">Muat dari kode</button></div>
     <textarea id="codeBox" placeholder="Tempel kode simpanan di sini, lalu ketuk Muat dari kode"></textarea>
+    <button class="pbtn" id="exitGame">Keluar game</button>
     <button class="close" data-close="snd">Tutup</button>
   </div>
   <div id="tr">
@@ -297,7 +299,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
    <div class="mirRot"><button id="mirL" aria-label="Putar kiri">⟲</button><span id="mirView">Depan</span><button id="mirR" aria-label="Putar kanan">⟳</button></div></div>
   <div class="mirR"><h2 id="mirT">Ruang pas</h2><div class="sub" id="mirSub"></div><div id="mirTabs" class="chips"></div><div id="mirList"></div>
    <div class="mirBuy"><b id="mirName"></b><span id="mirPrice"></span></div>
-   <div class="mirBtns"><button class="big alt" id="mirNo">Tutup</button><button class="big" id="mirOk">Beli & pakai</button></div></div>
+   <div class="mirBtns"><button class="big alt" id="mirNo">Tutup</button><button class="big alt" id="mirReset">Lepas semua</button><button class="big" id="mirOk">Beli & pakai</button></div></div>
 </div></div>
 
 <div id="furn" class="modal"><div class="sheet card fbox">
@@ -680,7 +682,8 @@ function drawPose(g,o,view,f){
  const hy=50+bob,ty=78+bob,hc=o.hc,skin=o.skin,eye=o.eye||'#5b3a29',hij=o.hair==='hijab';
  // rambut belakang panjang
  if(o.hair==='long'){if(front)RR(g,cx-30,hy-6,60,64,24,hc);if(side)RR(g,cx-30,hy-6,26,58,12,hc)}
- if(o.hair==='pony'&&side){E(g,cx-29,hy+10,8,15,hc)}
+ if((o.hair==='pony'||o.hair==='twin')&&side){E(g,cx-29,hy+10,8,15,hc)}
+ if(o.hair==='twin'&&front){E(g,cx-37,hy+16,8,17,hc);E(g,cx+37,hy+16,8,17,hc)}
  if(hij&&!back)RR(g,cx-31,hy-4,62,46,24,hc);
  // kaki
  const lc=o.skirt?skin:o.pants;
@@ -699,21 +702,25 @@ function drawPose(g,o,view,f){
  else for(const s of [-1,1]){const ay=ty+2+(sit?-2:s*sw*2.5),ax=cx+s*20-4.5;RR(g,ax,ay,9,20,4.5,o.shirt);E(g,ax+4.5,ay+22,4.5,4.5,skin)}
  // kepala
  if(front&&!hij){E(g,cx-28,hy+5,5,7,skin);E(g,cx+28,hy+5,5,7,skin)}
- if(front&&(o.hair==='bob'||o.hair==='pony'||o.hair==='bun'))RR(g,cx-33,hy-6,66,38,16,hc);
+ if(front&&(o.hair==='bob'||o.hair==='pony'||o.hair==='bun'||o.hair==='twin'))RR(g,cx-33,hy-6,66,38,16,hc);
  if(hij){if(front){E(g,cx,hy-1,32,31,hc);E(g,cx,hy+5,22,23,skin)}else if(side){E(g,cx-2,hy-1,31,31,hc);E(g,cx+12,hy+5,15,22,skin)}else{RR(g,cx-32,hy-30,64,72,28,hc)}}
  else{if(side)E(g,cx+2,hy,28,28,skin);else E(g,cx,hy,29,28,skin)}
  // rambut atas
- const H=o.hair;
- if(back&&!hij){E(g,cx,hy-3,31,30,hc);if(H==='long')RR(g,cx-30,hy,60,54,22,hc);if(H==='pony')E(g,cx,hy+22,8,15,hc);if(H==='bun')E(g,cx,hy-32,10,9,hc);
+ const CAPD=!hij&&(o.hair==='cap'||!!o.capOn||(!!o.cos&&typeof COS!=='undefined'&&!!COS[o.cos]&&['straw','helmet','bluehood','elf'].includes(COS[o.cos].head)));
+ const H=CAPD?({spiky:'buzz',cap:'buzz',short:'buzz',side:'buzz',fringe:'buzz',buzz:'buzz',bun:'bob',pony:'bob'})[o.hair]||o.hair:o.hair;
+ if(back&&!hij){E(g,cx,hy-3,31,30,hc);if(H==='long')RR(g,cx-30,hy,60,54,22,hc);if(H==='pony')E(g,cx,hy+22,8,15,hc);if(H==='twin'){E(g,cx-34,hy+20,8,16,hc);E(g,cx+34,hy+20,8,16,hc)}if(H==='bun')E(g,cx,hy-32,10,9,hc);
   g.beginPath();g.moveTo(cx-12,hy-20);g.quadraticCurveTo(cx-8,hy,cx-14,hy+18);g.moveTo(cx+10,hy-22);g.quadraticCurveTo(cx+14,hy,cx+9,hy+20);g.stroke()}
  else if(!hij){
   if(side){const top=H==='spiky'||H==='cap'?[cx-28,hy+8,cx-31,hy-10,cx-26,hy-26,cx-18,hy-40,cx-10,hy-31,cx-2,hy-44,cx+6,hy-32,cx+18,hy-38,cx+22,hy-26,cx+30,hy-12,cx+31,hy-4,cx+22,hy-8,cx+20,hy+2,cx+12,hy-6,cx+4,hy-8,cx-6,hy+2,cx-14,hy+16]:[cx-28,hy+12,cx-32,hy-8,cx-24,hy-26,cx-6,hy-32,cx+14,hy-30,cx+28,hy-18,cx+32,hy-4,cx+24,hy-6,cx+16,hy-2,cx+8,hy-10,cx-2,hy+2,cx-12,hy+18];
-   if(H==='long'||H==='bob'||H==='pony'||H==='bun')top.splice(top.length-2,2,cx-14,hy+26);poly(g,top,hc);if(H==='bun')E(g,cx-10,hy-30,10,9,hc)}
+   if(H==='long'||H==='bob'||H==='pony'||H==='bun'||H==='twin')top.splice(top.length-2,2,cx-14,hy+26);poly(g,top,hc);if(H==='bun')E(g,cx-10,hy-30,10,9,hc)}
   else{let p;
    if(H==='spiky'||H==='cap')p=[cx-30,hy+6,cx-34,hy-10,cx-29,hy-22,cx-20,hy-40,cx-12,hy-30,cx-3,hy-45,cx+5,hy-31,cx+17,hy-41,cx+21,hy-28,cx+31,hy-20,cx+34,hy-6,cx+31,hy+6,cx+24,hy-4,cx+17,hy+5,cx+9,hy-7,cx,hy+3,cx-9,hy-7,cx-17,hy+5,cx-24,hy-4];
+   else if(H==='side')p=[cx-30,hy+4,cx-33,hy-14,cx-22,hy-30,cx,hy-35,cx+22,hy-30,cx+33,hy-14,cx+31,hy+4,cx+26,hy-6,cx+16,hy-10,cx+4,hy-17,cx-8,hy-13,cx-18,hy-6,cx-25,hy-4];
+   else if(H==='fringe')p=[cx-32,hy+6,cx-34,hy-14,cx-22,hy-31,cx,hy-36,cx+22,hy-31,cx+34,hy-14,cx+32,hy+6,cx+29,hy-8,cx+21,hy-9,cx+13,hy-6,cx+5,hy-9,cx-3,hy-6,cx-11,hy-9,cx-19,hy-6,cx-27,hy-9];
+   else if(H==='buzz')p=[cx-29,hy,cx-31,hy-14,cx-21,hy-27,cx,hy-31,cx+21,hy-27,cx+31,hy-14,cx+29,hy,cx+23,hy-11,cx+10,hy-15,cx,hy-14,cx-10,hy-15,cx-23,hy-11];
    else if(H==='short'||H==='peci')p=[cx-30,hy+4,cx-32,hy-14,cx-22,hy-28,cx,hy-33,cx+22,hy-28,cx+32,hy-14,cx+30,hy+4,cx+24,hy-6,cx+16,hy-2,cx+8,hy-9,cx,hy-3,cx-8,hy-9,cx-16,hy-2,cx-24,hy-6];
    else p=[cx-32,hy+14,cx-33,hy-12,cx-22,hy-30,cx,hy-35,cx+22,hy-30,cx+33,hy-12,cx+32,hy+14,cx+27,hy+2,cx+24,hy-8,cx+14,hy-4,cx+6,hy-11,cx-2,hy-5,cx-10,hy-11,cx-18,hy-4,cx-26,hy-8,cx-27,hy+2];
-   poly(g,p,hc);if(H==='bun')E(g,cx,hy-34,10,9,hc);if(H==='pony'){E(g,cx+30,hy-14,6,6,'#ff6b9d')}}
+   poly(g,p,hc);if(H==='side'){g.beginPath();g.moveTo(cx+6,hy-34);g.quadraticCurveTo(cx+3,hy-24,cx+4,hy-17);g.stroke()}if(H==='twin'){E(g,cx-34,hy-2,5,5,'#ff6b9d');E(g,cx+34,hy-2,5,5,'#ff6b9d')}if(H==='bun')E(g,cx,hy-34,10,9,hc);if(H==='pony'){E(g,cx+30,hy-14,6,6,'#ff6b9d')}}
   g.save();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2.5;g.beginPath();g.moveTo(cx-14+(side?6:0),hy-24);g.quadraticCurveTo(cx-6+(side?6:0),hy-29,cx+4+(side?6:0),hy-26);g.stroke();g.restore()}
  // wajah
  if(front){for(const s of [-1,1]){const ex=cx+s*11,ey=hy+6;E(g,ex,ey,6.2,8.5,shade(eye,-0.1),false);E(g,ex,ey+1.5,3.5,5,'#1a1424',false);E(g,ex-1.8,ey-3.2,2.4,2.4,'#fff',false);E(g,ex+2,ey+3.5,1.2,1.2,'#fff',false);
@@ -727,7 +734,7 @@ function drawPose(g,o,view,f){
   if(o.glasses){g.lineWidth=2;g.strokeStyle='#3a3350';E(g,ex+1,ey,7,7,null);g.beginPath();g.moveTo(ex-6,ey-1);g.lineTo(cx-4,hy);g.stroke();g.strokeStyle=INK;g.lineWidth=3}}
  // topi
  if(H==='peci'&&!hij){if(side)RR(g,cx-24,hy-38,46,15,4,'#1b1b22');else RR(g,cx-24,hy-38,48,15,4,'#1b1b22')}
- if(H==='cap'||o.capOn){const c=o.cap||'#e63946';g.save();g.beginPath();g.ellipse(side?cx:cx,hy-16,31,20,0,Math.PI,0);g.closePath();g.fillStyle=c;g.fill();g.stroke();g.restore();
+ if(o.hair==='cap'||o.capOn){const c=o.cap||'#e63946';g.save();g.beginPath();g.ellipse(side?cx:cx,hy-16,31,20,0,Math.PI,0);g.closePath();g.fillStyle=c;g.fill();g.stroke();g.restore();
   if(front)RR(g,cx-20,hy-19,40,7,3,shade(c,-0.2));else if(side)RR(g,cx+12,hy-19,24,6,3,shade(c,-0.2));else RR(g,cx-8,hy-12,16,5,2,shade(c,-0.2))}
  if(o.cos||o.acc)cosHead(g,o,view,cx,hy);
 }
@@ -869,6 +876,12 @@ $('#sndBtn').onclick=()=>{audioInit();openPanel('snd')};
 function openPanel(id){for(const x of ['mis','snd'])$('#'+x).classList.toggle('on',x===id);busy=true;sfxTick()}
 function closePanels(){$('#mis').classList.remove('on');$('#snd').classList.remove('on');busy=false}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=e=>{e.stopPropagation();closePanels()});
+function exitGame(){save();closePanels();audioPause(true);busy=true;let b=$('#bye');
+ if(!b){b=document.createElement('div');b.id='bye';b.style.cssText='position:fixed;inset:0;z-index:99;background:#14213d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px';
+  b.innerHTML='<h2 style="margin:0;font-size:30px">Sampai jumpa!</h2><p style="margin:0;opacity:.85">Progresmu sudah tersimpan. Kamu boleh menutup halaman ini.</p><button class="big" id="byeBack">Main lagi</button>';document.body.appendChild(b);
+  $('#byeBack').onclick=()=>{b.style.display='none';busy=false;audioPause(false)}}
+ b.style.display='flex';try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{window.close()}catch(e){}}
+$('#exitGame').onclick=()=>confirmBox('Keluar dari game?','Progresmu disimpan otomatis. Kamu bisa lanjut lagi kapan saja.','Ya, keluar',exitGame);
 $('#saveNow').onclick=()=>{save();toast('Progres tersimpan di HP ini.','gold')};
 $('#copyCode').onclick=()=>{save();let code='';try{code=btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){}$('#codeBox').value=code;
  try{navigator.clipboard.writeText(code).then(()=>toast('Kode simpanan disalin. Simpan di catatan atau kirim ke HP lain.','gold'),()=>toast('Salin manual kode di kotak bawah.'))}catch(e){toast('Salin manual kode di kotak bawah.')}};
@@ -1670,10 +1683,11 @@ function findTarget(){let best=null,bd=1e9;const px=P.pos.x,pz=P.pos.z;
  const R2=$('#ride');R2.classList.remove('steal');if(riding){R2.textContent=drive.kind==='heli'?'Keluar':'Turun';R2.classList.add('on')}else{const v=nearVeh();if(v){R2.textContent=(VT[v.kind].show?'Naik ':'Masuk ')+VT[v.kind].n;R2.classList.add('on')}else{const c=!swim&&nearTraffic();if(c){R2.textContent='Rebut '+VT[c.kind].n+'!';R2.classList.add('on','steal')}else R2.classList.remove('on')}}}
 
 /* ---------------- mulai ---------------- */
+function defOutfit(w){return w?{shirt:'#f6a5c0',pants:'#5e60ce',skirt:1,batik:0,cap:null,hijab:null}:{shirt:'#ffc233',pants:'#2b3a55',skirt:0,batik:0,cap:null,hijab:null}}
 function begin(fromSave,look){S=fromSave?Object.assign(fresh(),saved):fresh();if(!fromSave){S.mis=newMissions();newWeather()}
- if(look){const w=look.g==='wanita',hij=look.hair==='hijab';S.look={g:look.g,hair:hij?'long':look.hair,hc:look.hc,skin:look.skin};
-  S.outfit=w?{shirt:'#f28482',pants:'#5e60ce',skirt:1,batik:0,cap:null,hijab:hij?'#ef6f9c':null}:{shirt:'#ffc233',pants:'#2b3a55',skirt:0,batik:0,cap:look.hair==='peci'?null:'#e63946',hijab:null};
-  S.owned=w?['Blus pink','Rok plisket ungu','Tanpa penutup kepala'].concat(hij?['Hijab pink']:[]):['Kaos kuning','Celana jeans','Topi merah','Tanpa penutup kepala'];if(w)S.outfit.shirt='#f6a5c0'}
+ if(look){const w=look.g==='wanita';S.look={g:look.g,hair:look.hair,hc:look.hc,skin:look.skin};
+  S.outfit=defOutfit(w);
+  S.owned=w?['Blus pink','Rok plisket ungu','Tanpa penutup kepala']:['Kaos kuning','Celana jeans','Tanpa penutup kepala']}
  refreshPlayer();
  for(const id in S.lots){const L=LOTS.find(l=>l.id===id);if(L)buildBiz(L,S.lots[id])}
  for(let i=0;i<S.extra&&i<EXTRA.length;i++)addNPC(EXTRA[i],['kantor','pasar','none','kantor'][i%4],14+i);
@@ -1685,15 +1699,14 @@ function begin(fromSave,look){S=fromSave?Object.assign(fresh(),saved):fresh();if
  save();try{const el=document.documentElement;if(false)el.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
 $('#bNew').onclick=()=>{if(saved&&!$('#bNew').dataset.sure){$('#bNew').dataset.sure=1;$('#bNew').textContent='Yakin? Simpanan lama hilang';return}renderCreator();$('#creator').classList.add('on')};
 const CR={g:'pria',hair:'spiky',hc:'#1b1b22',skin:SKIN[1]};
-const HAIRS={pria:[['spiky','Jabrik'],['short','Pendek'],['peci','Peci']],wanita:[['long','Panjang'],['bob','Bob'],['pony','Kuncir'],['bun','Sanggul'],['hijab','Hijab']]};
+const HAIRS={pria:[['spiky','Jabrik'],['short','Pendek'],['side','Rapi samping'],['fringe','Poni'],['buzz','Cepak']],wanita:[['long','Panjang'],['bob','Bob'],['pony','Kuncir'],['bun','Sanggul'],['twin','Kuncir dua']]};
 const HCS=[['#1b1b22','Hitam'],['#4a2f22','Cokelat'],['#7a3b2a','Merah tua'],['#c98f3a','Pirang'],['#9aa0aa','Abu-abu']];
 function chips(id,items,cur,fn,sw){const el=$(id);el.innerHTML='';for(const [v,l] of items){const b=document.createElement('button');b.className='chip'+(v===cur?' on':'');if(sw){b.style.background=v;b.setAttribute('aria-label',l)}else b.textContent=l;b.onclick=()=>{fn(v);renderCreator()};el.append(b)}}
-function crLook(){const w=CR.g==='wanita',hij=CR.hair==='hijab';return{hair:CR.hair,hc:hij?'#ef6f9c':CR.hc,skin:CR.skin,shirt:w?'#f28482':'#ffc233',pants:w?'#5e60ce':'#2b3a55',skirt:w?1:0,capOn:!w&&CR.hair!=='peci',cap:'#e63946',eye:w?'#6b3a7a':'#7a3b1b'}}
+function crLook(){const w=CR.g==='wanita';return{hair:CR.hair,hc:CR.hc,skin:CR.skin,shirt:w?'#f28482':'#ffc233',pants:w?'#5e60ce':'#2b3a55',skirt:w?1:0,capOn:false,cap:null,eye:w?'#6b3a7a':'#7a3b1b'}}
 function renderCreator(){chips('#cGender',[['pria','Pria'],['wanita','Wanita']],CR.g,v=>{if(CR.g!==v){CR.g=v;CR.hair=HAIRS[v][0][0]}});chips('#cHair',HAIRS[CR.g],CR.hair,v=>CR.hair=v);chips('#cHc',HCS,CR.hc,v=>CR.hc=v,1);chips('#cSkin',SKIN.map((c,i)=>[c,'Kulit '+(i+1)]),CR.skin,v=>CR.skin=v,1);
  const c=$('#cPrev'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.save();g.scale(2,2);drawPose(g,crLook(),'front',0);g.restore()}
 $('#cBack').onclick=()=>{$('#creator').classList.remove('on');if(CR.edit){CR.edit=false;busy=false;$('#cGo').textContent='Mulai main'}};
-$('#cGo').onclick=()=>{$('#creator').classList.remove('on');if(CR.edit){CR.edit=false;const hij=CR.hair==='hijab';S.look={g:CR.g,hair:hij?'long':CR.hair,hc:CR.hc,skin:CR.skin};
- if(hij){S.outfit.hijab=S.outfit.hijab||'#ef6f9c';S.outfit.cap=null;if(!S.owned.includes('Hijab pink'))S.owned.push('Hijab pink')}else S.outfit.hijab=null;if(CR.hair==='peci')S.outfit.cap=null;
+$('#cGo').onclick=()=>{$('#creator').classList.remove('on');if(CR.edit){CR.edit=false;S.look={g:CR.g,hair:CR.hair,hc:CR.hc,skin:CR.skin};
  refreshPlayer();busy=false;toast('Penampilan baru tersimpan!','gold');save();$('#cGo').textContent='Mulai main';return}begin(false,{...CR})};
 $('#editLook').onclick=()=>{closePanels();Object.assign(CR,{g:S.look.g,hair:S.outfit.hijab?'hijab':S.look.hair,hc:S.look.hc,skin:S.look.skin,edit:true});$('#cGo').textContent='Simpan penampilan';busy=true;renderCreator();$('#creator').classList.add('on')};
 $('#bCont').onclick=()=>begin(true);
@@ -1856,7 +1869,7 @@ $('#scQuit').onclick=()=>{if(!SC.on||SC.end)return;confirmBox('Menyerah?','Perta
 /* ---------- cermin fashion ---------- */
 const MIR={cat:'atas',ward:false,sel:null,view:0};const VIEWS=[['front','Depan'],['side','Samping'],['back','Belakang'],['sideR','Samping']];
 function openShop(cat,ward){openMirror(cat||'atas',!!ward)}
-function openMirror(cat,ward,cats){busy=true;MIR.cat=cat;MIR.ward=ward;MIR.view=0;MIR.cats=cats||(ward?Object.keys(CATN):['atas','bawah','kepala','aks']);const L=FASH.filter(f=>f.c===cat&&(!ward||S.owned.includes(f.n)));MIR.sel=L.find(f=>Object.keys(f.set).every(k=>(S.outfit[k]??null)===(f.set[k]??null)))||L[0]||null;
+function openMirror(cat,ward,cats){busy=true;MIR.cat=cat;MIR.ward=ward;MIR.view=0;MIR.cats=cats||(ward?Object.keys(CATN):['atas','bawah','kepala','aks']);const L=FASH.filter(f=>f.c===cat&&(!ward||S.owned.includes(f.n)));MIR.sel=null;
  $('#mirT').textContent=ward?'Lemari & cermin':(cat==='jepang'||cat==='aks')?'Toko Jepang':'Ruang pas · Mal Fashion';$('#mirSub').textContent=ward?'Coba baju yang sudah kamu punya di depan cermin, gratis.':'Pilih baju, lihat dulu di cermin, putar untuk melihat dari samping dan belakang. Beli kalau cocok.';
  renderMirror();$('#mirror').classList.add('on');sfxTick()}
 function mirLook(){const o=S.outfit;S.outfit=Object.assign({},o,MIR.sel?MIR.sel.set:{});const l=playerLook();S.outfit=o;return l}
@@ -1864,19 +1877,20 @@ function drawMirror(){const c=$('#mirC'),g=c.getContext('2d'),W=c.width,H=c.heig
  g.fillStyle='rgba(255,255,255,.35)';g.fillRect(0,H*0.78,W,H*0.22);g.fillStyle='rgba(27,36,51,.12)';g.beginPath();g.ellipse(W/2,H*0.93,W*0.24,H*0.035,0,0,7);g.fill();
  const v=VIEWS[MIR.view][0],sc=W/96*0.95;g.save();g.translate(W/2-48*sc,H*0.02);g.scale(sc,sc);if(v==='sideR'){g.translate(96,0);g.scale(-1,1)}drawPose(g,mirLook(),v==='sideR'?'side':v,0);g.restore();
  g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.moveTo(W*0.1,0);g.lineTo(W*0.32,0);g.lineTo(W*0.02,H*0.45);g.lineTo(0,H*0.45);g.lineTo(0,H*0.2);g.fill();g.beginPath();g.moveTo(W*0.9,H);g.lineTo(W*0.98,H);g.lineTo(W,H*0.75);g.lineTo(W,H*0.62);g.fill()}
-function renderMirror(){const tabs=$('#mirTabs');tabs.innerHTML='';for(const k of MIR.cats){const b=document.createElement('button');b.className='chip'+(k===MIR.cat?' on':'');b.textContent=CATN[k];b.onclick=()=>{MIR.cat=k;const L=FASH.filter(f=>f.c===k&&(!MIR.ward||S.owned.includes(f.n)));MIR.sel=L[0]||null;sfxTick();renderMirror()};tabs.append(b)}
+function renderMirror(){const tabs=$('#mirTabs');tabs.innerHTML='';for(const k of MIR.cats){const b=document.createElement('button');b.className='chip'+(k===MIR.cat?' on':'');b.textContent=CATN[k];b.onclick=()=>{MIR.cat=k;MIR.sel=null;sfxTick();renderMirror()};tabs.append(b)}
  const list=$('#mirList');list.innerHTML='';const L=FASH.filter(f=>f.c===MIR.cat&&(!MIR.ward||S.owned.includes(f.n)));
  if(!L.length){const p=document.createElement('p');p.textContent='Belum punya barang di kategori ini. Beli dulu di Mal Fashion.';list.append(p)}
  for(const f of L){const b=document.createElement('button');b.className='mitem'+(f===MIR.sel?' on':'');const sw=document.createElement('i');const col=f.set.shirt||f.set.pants||f.set.cap||f.set.hijab||'#ffffff';sw.style.background=col;if(f.set.batik)sw.style.backgroundImage='repeating-linear-gradient(45deg,#6b3a1a 0 3px,transparent 3px 7px)';
-  const t=document.createElement('b');t.textContent=f.n;const s=document.createElement('span');const own=S.owned.includes(f.n);s.textContent=own?'Sudah punya':rp(f.p);b.append(sw,t,s);b.onclick=()=>{MIR.sel=f;sfxTick();renderMirror()};list.append(b)}
+  const t=document.createElement('b');t.textContent=f.n;const s=document.createElement('span');const own=S.owned.includes(f.n);const worn=Object.keys(f.set).every(k=>(S.outfit[k]??null)===(f.set[k]??null));if(worn)b.classList.add('worn');s.textContent=worn?'✓ Sedang kamu pakai':own?'Sudah punya':rp(f.p);b.append(sw,t,s);b.onclick=()=>{MIR.sel=f;sfxTick();renderMirror()};list.append(b)}
  const f=MIR.sel,ok=$('#mirOk');$('#mirView').textContent=VIEWS[MIR.view][1];
- if(!f){$('#mirName').textContent='';$('#mirPrice').textContent='';ok.disabled=true;ok.textContent='Pakai'}
+ if(!f){const cur=c=>{const x=FASH.find(q=>q.c===c&&Object.keys(q.set).every(k=>(S.outfit[k]??null)===(q.set[k]??null)));return x?x.n:'Bawaan awal'};const parts=MIR.cats.filter(c=>c!=='aks'&&c!=='jepang').map(c=>CATN[c]+': '+cur(c));$('#mirName').textContent='Yang kamu pakai sekarang';$('#mirPrice').textContent=parts.join(' · ');ok.disabled=true;ok.textContent='Pilih barang'}
  else{const own=S.owned.includes(f.n),wear=Object.keys(f.set).every(k=>(S.outfit[k]??null)===(f.set[k]??null));$('#mirName').textContent=f.n;$('#mirPrice').textContent=own?(wear?'Sedang kamu pakai':'Sudah punya · pakai gratis'):rp(f.p)+(S.money<f.p?' · uangmu kurang':'');
   ok.textContent=own?(wear?'Sedang dipakai':'Pakai ini'):'Beli & pakai';ok.disabled=wear||(!own&&S.money<f.p)}
  drawMirror()}
 $('#mirOk').onclick=()=>{const f=MIR.sel;if(!f)return;const own=S.owned.includes(f.n);const go=()=>{if(!own){S.money-=f.p;S.owned.push(f.n);sfxCoin()}Object.assign(S.outfit,f.set);refreshPlayer();if(f.c==='jepang'||f.c==='aks')ev('kostum');toast((own?'Kamu memakai ':'Kamu membeli dan memakai ')+f.n+'.','gold');hud();save();renderMirror()};
  if(own)go();else confirmBox('Beli '+f.n+'?','Harga '+rp(f.p)+'. Baju langsung kamu pakai dan tersimpan di lemari rumah.','Ya, beli',go)};
 $('#mirNo').onclick=()=>{$('#mirror').classList.remove('on');busy=false};
+$('#mirReset').onclick=()=>{const w=S.look&&S.look.g==='wanita';Object.assign(S.outfit,defOutfit(w),{cos:null,acc:null,glasses:0,ear:null,watch:null});MIR.sel=null;refreshPlayer();sfxTick();toast('Semua dilepas. Kembali ke penampilan awal.','gold');save();renderMirror()};
 $('#mirL').onclick=()=>{MIR.view=(MIR.view+3)%4;renderMirror()};$('#mirR').onclick=()=>{MIR.view=(MIR.view+1)%4;renderMirror()};
 
 /* ---------- perabot ---------- */
@@ -2677,7 +2691,7 @@ cosHead=function(g,o,view,cx,hy){const S=COS[o.cos];if(!S)return _ch.apply(this,
 const PAL=[['Ungu','#7b5ea7','#4b2e83'],['Hijau','#3fa05a','#1f6b3a'],['Pink','#ef6f9c','#c2185b'],['Hitam','#2b2b33','#111116'],['Putih','#f4f4f6','#cfd5de']];
 for(const k of Object.keys(COS))PAL.forEach(([nm,c,c2],i)=>{const B=COS[k];COS[k+'_'+i]=Object.assign({},B,{n:B.n+' '+nm,s:c,pn:B.pn===B.s?c:c2,ac:B.ac===B.s?c:B.ac,p:B.p+20000*(i%3)})});
 {const TY=['Kaos','Kemeja','Hoodie','Jaket bomber','Sweater','Kemeja flanel','Blouse','Kardigan','Jaket denim','Polo'],CO=[['putih','#f4f4f6'],['hitam','#2b2b33'],['merah','#d62839'],['biru','#2b6cb0'],['hijau','#3f9f45'],['kuning','#f2c94c'],['ungu','#7b5ea7'],['pink','#ef6f9c'],['oranye','#ff8c1a'],['abu-abu','#8a8f99']];
- TY.forEach((t,ti)=>CO.forEach(([cn,cc])=>FASH.push({c:'atas',n:t+' '+cn,p:70000+ti*18000,set:{shirt:cc,batik:0}})));
+ TY.forEach((t,ti)=>CO.forEach(([cn,cc])=>{if(FASH.some(q=>q.n===t+' '+cn))return;FASH.push({c:'atas',n:t+' '+cn,p:70000+ti*18000,set:{shirt:cc,batik:0}})}));
  CO.forEach(([cn,cc])=>{FASH.push({c:'aks',n:'Anting '+cn,p:90000,set:{ear:cc}});FASH.push({c:'aks',n:'Jam tangan '+cn,p:300000,set:{watch:cc}})})}
 const sets=Object.keys(COS).map(k=>{const S=COS[k];return{c:'jepang',n:S.n,p:S.p,set:Object.assign({cos:k,shirt:S.s,pants:S.pn,skirt:S.sk?1:0,batik:0,cap:null,hijab:null},S.gl?{glasses:1}:{})}});
 FASH.push(...sets);
