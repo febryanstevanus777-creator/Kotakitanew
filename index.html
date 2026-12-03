@@ -192,6 +192,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #heli{position:absolute;right:calc(var(--sr) + 178px);bottom:calc(var(--sb) + 12px);display:none;flex-direction:column;gap:8px}#heli.on{display:flex}
 #heli button{width:70px;height:46px;border-radius:14px;background:#fff;font-weight:800;box-shadow:0 3px 0 rgba(27,36,51,.25)}
 #ride.steal{background:var(--red);color:#fff}
+#hud.ride.bump #joy{display:block!important}
+#rideHint{position:absolute;left:50%;bottom:calc(var(--sb) + 78px);transform:translateX(-50%);display:none;background:var(--card);border-radius:14px;padding:6px 14px;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 3px 0 rgba(27,36,51,.22);z-index:5;pointer-events:none}#hud.ride #rideHint{display:block}
 #hud.ride #joy,#hud.ride #act,#hud.ride #ride,#hud.ride #zoom,#hud.ride #heli,#hud.ride #lrow{display:none!important}
 #rhStage{position:relative;height:150px}#rhTarget,#rhRing{position:absolute;left:50%;top:50%;width:84px;height:84px;border-radius:50%;transform:translate(-50%,-50%)}
 #rhTarget{border:6px solid var(--ink);background:#fff3c4}#rhTarget.pop{animation:pop .18s}@keyframes pop{50%{transform:translate(-50%,-50%) scale(1.15)}}
@@ -273,6 +275,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   <button id="ride" class="p">Naik motor</button>
   <div id="swimBox"><button id="bSoak" class="p">Berendam</button><button id="bOut" class="p">Keluar dari air</button></div>
   <button id="rideEnd" class="p">Selesai, turun dari wahana</button>
+  <div id="rideHint"></div>
   <button id="viewBack" class="p">Kembali ke atap</button>
   <div id="placeBar" class="card p"><b id="plName"></b><small>Jalan untuk menggeser · lingkaran hijau = bisa ditaruh</small><div><button id="plRot">⟳ Putar</button><button id="plNo">Batal</button><button id="plOk">✓ Taruh</button></div></div>
   <button id="act" class="p"><span id="actA">Masuk</span><small id="actB"></small></button>
@@ -613,7 +616,7 @@ function expand(house){
    const h=new T.Mesh(box,mat([0xffffff,0x8ecae6,0xf6a5c0][i%3]));h.scale.set(0.5,0.9,1.6);h.position.set(Math.cos(a)*4.5,1.6,Math.sin(a)*4.5);h.rotation.y=-a;C.add(h);horses.push(h)}THEME.C=C;THEME.horses=horses;
   CIRC.push([cx-10,-28,6.4]);ANIM.push(dt=>{C.rotation.y+=dt*0.4});
   for(const s of [-1,1]){B(1.4,6,1.4,0xff6b9d,cx+s*6,3,-12);CIRC.push([cx+s*6,-12,1])}B(14,1.6,1,0xffffff,cx,6.4,-12);sign('TAMAN BERMAIN','#ff6b9d',cx,6.4,-11.4,11);
-  buildCoaster();addPlace('themepark','Taman Bermain',[cx,-6],[128,-112,172,-8],'#ff6b9d',{open:[8,23],desc:'Bianglala, komidi putar, dan roller coaster.'})}
+  buildCoaster();bumpBuild();addPlace('themepark','Taman Bermain',[cx,-6],[128,-112,172,-8],'#ff6b9d',{open:[8,23],desc:'Bianglala, komidi putar, dan roller coaster.'})}
  // kolam renang
  {const cx=-90,pz=141;const water=B(30,0.1,12,0x4fd1ff,cx,0.37,pz,{flat:true});water.material=noOutline(toon({color:0x4fd1ff,emissive:0x1b6a8a}));
   for(const [w,d,x,z] of [[32,1,0,-6.5],[32,1,0,6.5],[1,12,-15.5,0],[1,12,15.5,0]])B(w,0.3,d,0xe9f1f5,cx+x,0.45,pz+z,{cast:false});
@@ -908,6 +911,7 @@ const ACTS={
  taman:[{l:'Jogging keliling taman',t:45,eff:{energi:-12,bersih:-15,senang:15},ev:'olahraga'},{l:'Santai di gazebo',t:30,eff:{senang:8,energi:6}},{l:'Kasih makan ikan',cost:2000,t:15,eff:{senang:6}}],
  mal:[],
  casino:[{l:'Mocktail jeruk',cost:25000,t:10,eff:{senang:8,energi:4}},{l:'Kopi espresso',cost:20000,t:10,eff:{energi:14}},{l:'Air mineral',cost:5000,t:5,eff:{energi:3}}],
+ bumper:[{l:'Main Bom-Bom Car',sub:'Rp25.000 · 60 detik · tabrak-tabrakan seru',run:()=>startRide('bumper',25000)}],
  themepark:[{l:'Naik bianglala',sub:'Rp30.000 · pemandangan seluruh kota',run:()=>startRide('wheel',30000)},{l:'Naik komidi putar',sub:'Rp20.000',run:()=>startRide('carousel',20000)},{l:'Naik roller coaster',sub:'Rp50.000 · paling seru',run:()=>startRide('coaster',50000)}],
  kolam:[{l:'Bilas & pakai handuk',cost:5000,t:15,eff:{bersih:35,senang:3}}],
  club:[{l:'Jus jeruk',cost:15000,t:10,eff:{energi:8,senang:5}},{l:'Mocktail stroberi',cost:20000,t:10,eff:{senang:9}}],
@@ -1188,15 +1192,81 @@ function buildCoaster(){const cx=156,cz=-60,pts=[];for(let i=0;i<14;i++){const a
  for(let i=0;i<28;i++){const p=curve.getPointAt(i/28);if(p.y<1)continue;B(0.3,p.y,0.3,0x5a6b7a,p.x,p.y/2,p.z,{cast:false})}
  const cart=new T.Group();mk(box,0x2a9d8f,[1.6,0.9,2.4],[0,0.6,0],cart,true);mk(box,0xffc233,[1.7,0.15,2.5],[0,1.1,0],cart);scene.add(cart);
  THEME.curve=curve;THEME.cart=cart;THEME.cartU=0;ANIM.push(dt=>{if(RIDE&&RIDE.type==='coaster')return;THEME.cartU=(THEME.cartU+dt*0.03)%1;const u=clamp(THEME.cartU,0.0001,0.9998),p=curve.getPointAt(u),tg=curve.getTangentAt(u);cart.position.copy(p);cart.lookAt(p.x+tg.x,p.y+tg.y,p.z+tg.z)})}
+const BUMP={x:161,z:-30,R:10.2,cr:1.7,max:9},SPK=[],rc1=new T.Vector3(),rc2=new T.Vector3(),rc3=new T.Vector3();
+function bumpBuild(){const cx=BUMP.x,cz=BUMP.z,R0=BUMP.R;
+ const disc=new T.Mesh(new T.CylinderGeometry(R0+0.4,R0+0.4,0.16,40),mat(0x5b6577));disc.position.set(cx,0.44,cz);scene.add(disc);
+ const inner=new T.Mesh(new T.CylinderGeometry(R0-1,R0-1,0.18,40),mat(0x3b4254));inner.position.set(cx,0.45,cz);scene.add(inner);
+ const wg=new T.BoxGeometry(2.2,0.9,0.6);
+ for(let i=0;i<30;i++){const a=i/30*Math.PI*2,ex=Math.sin(a),ez=Math.cos(a);if(ez>0&&Math.abs(ex)<0.2)continue;const w=new T.Mesh(wg,mat(i%2?0xe63946:0xffffff));w.position.set(cx+ex*R0,0.95,cz+ez*R0);w.rotation.y=a;w.castShadow=true;scene.add(w)}
+ const lm=noOutline(toon({color:0xffe066,emissive:0xffe066}));
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2+0.5,x=cx+Math.sin(a)*(R0+0.2),z=cz+Math.cos(a)*(R0+0.2);const pl=new T.Mesh(new T.CylinderGeometry(0.15,0.15,8,8),mat(0xcfd5de));pl.position.set(x,4,z);scene.add(pl);const bl=new T.Mesh(new T.SphereGeometry(0.45,10,8),noOutline(toon({color:[0xffc233,0xff6fa5,0x6fd3ff][i%3],emissive:[0xffc233,0xff6fa5,0x6fd3ff][i%3]})));bl.position.set(x,8.2,z);scene.add(bl)}
+ const ring=new T.Mesh(new T.TorusGeometry(R0+0.2,0.1,6,48),lm);ring.rotation.x=Math.PI/2;ring.position.set(cx,8,cz);scene.add(ring);
+ for(const sx of[-4.2,4.2])B(0.5,5.2,0.5,0xff6b9d,cx+sx,2.6,cz+R0+1.5);
+ sign('BOM-BOM CAR','#ff6b9d',cx,5.4,cz+R0+1.45,8);
+ CIRC.push([cx,cz,R0+0.7]);
+ addPlace('bumper','Bom-Bom Car',[cx,cz+R0+3.8],[cx-R0-1,cz-R0-1,cx+R0+1,cz+R0+1],'#ff6b9d',{open:[8,23],desc:'Mobil tabrak-tabrakan! Satu ronde 60 detik, tabrak semua lawan.'});
+ const cols=[0xe63946,0x2a9d8f,0x4fb3e8,0xffc233,0xb15ee0,0xff8c42];
+ const cyl=new T.CylinderGeometry(1.5,1.7,0.7,22),tor=new T.TorusGeometry(1.62,0.26,8,24).rotateX(Math.PI/2),bx=new T.BoxGeometry(1,1,1),po=new T.CylinderGeometry(0.05,0.05,4.2,6),bl2=new T.SphereGeometry(0.2,8,6);
+ const ballM=noOutline(toon({color:0xffe066,emissive:0xffe066}));
+ const cars=cols.map((c,i)=>{const g=new T.Group();
+  mk(cyl,c,[1,1,1],[0,0.55,0],g,true);mk(tor,0x2b2b33,[1,1,1],[0,0.4,0],g);
+  mk(bx,0xffffff,[1.3,0.8,0.5],[0,1.2,-0.7],g);mk(bx,c,[1.2,0.3,1.2],[0,1.0,0.7],g,true);
+  mk(po,0x666a75,[1,1,1],[0,3.1,-0.9],g);mk(bl2,ballM,[1,1,1],[0,5.25,-0.9],g);scene.add(g);
+  const o={g,x:cx,z:cz,vx:0,vz:0,tvx:0,tvz:0,yaw:0,tt:0,tx:cx,tz:cz,sp:rnd(4.6,7.4),drv:i>0?person(randLook(i*5+2)):null};return o});
+ THEME.bump={cars,hc:0};bumpReset();
+ ANIM.push(dt=>{const r=!!(RIDE&&RIDE.type==='bumper');if(!r&&Math.hypot(P.pos.x-cx,P.pos.z-cz)>90)return;bumpPhys(dt,r)})}
+function bumpReset(){const B=THEME.bump;B.cars.forEach((c,i)=>{const a=i===0?Math.PI+0.2:i/6*Math.PI*2+0.5+Math.PI*0.9,r=i===0?5.2:5.4;c.x=BUMP.x+Math.sin(a)*r;c.z=BUMP.z+Math.cos(a)*r;c.vx=c.vz=c.tvx=c.tvz=0;c.yaw=a+Math.PI;c.tt=0;c.tx=c.x;c.tz=c.z})}
+function bumpSparks(x,y,z){for(let i=0;i<8;i++){let s=SPK.find(q=>!q.m.visible);if(!s){if(SPK.length>=40)return;const m=new T.Mesh(new T.OctahedronGeometry(0.16),noOutline(new T.MeshBasicMaterial({color:0xfff27a})));scene.add(m);s={m,v:new T.Vector3(),l:0};SPK.push(s)}s.m.visible=true;s.m.position.set(x,y,z);s.v.set(rnd(-4,4),rnd(2,6),rnd(-4,4));s.l=0.45}}
+function bumpPhys(dt,r){const B=THEME.bump,cs=B.cars,cx=BUMP.x,cz=BUMP.z,Rin=BUMP.R-0.3-BUMP.cr;dt=Math.min(dt,0.05);B.hc-=dt;
+ for(let i=0;i<cs.length;i++){const c=cs[i];
+  if(i===0){if(!r){c.vx=c.vz=c.tvx=c.tvz=0}}
+  else{c.tt-=dt;if(c.tt<=0){c.tt=rnd(1,2.6);let best=null,bd=1e9;for(let j=0;j<cs.length;j++){if(j===i||(j===0&&!r))continue;const d=Math.hypot(cs[j].x-c.x,cs[j].z-c.z);if(d<bd){bd=d;best=cs[j]}}
+    if(best&&Math.random()<0.7){c.tx=best.x;c.tz=best.z}else{const a=rnd(0,6.283),rr=rnd(0,Rin);c.tx=cx+Math.sin(a)*rr;c.tz=cz+Math.cos(a)*rr}}
+   const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz)||1;c.tvx=dx/d*c.sp;c.tvz=dz/d*c.sp}
+  const k=Math.min(1,dt*(i===0?3.2:1.8));c.vx+=(c.tvx-c.vx)*k;c.vz+=(c.tvz-c.vz)*k;
+  if(!(i===0&&!r)){c.x+=c.vx*dt;c.z+=c.vz*dt}}
+ for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;j++){const a=cs[i],b=cs[j];let dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);const m=BUMP.cr*2;if(d>=m)continue;if(d<0.001){dx=1;dz=0;d=1}
+  const nx=dx/d,nz=dz/d,ov=m-d,fa=i===0&&!r;
+  if(fa){b.x+=nx*ov;b.z+=nz*ov}else{a.x-=nx*ov/2;a.z-=nz*ov/2;b.x+=nx*ov/2;b.z+=nz*ov/2}
+  const rel=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;
+  if(rel>0){const ma=fa?1e6:1,jj=(1+0.95)*rel/(1/ma+1);a.vx-=jj/ma*nx;a.vz-=jj/ma*nz;b.vx+=jj*nx;b.vz+=jj*nz;
+   if(i===0||j===0){b.vx+=nx*1.5;b.vz+=nz*1.5}
+   if(rel>2.5){bumpSparks((a.x+b.x)/2,1.4,(a.z+b.z)/2);if(r&&(i===0)&&B.hc<=0){B.hc=0.25;RIDE.hits++;RIDE.shake=0.45;try{sfxKick()}catch(e){}$('#rideHint').textContent='\u{1F579} Joystick: gerak · ☝ geser layar: putar kamera · \u{1F4A5} Tabrakan: '+RIDE.hits}}}}
+ for(let i=0;i<cs.length;i++){const c=cs[i];const dx=c.x-cx,dz=c.z-cz,d=Math.hypot(dx,dz);
+  if(d>Rin){const nx=dx/d,nz=dz/d;c.x=cx+nx*Rin;c.z=cz+nz*Rin;const vn=c.vx*nx+c.vz*nz;if(vn>0){c.vx-=1.75*vn*nx;c.vz-=1.75*vn*nz;if(vn>4)bumpSparks(c.x+nx*1.5,1.2,c.z+nz*1.5)}}
+  if(c.vx*c.vx+c.vz*c.vz>0.6)c.yaw=angLerp(c.yaw,Math.atan2(c.vx,c.vz),Math.min(1,dt*6));
+  c.g.position.set(c.x,0.4,c.z);c.g.rotation.y=c.yaw;
+  if(c.drv){c.drv.visible=true;c.drv.position.set(c.x,0.8,c.z);c.drv.userData.yaw=c.yaw;animChar(c.drv,0,dt,true)}}
+ for(const s of SPK){if(!s.m.visible)continue;s.l-=dt;s.v.y-=14*dt;s.m.position.addScaledVector(s.v,dt);if(s.l<=0)s.m.visible=false}}
+function bumpStart(){bumpReset();const me=THEME.bump.cars[0];P.pos.set(me.x,0,me.z)}
 function startRide(type,cost){if(S.money<cost){toast('Uangmu kurang.','bad');return}S.money-=cost;sfxCoin();closeAll();
- RIDE={type,t:0,dur:type==='wheel'?28:type==='carousel'?18:34,u:0};$('#hud').classList.add('ride');toast(type==='coaster'?'Pegangan yang erat!':'Nikmati pemandangannya!')}
+ RIDE={type,t:0,dur:type==='wheel'?28:type==='carousel'?18:type==='bumper'?60:34,u:0,ang:0,pit:0,ly:camYaw,lp:0.6,z0:zoomT,zsave:zoomT,hits:0,shake:0};camPitch=0.6;
+ const H=$('#hud');H.classList.add('ride');H.classList.toggle('bump',type==='bumper');
+ $('#rideHint').textContent=type==='bumper'?'\u{1F579} Joystick: gerak · ☝ geser layar: putar kamera · \u{1F4A5} Tabrakan: 0':'☝ Geser layar untuk memutar kamera · cubit untuk zoom';
+ if(type==='bumper')bumpStart();
+ toast(type==='bumper'?'Gas! Tabrak mobil lain pakai joystick.':type==='coaster'?'Pegangan yang erat! Geser layar untuk memutar kamera.':'Nikmati pemandangannya! Geser layar untuk memutar kamera.')}
+function rideCam(R,pv,cp,lk,k){const d=camYaw-R.ly;R.ang+=d;R.pit=clamp(R.pit+camPitch-R.lp,-0.9,1.4);camPitch=R.lp;
+ const sc=clamp(zoomT/R.z0,0.4,2.4),ca=Math.cos(R.ang),sa=Math.sin(R.ang);
+ const rot=(v,o)=>{const x=v.x-pv.x,z=v.z-pv.z;o.set(pv.x+x*ca+z*sa,v.y,pv.z-x*sa+z*ca);return o};
+ const c=rot(cp,rc1),l=rot(lk,rc2),hd=Math.hypot(c.x-pv.x,c.z-pv.z);
+ rc3.set(pv.x+(c.x-pv.x)*sc,Math.max(1.2,pv.y+(c.y-pv.y)*sc+R.pit*hd*sc*0.9),pv.z+(c.z-pv.z)*sc);
+ cam.position.lerp(rc3,k);cam.lookAt(l);camYaw=Math.atan2(l.x-cam.position.x,l.z-cam.position.z);R.ly=camYaw}
+const rcp=new T.Vector3(),rlk=new T.Vector3(),rpv=new T.Vector3();
 function updRide(dt){const R=RIDE;R.t+=dt;const o=P.obj;
- if(R.type==='wheel'){THEME.cabs[0].getWorldPosition(rv);o.position.set(rv.x,rv.y-0.9,rv.z+1.1);o.userData.yaw=0;animChar(o,0,dt,true);cam.position.lerp(rv2.set(rv.x+Math.sin(R.t*0.15)*6,rv.y+3,rv.z+20),0.08);cam.lookAt(rv.x,rv.y-2,rv.z)}
- else if(R.type==='carousel'){THEME.horses[0].getWorldPosition(rv);o.position.set(rv.x,rv.y-0.2,rv.z);o.userData.yaw=THEME.C.rotation.y;animChar(o,0,dt,true);cam.position.lerp(rv2.set(THEME.C.position.x+Math.sin(R.t*0.2)*16,7,THEME.C.position.z+Math.cos(R.t*0.2)*16),0.06);cam.lookAt(rv.x,rv.y+1,rv.z)}
+ if(R.type==='wheel'){THEME.cabs[0].getWorldPosition(rv);o.position.set(rv.x,rv.y-0.9,rv.z+1.1);o.userData.yaw=0;animChar(o,0,dt,true);rpv.copy(rv);rcp.set(rv.x+Math.sin(R.t*0.15)*6,rv.y+3,rv.z+20);rlk.set(rv.x,rv.y-2,rv.z);rideCam(R,rpv,rcp,rlk,0.08)}
+ else if(R.type==='carousel'){THEME.horses[0].getWorldPosition(rv);o.position.set(rv.x,rv.y-0.2,rv.z);o.userData.yaw=THEME.C.rotation.y;animChar(o,0,dt,true);rpv.copy(THEME.C.position);rcp.set(THEME.C.position.x+Math.sin(R.t*0.2)*16,7,THEME.C.position.z+Math.cos(R.t*0.2)*16);rlk.set(rv.x,rv.y+1,rv.z);rideCam(R,rpv,rcp,rlk,0.06)}
+ else if(R.type==='bumper'){const me=THEME.bump.cars[0];let jx=joy.x,jy=joy.y;
+  if(keys.KeyA||keys.ArrowLeft)jx-=1;if(keys.KeyD||keys.ArrowRight)jx+=1;if(keys.KeyW||keys.ArrowUp)jy-=1;if(keys.KeyS||keys.ArrowDown)jy+=1;
+  const mag=Math.min(1,Math.hypot(jx,jy));
+  if(mag>0.08){const fx=Math.sin(camYaw),fz=Math.cos(camYaw),rx=-Math.cos(camYaw),rz=Math.sin(camYaw);let dx=fx*-jy+rx*jx,dz=fz*-jy+rz*jx;const l=Math.hypot(dx,dz)||1;me.tvx=dx/l*BUMP.max*mag;me.tvz=dz/l*BUMP.max*mag}else{me.tvx=me.tvz=0}
+  o.position.set(me.x,0.8,me.z);o.userData.yaw=me.yaw;animChar(o,0,dt,true);P.pos.set(me.x,0,me.z);P.yaw=me.yaw;
+  rpv.set(me.x,0.5,me.z);rcp.set(me.x,9,me.z-11);rlk.set(me.x,1.2,me.z+1.5);rideCam(R,rpv,rcp,rlk,0.2);
+  if(R.shake>0){R.shake=Math.max(0,R.shake-dt*2);cam.position.x+=(Math.random()-0.5)*R.shake;cam.position.y+=(Math.random()-0.5)*R.shake*0.6}}
  else{const L=THEME.L||(THEME.L=THEME.curve.getLength()),p0=THEME.curve.getPointAt(clamp(R.u,0.0001,0.9998));const sp=7+(14-p0.y)*1.9;R.u=(R.u+sp*dt/L)%1;const uu=clamp(R.u,0.0001,0.9998),p=THEME.curve.getPointAt(uu),tg=THEME.curve.getTangentAt(uu);
   THEME.cart.position.copy(p);THEME.cart.lookAt(p.x+tg.x,p.y+tg.y,p.z+tg.z);o.position.set(p.x,p.y+0.7,p.z);o.userData.yaw=Math.atan2(tg.x,tg.z);animChar(o,0,dt,true);
-  cam.position.lerp(rv2.set(p.x-tg.x*7,p.y+3.5,p.z-tg.z*7),0.25);cam.lookAt(p.x+tg.x*6,p.y+tg.y*6+0.8,p.z+tg.z*6)}
- if(R.t>=R.dur){RIDE=null;$('#hud').classList.remove('ride');const pl=PL.themepark;P.pos.set(pl.x,0,pl.z+1);P.yaw=Math.PI;camYaw=Math.PI;fade('Turun dari wahana…',()=>{passTime(20,false);addN('senang',R.type==='coaster'?22:R.type==='wheel'?15:10);ev('wahana');toast('Seru banget! Senang bertambah.','gold');hud();save()})}}
+  rpv.copy(p);rcp.set(p.x-tg.x*7,p.y+3.5,p.z-tg.z*7);rlk.set(p.x+tg.x*6,p.y+tg.y*6+0.8,p.z+tg.z*6);rideCam(R,rpv,rcp,rlk,0.25)}
+ if(R.t>=R.dur){RIDE=null;const H=$('#hud');H.classList.remove('ride');H.classList.remove('bump');zoomT=R.zsave;camPitch=0.38;const pl=R.type==='bumper'?PL.bumper:PL.themepark;P.pos.set(pl.x,0,pl.z+1);P.yaw=Math.PI;camYaw=Math.PI;
+  fade('Turun dari wahana…',()=>{passTime(20,false);addN('senang',R.type==='coaster'?22:R.type==='wheel'?15:R.type==='bumper'?12+Math.min(R.hits,10)*2:10);if(R.type==='bumper')addN('energi',-4);ev('wahana');toast(R.type==='bumper'?'Seru! '+R.hits+' kali tabrakan. Senang bertambah.':'Seru banget! Senang bertambah.','gold');hud();save()})}}
 
 /* ================= SEPAK BOLA 5 LAWAN 5 ================= */
 const SC={on:false};const FL=100,FW2=60,GW=16;
@@ -2353,7 +2423,13 @@ let t=0;
 ANIM.push(dt=>{t+=dt;
 for(const b of birds){b.a+=b.s*dt;b.g.position.set(b.cx+Math.cos(b.a)*b.r,b.h+Math.sin(t+b.f)*2,b.cz+Math.sin(b.a)*b.r);b.g.rotation.y=-b.a+(b.s>0?0:Math.PI);const f=Math.sin(t*b.f)*.5;b.wl.rotation.z=f;b.wr.rotation.z=-f}
 for(const p of fly){p.u+=dt*p.sp*p.dir/700;if(p.u>1)p.u-=1;if(p.u<0)p.u+=1;p.g.position.set(-350+p.u*700,p.h,p.z);p.g.rotation.y=p.dir>0?-Math.PI/2:Math.PI/2}
-for(const p of people){if(p.w){p.a+=dt*.35/(p.r*.3+1);const nx=p.ax+Math.cos(p.a)*p.r,nz=p.az+Math.sin(p.a)*p.r,dx=nx-p.g.position.x,dz=nz-p.g.position.z;if(dx||dz)p.g.userData.yaw=Math.atan2(dx,dz);p.g.position.set(nx,p.y,nz);animChar(p.g,1.2,dt,false)}else{p.p+=dt*.5;if(Math.sin(p.p*.7)>.97)p.g.userData.yaw+=1.2;animChar(p.g,0,dt,false)}}
+for(const p of people){if(p.w){const pg=p.g;
+ if(p.wt===undefined){p.wt=null;p.wait=R(0,4)}
+ if(!p.wt){p.wait-=dt;animChar(pg,0,dt,false);if(p.wait<=0){const a=R(0,6.283),rr=R(1.2,p.r+2);p.wt=[p.ax+Math.cos(a)*rr,p.az+Math.sin(a)*rr]}}
+ else{const gx=pg.position.x,gz=pg.position.z,ddx=p.wt[0]-gx,ddz=p.wt[1]-gz,dd=Math.hypot(ddx,ddz);
+  if(dd<.15){p.wt=null;p.wait=R(2.5,8);animChar(pg,0,dt,false)}
+  else{const st=Math.min(dd,1.2*dt);pg.position.set(gx+ddx/dd*st,p.y,gz+ddz/dd*st);pg.userData.yaw=angLerp(pg.userData.yaw,Math.atan2(ddx,ddz),Math.min(1,dt*6));animChar(pg,1.2,dt,false)}}}
+ else{animChar(p.g,0,dt,false)}}
 for(const b of boats){b.x+=b.sp*dt;if(b.x>b.hi)b.x=b.lo;if(b.x<b.lo)b.x=b.hi;b.g.position.set(b.x,.1+Math.sin(t*1.5+b.ph)*.15,b.z);b.g.rotation.y=b.sp>0?-Math.PI/2:Math.PI/2;b.g.rotation.z=Math.sin(t+b.ph)*.04}
 for(const f of fish){const u=((t+f.t)%f.per)/f.per;if(u<.28){const k=u/.28;f.g.visible=true;const y=Math.sin(k*Math.PI)*(f.dol?4:2.2);f.g.position.set(f.cx+k*(f.dol?10:5)*Math.cos(f.d),y,f.cz+k*(f.dol?10:5)*Math.sin(f.d));if(!f.dol)f.g.rotation.z=Math.cos(k*Math.PI)*.9;else f.g.rotation.z=Math.cos(k*Math.PI)*.8}else if(!f.dol||u>.3){f.g.visible=false;if(u>.99){f.cx=R(-300,300);f.cz=R(235,420)}}}
 taxi.position.x=Math.sin(t*.12)*90;taxi.rotation.y=Math.cos(t*.12)>0?Math.PI/2:-Math.PI/2;
@@ -2368,9 +2444,10 @@ bc.rotation.y+=dt*2});
   for(const q of tm){const near=(dir>0)===(q.dz>0)&&u>.7||(dir>0)!==(q.dz>0)&&u<.2;q.g.position.set(q.x+Math.sin(t*.8+q.z)*.8,.03+(near?Math.abs(Math.sin(t*14))*.6:0),q.z);animChar(q.g,0,dt,false)}})}
 {const mk=(tx,id,fn,css)=>{const b=document.createElement('button');b.id=id;b.textContent=tx;b.className='card p';b.style.cssText='position:fixed;z-index:3;display:none;'+css;b.onclick=fn;(document.getElementById('hud')||document.body).appendChild(b);return b};
  const pen=mk('\u{1F455} Penampilan','penBtn',()=>{if(busy)return;try{openMirror('atas',true)}catch(e){}},'');
- const fs=mk('\u26F6','fsBtn',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}},'min-width:44px;padding:8px 12px;');
+ const fs=mk('\u26F6 Layar Penuh: MATI','fsBtn',()=>{try{if(!document.documentElement.requestFullscreen&&!document.fullscreenElement){toast('Browser ini belum mendukung layar penuh. Pasang game ke layar utama (Add to Home Screen) agar tampil penuh.');return}if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}},'min-width:44px;padding:8px 12px;font-weight:800;font-size:14px;white-space:nowrap;');
  const place=()=>{try{const on=!!(S&&P.obj),r=document.getElementById('lrow').getBoundingClientRect(),sb=document.getElementById('sndBtn').getBoundingClientRect();pen.style.display=fs.style.display=on?'':'none';pen.style.left=sb.left+'px';pen.style.top=(r.bottom+8)+'px';fs.style.left=Math.round(innerWidth*.26)+'px';fs.style.top='12px'}catch(e){}};
- setInterval(place,700);addEventListener('resize',place)}
+ setInterval(place,700);addEventListener('resize',place);
+ const updFs=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);fs.innerHTML='\u26F6 Layar Penuh: <b style="color:'+(on?'#2a9d8f':'#e63946')+'">'+(on?'HIDUP':'MATI')+'</b>'};updFs();document.addEventListener('fullscreenchange',updFs);document.addEventListener('webkitfullscreenchange',updFs)}
 G.traverse(o=>{if(o.material)o.material.fog=false});A.traverse(o=>{if(o.material)o.material.fog=false});
 {const bm=new T.Mesh(new T.CylinderGeometry(1.2,1.2,70,12,1,true),new T.MeshBasicMaterial({color:0x6fe0ff,transparent:true,opacity:.35,fog:false,depthWrite:false}));bm.position.set(-300,35,-226);scene.add(bm);
  const cv=document.createElement('canvas');cv.width=512;cv.height=128;const c=cv.getContext('2d');c.fillStyle='#1f3b73';c.fillRect(0,0,512,128);c.fillStyle='#fff';c.font='800 70px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('✈ BANDARA',256,68);
