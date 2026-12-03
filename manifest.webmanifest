@@ -4,7 +4,7 @@
   "description": "Game simulasi kehidupan sehari-hari di kota kecil Indonesia bergaya 2.5D anime. Oleh Febryan Games.",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "landscape",
   "background_color": "#14213d",
   "theme_color": "#14213d",
