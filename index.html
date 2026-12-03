@@ -2366,10 +2366,11 @@ bc.rotation.y+=dt*2});
  const tm=[[-2.5,-4],[2.5,-4],[-2.5,4],[2.5,4]].map(([dx,dz])=>{const g=person(randLook(Math.floor(Math.random()*997)));g.userData.yaw=dz<0?0:Math.PI;G.add(g);return{g,x:NX+dx,z:NZ+dz,dz}});
  ANIM.push(dt=>{const ph=(t*.6)%2,dir=ph<1?1:-1,u=ph%1;ball.position.set(NX+Math.sin(t*.9)*1.4,1.2+Math.sin(u*Math.PI)*4.5,NZ+(dir>0?-4+8*u:4-8*u));ball.rotation.x=t*3;
   for(const q of tm){const near=(dir>0)===(q.dz>0)&&u>.7||(dir>0)!==(q.dz>0)&&u<.2;q.g.position.set(q.x+Math.sin(t*.8+q.z)*.8,.03+(near?Math.abs(Math.sin(t*14))*.6:0),q.z);animChar(q.g,0,dt,false)}})}
-{const mk=(tx,top,fn)=>{const b=document.createElement('button');b.textContent=tx;b.style.cssText='position:fixed;z-index:30;right:8px;top:'+top+'px;border:0;border-radius:14px;padding:10px 12px;font:700 15px sans-serif;background:rgba(27,36,51,.78);color:#fff';b.onclick=fn;b.style.display='none';document.body.appendChild(b);setInterval(()=>{try{b.style.display=(S&&P.obj)?'':'none'}catch(e){}},1000)};
- mk('\u{1F455} Penampilan',150,()=>{if(busy)return;try{openMirror('atas',true)}catch(e){}});
- mk('\u26F6 Layar penuh',242,()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}});
- mk('\u2302 Menu',196,()=>{if(confirm('Simpan dan kembali ke menu utama?')){try{save()}catch(e){}location.reload()}})}
+{const mk=(tx,id,fn,css)=>{const b=document.createElement('button');b.id=id;b.textContent=tx;b.className='card p';b.style.cssText='position:fixed;z-index:3;display:none;'+css;b.onclick=fn;(document.getElementById('hud')||document.body).appendChild(b);return b};
+ const pen=mk('\u{1F455} Penampilan','penBtn',()=>{if(busy)return;try{openMirror('atas',true)}catch(e){}},'');
+ const fs=mk('\u26F6','fsBtn',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}},'min-width:44px;padding:8px 12px;');
+ const place=()=>{try{const on=!!(S&&P.obj),r=document.getElementById('lrow').getBoundingClientRect(),sb=document.getElementById('sndBtn').getBoundingClientRect();pen.style.display=fs.style.display=on?'':'none';pen.style.left=sb.left+'px';pen.style.top=(r.bottom+8)+'px';fs.style.left=Math.round(innerWidth*.26)+'px';fs.style.top='12px'}catch(e){}};
+ setInterval(place,700);addEventListener('resize',place)}
 G.traverse(o=>{if(o.material)o.material.fog=false});A.traverse(o=>{if(o.material)o.material.fog=false});
 {const bm=new T.Mesh(new T.CylinderGeometry(1.2,1.2,70,12,1,true),new T.MeshBasicMaterial({color:0x6fe0ff,transparent:true,opacity:.35,fog:false,depthWrite:false}));bm.position.set(-300,35,-226);scene.add(bm);
  const cv=document.createElement('canvas');cv.width=512;cv.height=128;const c=cv.getContext('2d');c.fillStyle='#1f3b73';c.fillRect(0,0,512,128);c.fillStyle='#fff';c.font='800 70px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('✈ BANDARA',256,68);
@@ -2521,6 +2522,8 @@ for(let gx=-34;gx<=34;gx+=5){const rz=17*Math.sqrt(Math.max(0,1-(gx/36)**2));for
 // jalan penghubung ke kota
 const lnk=new T.Mesh(new T.BoxGeometry(8,.14,85),DT(0x4b5058));lnk.position.set(300,.08,-227.5);scene.add(lnk);
 ANIM.push(dt=>{for(const s of swans){s.a+=dt*.25;s.g.position.set(CX+Math.cos(s.a)*20,.3,CZ+52+Math.sin(s.a)*8.5);s.g.rotation.y=-s.a}});
+const lakeFix=o=>{const dx=(o.x-CX)/38,dz=(o.z-(CZ+52))/18.5,d=dx*dx+dz*dz;if(d<1&&!(Math.abs(o.x-CX)<6&&o.z<CZ+57)){if(d<1e-4){o.z=CZ+71;return true}const k=1.05/Math.sqrt(d);o.x=CX+dx*38*k;o.z=CZ+52+dz*18.5*k;return true}return false};
+ANIM.push(dt=>{if(inRoom)return;lakeFix(P.pos);if(typeof motor!=='undefined'&&motor){const q={x:motor.position.x,z:motor.position.z};if(lakeFix(q)){motor.position.x=q.x;motor.position.z=q.z;S.mx=q.x;S.mz=q.z}}});
 const _d3=drawMap;
 drawMap=function(c,big){_d3(c,big);const g=c.getContext('2d'),W=c.width,H=c.height,me=mePos();let cx,cz,span;if(big){span=WS/MV.z;cx=MV.cx;cz=MV.cz}else{span=120;cx=me.x;cz=me.z}
  const sc=Math.min(W,H)/span,X=x=>(x-cx)*sc+W/2,Y=z=>(z-cz)*sc+H/2;g.save();g.fillStyle='#7fbf63';g.fillRect(X(CX-120),Y(CZ-70),240*sc,140*sc);g.fillStyle='#4b5058';g.fillRect(X(CX-120),Y(CZ-12),240*sc,8*sc);g.fillRect(X(296),Y(-270),8*sc,85*sc);
