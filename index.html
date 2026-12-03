@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#14213d">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kota Kita">
@@ -349,8 +349,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <div id="talk" class="card"><canvas id="tFace" width="152" height="152"></canvas><div><b id="tName">Warga</b><p id="tLine"></p><button id="tOk">Oke</button></div></div>
 <div id="fade"><b>Zzz…</b></div>
 
-<script src="vendor/three.min.js"></script>
-<script src="vendor/OutlineEffect.js"></script>
+<script src="three.min.js"></script>
+<script src="OutlineEffect.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -821,13 +821,13 @@ function collide(p,r,foot){for(const b of AABB){if(b.water&&foot)continue;const 
  p.x=clamp(p.x,-455,455);p.z=clamp(p.z,-285,foot?320:219)}
 
 /* ---------------- suara ---------------- */
-const AF={pagi:'audio/musik-pagi.mp3',malam:'audio/musik-malam.mp3',siang:'audio/kota-siang.mp3',jalan:'audio/jalan-raya.mp3',pasar:'audio/pasar.mp3',malamjalan:'audio/jalan-malam.mp3',jangkrik:'audio/jangkrik.mp3',orang:'audio/orang-ngobrol.mp3'};
+const AF={pagi:'musik-pagi.mp3',malam:'musik-malam.mp3',siang:'kota-siang.mp3',jalan:'jalan-raya.mp3',pasar:'pasar.mp3',malamjalan:'jalan-malam.mp3',jangkrik:'jangkrik.mp3',orang:'orang-ngobrol.mp3'};
 const MUS=['pagi','malam'];
 const AU={ctx:null,on:false,els:{}};
 function audioInit(){if(AU.ctx)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=new AC();AU.ctx=c;
  AU.master=c.createGain();AU.master.connect(c.destination);AU.mus=c.createGain();AU.sfx=c.createGain();AU.mus.connect(AU.master);AU.sfx.connect(AU.master);applyVol();
  for(const k in AF){const a=new Audio();a.crossOrigin='anonymous';a.src=AF[k];a.loop=true;a.preload='auto';const s=c.createMediaElementSource(a),g=c.createGain();g.gain.value=0;s.connect(g);g.connect(MUS.includes(k)?AU.mus:AU.sfx);AU.els[k]={a,g};a.play().catch(()=>{})}
- fetch('audio/motor-lewat.mp3').then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b,buf=>{AU.pass=buf},()=>{})).catch(()=>{});
+ fetch('motor-lewat.mp3').then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b,buf=>{AU.pass=buf},()=>{})).catch(()=>{});
  const nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=nb.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;l=l*0.6+w*0.4;d[i]=l}
  const ns=c.createBufferSource();ns.buffer=nb;ns.loop=true;const nf=c.createBiquadFilter();nf.type='lowpass';nf.frequency.value=2600;AU.rainG=c.createGain();AU.rainG.gain.value=0;ns.connect(nf);nf.connect(AU.rainG);AU.rainG.connect(AU.sfx);ns.start();
  const o1=c.createOscillator(),o2=c.createOscillator(),ef=c.createBiquadFilter();o1.type='sawtooth';o2.type='square';o1.frequency.value=48;o2.frequency.value=24;ef.type='lowpass';ef.frequency.value=420;AU.engG=c.createGain();AU.engG.gain.value=0;o1.connect(ef);o2.connect(ef);ef.connect(AU.engG);AU.engG.connect(AU.sfx);o1.start();o2.start();AU.o1=o1;AU.o2=o2;

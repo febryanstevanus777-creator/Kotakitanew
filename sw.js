@@ -1,6 +1,6 @@
-const CACHE='kotakita-v26';
-const FILES=['./','index.html','manifest.webmanifest','vendor/three.min.js','vendor/OutlineEffect.js','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png',
-'audio/musik-pagi.mp3','audio/musik-malam.mp3','audio/kota-siang.mp3','audio/jalan-raya.mp3','audio/pasar.mp3','audio/jalan-malam.mp3','audio/jangkrik.mp3','audio/orang-ngobrol.mp3','audio/motor-lewat.mp3'];
+const CACHE='kotakita-v27';
+const FILES=['./','index.html','manifest.webmanifest','three.min.js','OutlineEffect.js','icon-192.png','icon-512.png','maskable-512.png','apple-touch-icon.png',
+'musik-pagi.mp3','musik-malam.mp3','kota-siang.mp3','jalan-raya.mp3','pasar.mp3','jalan-malam.mp3','jangkrik.mp3','orang-ngobrol.mp3','motor-lewat.mp3'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')return;const url=new URL(req.url);
@@ -13,4 +13,3 @@ self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')retu
   return}
  if(url.hostname.includes('fonts.g')){e.respondWith(caches.open(CACHE).then(async c=>{const hit=await c.match(req);const net=fetch(req).then(res=>{c.put(req,res.clone());return res}).catch(()=>hit);return hit||net}))}
 });
-
