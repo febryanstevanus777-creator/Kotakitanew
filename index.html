@@ -79,6 +79,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media (orientation:portrait){.fhead h2{font-size:18px;white-space:nowrap}#fMoney{font-size:12px;padding:3px 8px}#fTabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}}
 @media (orientation:portrait){.fmain{grid-template-columns:1fr;grid-template-rows:230px auto 1fr}.fprev{grid-row:auto;min-height:230px}}
 .fbox .chip,.mirbox .chip{height:36px;padding:0 13px;font-size:14px;white-space:nowrap;flex:none}
+.mirOff{margin:0 0 6px}.mirOff .chip{height:32px;font-size:13px;background:#ffe9ea;color:#a4202c;box-shadow:inset 0 0 0 2px rgba(164,32,44,.35)}.mirOff .chip:disabled{opacity:.38}
 @media (orientation:landscape) and (max-height:620px){
  .fbox{height:94vh;padding:8px 12px}.fhead h2{font-size:19px}#fClose{width:36px;height:36px}
  #fTabs{flex-wrap:nowrap;overflow-x:auto;margin:4px 0 6px;padding-bottom:2px}
@@ -301,7 +302,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <div id="mirror" class="modal"><div class="sheet card mirbox">
   <div class="mirL"><div class="mirFrame"><canvas id="mirC" width="288" height="432"></canvas></div>
    <div class="mirRot"><button id="mirL" aria-label="Putar kiri">⟲</button><span id="mirView">Depan</span><button id="mirR" aria-label="Putar kanan">⟳</button></div></div>
-  <div class="mirR"><h2 id="mirT">Ruang pas</h2><div class="sub" id="mirSub"></div><div id="mirTabs" class="chips"></div><div id="mirList"></div>
+  <div class="mirR"><h2 id="mirT">Ruang pas</h2><div class="sub" id="mirSub"></div><div id="mirTabs" class="chips"></div><div id="mirOff" class="chips mirOff"></div><div id="mirList"></div>
    <div class="mirBuy"><b id="mirName"></b><span id="mirPrice"></span></div>
    <div class="mirBtns"><button class="big alt" id="mirNo">Tutup</button><button class="big alt" id="mirReset">Lepas semua</button><button class="big" id="mirOk">Beli & pakai</button></div></div>
 </div></div>
@@ -2019,8 +2020,26 @@ function drawMirror(){const c=$('#mirC'),g=c.getContext('2d'),W=c.width,H=c.heig
  g.fillStyle='rgba(255,255,255,.35)';g.fillRect(0,H*0.78,W,H*0.22);g.fillStyle='rgba(27,36,51,.12)';g.beginPath();g.ellipse(W/2,H*0.93,W*0.24,H*0.035,0,0,7);g.fill();
  const v=VIEWS[MIR.view][0],sc=W/96*0.95;g.save();g.translate(W/2-48*sc,H*0.02);g.scale(sc,sc);if(v==='sideR'){g.translate(96,0);g.scale(-1,1)}drawPose(g,mirLook(),v==='sideR'?'side':v,0);g.restore();
  g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.moveTo(W*0.1,0);g.lineTo(W*0.32,0);g.lineTo(W*0.02,H*0.45);g.lineTo(0,H*0.45);g.lineTo(0,H*0.2);g.fill();g.beginPath();g.moveTo(W*0.9,H);g.lineTo(W*0.98,H);g.lineTo(W,H*0.75);g.lineTo(W,H*0.62);g.fill()}
+
+/* ---------- v39: tombol Lepas per kategori ---------- */
+function mirDef(){return defOutfit(!!(S.look&&S.look.g==='wanita'))}
+function fullOff(o){const d=mirDef(),cap=o.cap,hij=o.hijab;Object.assign(o,d,{cap:cap,hijab:hij,cos:null,acc:null})}
+const OFFS={
+ atas:[{t:'Lepas atasan',m:'Atasan dilepas. Kembali ke baju awal.',has:o=>{const d=mirDef();return !!o.cos||(!!o.top&&o.top!=='tee')||!!o.batik||o.shirt!==d.shirt},
+  go:o=>{if(o.cos){fullOff(o);return}const d=mirDef(),gaun=o.bot==='gaun'||o.top==='gaun';Object.assign(o,{shirt:d.shirt,top:'tee',batik:0});if(gaun)Object.assign(o,{pants:d.pants,skirt:d.skirt,bot:d.bot})}}],
+ bawah:[{t:'Lepas bawahan',m:'Bawahan dilepas. Kembali ke bawahan awal.',has:o=>{const d=mirDef();return !!o.cos||o.pants!==d.pants||!!o.skirt!==!!d.skirt||(!!o.bot&&o.bot!==d.bot)},
+  go:o=>{if(o.cos){fullOff(o);return}const d=mirDef(),gaun=o.bot==='gaun'||o.top==='gaun';Object.assign(o,{pants:d.pants,skirt:d.skirt,bot:d.bot});if(gaun)Object.assign(o,{shirt:d.shirt,top:'tee',batik:0})}}],
+ kepala:[{t:'Lepas topi / hijab',m:'Penutup kepala dilepas.',has:o=>!!o.cap||!!o.hijab,go:o=>{o.cap=null;o.hijab=null}}],
+ jepang:[{t:'Lepas kostum',m:'Kostum dilepas. Kembali ke baju awal.',has:o=>!!o.cos||!!o.acc,go:o=>fullOff(o)}],
+ aks:[{t:'Lepas kacamata',m:'Kacamata dilepas.',has:o=>!!o.glasses,go:o=>{o.glasses=0}},
+  {t:'Lepas anting',m:'Anting dilepas.',has:o=>!!o.ear,go:o=>{o.ear=null}},
+  {t:'Lepas jam tangan',m:'Jam tangan dilepas.',has:o=>!!o.watch,go:o=>{o.watch=null}},
+  {t:'Lepas semua aksesori',m:'Semua aksesori dilepas.',has:o=>[o.glasses,o.ear,o.watch].filter(Boolean).length>1,go:o=>{o.glasses=0;o.ear=null;o.watch=null}}]};
+function renderOff(){const box=$('#mirOff');if(!box)return;box.innerHTML='';const o=S.outfit||{};
+ for(const it of (OFFS[MIR.cat]||[])){const b=document.createElement('button');b.className='chip';b.textContent=it.t;b.disabled=!it.has(o);
+  b.onclick=()=>{const q=S.outfit;if(!it.has(q))return;it.go(q);refreshPlayer();sfxTick();toast(it.m,'gold');save();MIR.sel=null;renderMirror()};box.append(b)}}
 function renderMirror(){const tabs=$('#mirTabs');tabs.innerHTML='';for(const k of MIR.cats){const b=document.createElement('button');b.className='chip'+(k===MIR.cat?' on':'');b.textContent=CATN[k];b.onclick=()=>{MIR.cat=k;MIR.sel=null;sfxTick();renderMirror()};tabs.append(b)}
- const list=$('#mirList');list.innerHTML='';const L=FASH.filter(f=>f.c===MIR.cat&&(!MIR.ward||S.owned.includes(f.n)));
+ renderOff();const list=$('#mirList');list.innerHTML='';const L=FASH.filter(f=>f.c===MIR.cat&&!/^Lepas /.test(f.n)&&(!MIR.ward||S.owned.includes(f.n)));
  if(!L.length){const p=document.createElement('p');p.textContent='Belum punya barang di kategori ini. Beli dulu di Mal Fashion.';list.append(p)}
  for(const f of L){const b=document.createElement('button');b.className='mitem'+(f===MIR.sel?' on':'');const sw=document.createElement('i');const col=f.set.shirt||f.set.pants||f.set.cap||f.set.hijab||'#ffffff';sw.style.background=col;if(f.set.batik)sw.style.backgroundImage='repeating-linear-gradient(45deg,#6b3a1a 0 3px,transparent 3px 7px)';
   const t=document.createElement('b');t.textContent=f.n;const s=document.createElement('span');const own=S.owned.includes(f.n);const worn=Object.keys(f.set).every(k=>(S.outfit[k]??OD[k]??null)===(f.set[k]??null));if(worn)b.classList.add('worn');s.textContent=worn?'✓ Sedang kamu pakai':own?'Sudah punya':rp(f.p);b.append(sw,t,s);b.onclick=()=>{MIR.sel=f;sfxTick();renderMirror()};list.append(b)}
@@ -2284,7 +2303,7 @@ function t5World(){B(232,0.04,10,0x4b5058,0,0.02,-228,{flat:true});for(let x=-11
   for(const x of [51.5,58.5]){B(0.6,5.6,0.6,0xe63946,x,2.8,-240.5);CIRC.push([x,-240.5,0.4])}B(9.4,0.5,0.9,0x1b1b22,55,5.7,-240.5);B(8.2,0.4,0.6,0xe63946,55,4.9,-240.5);
   for(const x of [47,63]){const l=new T.Mesh(new T.SphereGeometry(0.55,12,10),noOutline(toon({color:0xe63946,emissive:0xe63946,emissiveIntensity:0.5})));l.position.set(x,3.4,-244.6);scene.add(l)}
   for(const [x,z] of [[42,-238],[68,-238],[30,-250],[80,-250]]){B(0.5,2.6,0.5,0x6b4423,x,1.3,z);for(let i=0;i<4;i++){const s=new T.Mesh(ICO,mat(0xffb7d5));s.scale.setScalar(2.4-i*0.3);s.position.set(x+(i%2?0.8:-0.8),3+i*0.5,z+(i>1?0.6:-0.6));scene.add(s)}CIRC.push([x,z,0.5])}
-  addPlace('jepang','Toko Jepang',d,[44,-259,66,-245],'#b8323c',{open:[10,22],desc:'Kostum idol, kostum ala anime, dan pernak-pernik Jepang.'})}}
+  addPlace('jepang','Toko Jepang',d,[44,-259,66,-245],'#b8323c',{open:[10,22],desc:'Kostum idol, kostum ala anime, kostum Ultraman & Gundam lengkap, dan pernak-pernik Jepang.'})}}
 function kkTex(a,b){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');const gr=x.createLinearGradient(0,0,256,128);gr.addColorStop(0,'#e63946');gr.addColorStop(1,'#ff6b9d');x.fillStyle=gr;x.fillRect(0,0,256,128);
  x.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<14;i++){x.beginPath();x.arc((i*47)%256,(i*29)%128,6+i%4*3,0,7);x.fill()}x.fillStyle='#fff';x.textAlign='center';x.font='800 64px "Baloo 2",system-ui,sans-serif';x.fillText(a,128,72);x.font='700 20px "Baloo 2",system-ui,sans-serif';x.fillText(b,128,104);const t=new T.CanvasTexture(c);t.anisotropy=4;return t}
 
@@ -2840,8 +2859,49 @@ for(const k of Object.keys(COS))PAL.forEach(([nm,c,c2],i)=>{const B=COS[k];COS[k
 {const TY=['Kaos','Kemeja','Hoodie','Jaket bomber','Sweater','Kemeja flanel','Blouse','Kardigan','Jaket denim','Polo'],CO=[['putih','#f4f4f6'],['hitam','#2b2b33'],['merah','#d62839'],['biru','#2b6cb0'],['hijau','#3f9f45'],['kuning','#f2c94c'],['ungu','#7b5ea7'],['pink','#ef6f9c'],['oranye','#ff8c1a'],['abu-abu','#8a8f99']];
  genClothes();
  CO.forEach(([cn,cc])=>{FASH.push({c:'aks',n:'Anting '+cn,p:90000,set:{ear:cc}});FASH.push({c:'aks',n:'Jam tangan '+cn,p:300000,set:{watch:cc}})})}
+
+/* ===== v39: kostum lengkap Ultraman & Gundam (helm sampai sepatu) ===== */
+COS.k_ultra={n:'Kostum Ultraman lengkap',p:7500000,s:'#d62839',pn:'#d62839',pat:'ultra',full:1,skin:'#dfe5ee',shoe:'#dfe5ee',hair:'#dfe5ee'};
+COS.k_gundam={n:'Kostum Gundam lengkap',p:9500000,s:'#f4f6fa',pn:'#f4f6fa',pat:'gundam',full:1,skin:'#6b7a99',shoe:'#d62839',hair:'#f4f6fa'};
+{const _dp2=drawPose;drawPose=function(g,o,view,f){const Z=o&&o.cos&&COS[o.cos];
+  if(Z&&Z.full)o=Object.assign({},o,{skin:Z.skin,shoe:Z.shoe,hc:Z.hair,hair:'buzz',capOn:false,cap:null,glasses:0,ear:null,watch:null,acc:null,skirt:0,bot:'jeans'});
+  return _dp2.call(this,g,o,view,f)}}
+{const _cb3=cosBody;cosBody=function(g,o,view,tx,ty,tw,cx,bob,sit){const Z=COS[o.cos];if(!Z||!Z.full)return _cb3.apply(this,arguments);
+ const side=view==='side',back=view==='back',front=!side&&!back;g.lineWidth=3;g.strokeStyle='#2b2238';
+ g.save();rr(g,tx,ty,tw,28,10);g.clip();
+ if(Z.pat==='ultra'){const SV='#dfe5ee';
+  if(front){poly(g,[tx,ty,tx+9,ty,tx+6,ty+28,tx,ty+28],SV);poly(g,[tx+tw,ty,tx+tw-9,ty,tx+tw-6,ty+28,tx+tw,ty+28],SV);
+   g.strokeStyle=SV;g.lineWidth=2.5;g.beginPath();g.moveTo(tx+10,ty);g.lineTo(cx-4,ty+15);g.moveTo(tx+tw-10,ty);g.lineTo(cx+4,ty+15);g.stroke();g.strokeStyle='#2b2238';g.lineWidth=3;
+   E(g,cx,ty+8,5.5,5.5,'#5ad1ff');E(g,cx,ty+8,2,2,'#ffffff',false)}
+  else if(back){g.fillStyle=SV;g.fillRect(cx-4,ty,8,28);poly(g,[tx,ty,tx+6,ty,tx+4,ty+28,tx,ty+28],SV);poly(g,[tx+tw,ty,tx+tw-6,ty,tx+tw-4,ty+28,tx+tw,ty+28],SV)}
+  else{poly(g,[tx+8,ty,tx+14,ty,tx+12,ty+28,tx+6,ty+28],SV);E(g,tx+tw-5,ty+9,3.6,3.6,'#5ad1ff')}
+  g.fillStyle=SV;g.fillRect(tx,ty+21,tw,5);g.strokeStyle='#2b2238';g.lineWidth=2;g.strokeRect(tx,ty+21,tw,5)}
+ else{const BL='#2b5fb5',RD='#d62839',YL='#ffc233';
+  if(front){RR(g,tx+4,ty+1,tw-8,14,4,BL);RR(g,cx-10,ty+4,7,6,1,YL);RR(g,cx+3,ty+4,7,6,1,YL)}
+  else if(back){RR(g,tx+4,ty+1,tw-8,18,4,BL);RR(g,cx-9,ty+13,7,7,2,'#8a8f99');RR(g,cx+2,ty+13,7,7,2,'#8a8f99')}
+  else{RR(g,tx+3,ty+1,tw-8,14,4,BL);RR(g,tx+tw-11,ty+4,6,6,1,YL)}
+  g.fillStyle=RD;g.fillRect(tx,ty+19,tw,7);g.lineWidth=2;g.strokeRect(tx,ty+19,tw,7);if(!back)E(g,side?tx+tw-6:cx,ty+22.5,3,3,YL,false)}
+ g.restore();g.lineWidth=3;g.strokeStyle='#2b2238';rr(g,tx,ty,tw,28,10);g.stroke()};}
+{const _ch3=cosHead;cosHead=function(g,o,view,cx,hy){const Z=COS[o.cos];if(!Z||!Z.full)return _ch3.apply(this,arguments);
+ const side=view==='side',back=view==='back',front=!side&&!back;g.lineWidth=3;g.strokeStyle='#2b2238';
+ const hx=side?cx+2:cx,rx=side?30:33,ry=31,ell=(x,y,a,b,rot,fill)=>{g.save();g.translate(x,y);g.rotate(rot);g.beginPath();g.ellipse(0,0,a,b,0,0,7);g.fillStyle=fill;g.fill();g.stroke();g.restore()};
+ if(Z.pat==='ultra'){const SV='#dfe5ee',SD='#b3bdcb';
+  if(side)poly(g,[cx-18,hy-22,cx-4,hy-47,cx+10,hy-45,cx+22,hy-20],SD);else poly(g,[cx-5,hy-26,cx,hy-53,cx+5,hy-26],SD);
+  E(g,hx,hy,rx,ry,SV);
+  if(back){g.beginPath();g.moveTo(cx,hy-30);g.lineTo(cx,hy+26);g.stroke()}
+  else if(front){ell(cx-13,hy+3,10,6.5,0.35,'#fff7b0');ell(cx+13,hy+3,10,6.5,-0.35,'#fff7b0');RR(g,cx-5,hy+17,10,7,2,'#9aa5b5');g.lineWidth=2;g.beginPath();g.moveTo(cx,hy+17);g.lineTo(cx,hy+24);g.stroke()}
+  else{ell(cx+14,hy+4,9,6.5,0.35,'#fff7b0');RR(g,cx+15,hy+17,10,7,2,'#9aa5b5')}}
+ else{const WH='#f4f6fa',BL='#2b5fb5',RD='#d62839',YL='#ffc233',GR='#7cfc00';
+  E(g,hx,hy,rx,ry,WH);
+  g.save();g.beginPath();g.ellipse(hx,hy,rx,ry,0,0,7);g.clip();g.fillStyle=BL;g.fillRect(hx-rx,hy-ry-2,rx*2,13);g.restore();E(g,hx,hy,rx,ry,null);
+  if(front){poly(g,[cx-3,hy-10,cx-27,hy-44,cx-19,hy-10],YL);poly(g,[cx+3,hy-10,cx+27,hy-44,cx+19,hy-10],YL);
+   RR(g,cx-19,hy+1,12,6,2,GR);RR(g,cx+7,hy+1,12,6,2,GR);RR(g,cx-12,hy+11,24,9,3,'#d9dee7');g.lineWidth=1.5;g.beginPath();for(const k of[-6,0,6]){g.moveTo(cx+k,hy+11);g.lineTo(cx+k,hy+20)}g.stroke();g.lineWidth=3;RR(g,cx-9,hy+21,18,9,3,RD);E(g,cx-26,hy+8,3,3,YL,false);E(g,cx+26,hy+8,3,3,YL,false)}
+  else if(side){poly(g,[cx+16,hy-14,cx+37,hy-43,cx+29,hy-12],YL);RR(g,cx+9,hy+1,14,6,2,GR);RR(g,cx+9,hy+12,16,8,3,'#d9dee7');RR(g,cx+7,hy+21,18,9,3,RD)}
+  else{RR(g,cx-8,hy+8,16,8,2,YL);RR(g,cx-12,hy+19,24,9,3,'#d9dee7')}}
+ };}
 const sets=Object.keys(COS).map(k=>{const S=COS[k];return{c:'jepang',n:S.n,p:S.p,set:Object.assign({cos:k,shirt:S.s,pants:S.pn,skirt:S.sk?1:0,batik:0,cap:null,hijab:null},S.gl?{glasses:1}:{})}});
 FASH.push(...sets);
+{const mine=FASH.filter(f=>f.set&&f.set.cos&&COS[f.set.cos]&&COS[f.set.cos].full);for(const m of mine)FASH.splice(FASH.indexOf(m),1);const i=FASH.findIndex(f=>f.c==='jepang');FASH.splice(i<0?FASH.length:i,0,...mine)}
 /* ===== v35: label meja kasino, kedai pantai solid, orang berjemur, perbaikan bom-bom car ===== */
 try{
 const _bc=buildCasino;buildCasino=function(){_bc.apply(this,arguments);try{casLabels()}catch(e){console.error('casL',e)}};
