@@ -1005,7 +1005,7 @@ function collide(p,r,foot){for(const b of AABB){if(b.water&&foot)continue;const 
 const AF={pagi:'musik-pagi.mp3',malam:'musik-malam.mp3',siang:'kota-siang.mp3',jalan:'jalan-raya.mp3',pasar:'pasar.mp3',malamjalan:'jalan-malam.mp3',jangkrik:'jangkrik.mp3',orang:'orang-ngobrol.mp3'};
 const MUS=['pagi','malam'];
 const AU={ctx:null,on:false,els:{}};
-function audioInit(){if(AU.ctx)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=new AC();AU.ctx=c;
+function audioInit(){if(AU.ctx)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;let c;try{c=new AC({latencyHint:'playback'})}catch(e){c=new AC()}AU.ctx=c;
  AU.master=c.createGain();AU.master.connect(c.destination);AU.mus=c.createGain();AU.sfx=c.createGain();AU.mus.connect(AU.master);AU.sfx.connect(AU.master);applyVol();
  for(const k in AF){const a=new Audio();a.crossOrigin='anonymous';a.src=AF[k];a.loop=true;a.preload='auto';const s=c.createMediaElementSource(a),g=c.createGain();g.gain.value=0;s.connect(g);g.connect(MUS.includes(k)?AU.mus:AU.sfx);AU.els[k]={a,g};a.play().catch(()=>{})}
  fetch('motor-lewat.mp3').then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b,buf=>{AU.pass=buf},()=>{})).catch(()=>{});
@@ -1034,10 +1034,11 @@ function audioUpd(){if(!AU.on)return;const c=AU.ctx,t=c.currentTime,h=S.t/60,day
  let cnt=0;for(const n of npcs)if(n.obj.visible&&Math.abs(n.pos.x-px)<9&&Math.abs(n.pos.z-pz)<9)cnt++;want.orang=Math.min(1,pp+cnt*0.12)*0.9*inside;
  want.malamjalan=nightK*0.55*(0.35+0.65*clamp(1-rd/22,0,1))*inside;
  want.jangkrik=nightK*(0.35+0.55*clamp(1-Math.hypot(px+30,pz-30)/45,0,1))*inside;
- for(const k in AU.els)AU.els[k].g.gain.setTargetAtTime(want[k]||0,t,MUS.includes(k)?1.2:0.5);
+ for(const k in AU.els){const e=AU.els[k],w=want[k]||0;e.g.gain.setTargetAtTime(w,t,MUS.includes(k)?1.2:0.5);
+  if(w>0.01){e.idle=0;if(e.a.paused&&!AU.paused)e.a.play().catch(()=>{})}else{e.idle=(e.idle||0)+0.15;if(e.idle>8&&!e.a.paused)e.a.pause()}}
  AU.rainG.gain.setTargetAtTime(started&&raining()?0.35*inside:0,t,0.8);
  AU.engG.gain.setTargetAtTime(riding&&!busy&&!['heli','bike','becak'].includes(drive.kind)?0.16:0,t,0.15);AU.o1.frequency.setTargetAtTime(42+playerSpeed*4.5,t,0.15);AU.o2.frequency.setTargetAtTime(21+playerSpeed*2.2,t,0.15)}
-function audioPause(p){if(!AU.ctx)return;for(const k in AU.els){const a=AU.els[k].a;if(p)a.pause();else a.play().catch(()=>{})}if(p)AU.ctx.suspend&&AU.ctx.suspend();else AU.ctx.resume&&AU.ctx.resume()}
+function audioPause(p){if(!AU.ctx)return;AU.paused=!!p;for(const k in AU.els){const a=AU.els[k].a;if(p)a.pause();else a.play().catch(()=>{})}if(p)AU.ctx.suspend&&AU.ctx.suspend();else AU.ctx.resume&&AU.ctx.resume()}
 function volUI(){$('#vMus').value=VOL.mus;$('#vSfx').value=VOL.sfx;$('#oMus').textContent=VOL.mus;$('#oSfx').textContent=VOL.sfx;$('#sndOff').textContent=VOL.mute?'Nyalakan suara':'Bisukan semua';$('#sndBtn').textContent=VOL.mute?'Pengaturan (bisu)':'Pengaturan'}
 const saveVol=()=>{try{localStorage.setItem(KEY+'-vol',JSON.stringify(VOL))}catch(e){}};
 $('#vMus').oninput=e=>{VOL.mus=+e.target.value;VOL.mute=false;applyVol();volUI();saveVol()};
@@ -1340,7 +1341,7 @@ const POOL={x0:-105,x1:-75,z0:135,z1:147};let swim=false,swimWas=false;const rip
 const inPool=(x,z)=>x>POOL.x0+0.6&&x<POOL.x1-0.6&&z>POOL.z0+0.6&&z<POOL.z1-0.6;
 const waterAt=(x,z)=>inPool(x,z)?0.42:z>224?(window.__pk&&window.__pk(x,z)!==undefined?null:0.03):null;
 // --- suara tambahan
-function noiseBuf(){if(AU.nb)return AU.nb;const c=AU.ctx,b=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return AU.nb=b}
+function noiseBuf(){if(AU.nb)return AU.nb;const c=AU.ctx,b=c.createBuffer(1,c.sampleRate*4,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return AU.nb=b}
 function sfxCrowd(){if(!AU.on)return;const c=AU.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime;s.buffer=noiseBuf();s.loop=true;f.type='bandpass';f.frequency.value=900;f.Q.value=0.6;
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.35,t+0.25);g.gain.exponentialRampToValueAtTime(0.001,t+2.4);s.connect(f);f.connect(g);g.connect(AU.sfx);s.start(t);s.stop(t+2.5)}
 function sfxWhistle(){if(!AU.on)return;const t=AU.ctx.currentTime;beep(2300,t,0.18,'sine',0.08);beep(2300,t+0.25,0.35,'sine',0.08)}
@@ -1381,7 +1382,7 @@ function zoneNodes(){if(AU.zn||!AU.on)return;const c=AU.ctx;AU.zn=1;
   s.connect(f);f.connect(am);am.connect(AU.waveG);s.start()};
  mkLayer('lowpass',700,0.7,0.11,0.07,0.9,0.55);
  mkLayer('bandpass',2400,0.5,0.09,0.13,0.9,0.22);
- mkLayer('highpass',4500,0.4,0.11,0.05,0.9,0.06)}
+}
 function zoneAudio(t){zoneNodes();if(!AU.zn)return;
  AU.beachG.gain.setTargetAtTime(ZN.beach*1.0,t,0.9);AU.parkG.gain.setTargetAtTime(ZN.park*1.0,t,0.9);AU.waveG.gain.setTargetAtTime(ZN.wave*0.55,t,0.9)}
 // --- lagu pantai: santai ala reggae pulau (96 bpm), ukulele + steel drum + bass
@@ -1395,7 +1396,6 @@ function beachTick(){if(!AU.on||!AU.zn||ZN.beach<0.02)return;const c=AU.ctx,spb=
   if(st===8){cNote(mf(ch[0]-24+7),t,spb*2.5,'sine',0.09,out,0.01)}
   if(st===4||st===12){for(const n of ch)cNote(mf(n),t,0.2,'triangle',0.035,out,0.003);cNoise(t,0.05,0.012,'bandpass',3000,out)}
   if(st===2||st===6||st===10||st===14){ch.forEach((n,i)=>cNote(mf(n+12),t+i*0.012,0.16,'triangle',0.016,out,0.002))}
-  if(st%2===0)cNoise(t,0.04,0.009,'highpass',8000,out);
   for(const m of BMEL[bar])if(m[0]===st){cNote(mf(m[1]),t,0.55,'sine',0.07,out,0.004);cNote(mf(m[1]+12),t,0.22,'sine',0.02,out,0.002);cNote(mf(m[1]+19),t,0.1,'sine',0.008,out,0.002)}
   BEACHM.next+=spb;BEACHM.step++}}
 setInterval(beachTick,40);
