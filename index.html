@@ -224,6 +224,9 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #fade.on{opacity:1;pointer-events:auto}
 @media (max-height:420px){#tl{width:172px;padding:6px 10px 8px}#clock{font-size:26px}#lrow{top:calc(var(--st) + 156px)}#lrow button{height:36px;padding:0 13px}#mini{width:124px;height:124px}#joy{width:120px;height:120px}#act{min-width:90px;height:90px}#ride{bottom:calc(var(--sb) + 110px)}#zoom{right:calc(var(--sr) + 110px)}#zoom button{width:42px;height:42px}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}.need.low .bar{animation:none}}
+.big,.big.alt,#casAct .big{color:#1b2433}
+#casAct .big.alt{background:#fff7e0;box-shadow:inset 0 0 0 2px #b8860b,0 4px 0 #8a6508}
+.kg{display:grid;gap:6px;margin:8px 0}.kg button{min-height:44px;border-radius:10px;border:0;background:#fff;color:#1b2433;font:800 17px "Baloo 2",system-ui,sans-serif;box-shadow:inset 0 0 0 2px rgba(27,36,51,.18)}.kg button:disabled{opacity:.75}
 </style>
 </head>
 <body>
@@ -1015,7 +1018,7 @@ function openLot(L){busy=true;menuOpen=L.id;sfxTick();const own=S.lots[L.id];con
   const rb=opt('Robohkan bangunan','Biaya bongkar '+rp(fee)+(S.money<fee?' · uang kurang':' · tanahnya bisa dibangun lagi'),S.money<fee,()=>{if(!rb.dataset.sure){rb.dataset.sure=1;rb.querySelector('b').textContent='Yakin? Ketuk sekali lagi';return}
    S.money-=fee;delete S.lots[L.id];closeMenu();if(inRoom){inRoom.g.visible=false;inRoom=null;P.pos.set(outPos.x,0,outPos.z)}demolishBiz(L);toast(b.n+' sudah dirobohkan. Tanahnya siap dibangun usaha baru.','gold');hud();save()});el.append(rb)}
  else{$('#mTitle').textContent='Tanah dijual';$('#mSub').textContent='Pilih usaha yang mau kamu bangun di sini. Penghasilannya masuk setiap pagi.';
-  for(const k in BIZ){const b=BIZ[k];el.append(opt('Bangun '+b.n,rp(b.cost)+' · +'+rp(b.inc)+' per hari'+(S.money<b.cost?' · uang kurang':''),S.money<b.cost,()=>{S.money-=b.cost;S.lots[L.id]=k;buildBiz(L,k);closeMenu();spawnExtra();ev('bangun');sfxCoin();toast(b.n+' milikmu sudah berdiri! Warga baru pindah ke Kota Kita.','gold');hud();save()}))}}
+  for(const k in BIZ){const b=BIZ[k];el.append(opt('Bangun '+b.n,rp(b.cost)+' · +'+rp(b.inc)+' per hari'+(S.money<b.cost?' · uang kurang':''),S.money<b.cost,()=>confirmBox('Yakin mau beli?','Bangun '+b.n+' seharga '+rp(b.cost)+'? Uangmu langsung berkurang.','Ya, bangun',()=>{S.money-=b.cost;S.lots[L.id]=k;buildBiz(L,k);closeMenu();spawnExtra();ev('bangun');sfxCoin();toast(b.n+' milikmu sudah berdiri! Warga baru pindah ke Kota Kita.','gold');hud();save()})))}}
  $('#menu').classList.add('on')}
 function closeMenu(){$('#menu').classList.remove('on');menuOpen=null;busy=false}
 function fade(text,fn){const f=$('#fade');f.querySelector('b').textContent=text;f.classList.add('on');busy=true;setTimeout(()=>{fn();setTimeout(()=>{f.classList.remove('on');busy=false},550)},650)}
@@ -1549,9 +1552,9 @@ function buildCasino(){const R=mkRoom('casino',40,28,0x7a1f2b,0x3a1f2b,'Grand Ca
 /* --- chip & kasir --- */
 function chipTxt(){return'Chip '+rp(S.chips||0)}
 function openCashier(){busy=true;menuOpen='kasir';sfxTick();$('#mTitle').textContent='Kasir chip';$('#mSub').textContent='Uangmu '+rp(S.money)+' · '+chipTxt()+'. Hanya hiburan, uang game tidak bisa ditukar uang asli.';const el=$('#mOpts');el.innerHTML='';
- for(const v of [100000,500000,1000000,5000000])el.append(opt('Beli chip '+rp(v),'Bayar pakai uang',S.money<v,()=>confirmBox('Beli chip?','Yakin menukar '+rp(v)+' uangmu jadi chip kasino? Ingat, ini hanya hiburan.','Ya, beli chip',()=>{S.money-=v;S.chips=(S.chips||0)+v;sfxCoin();openCashier();hud();save()})));
+ for(const v of [100000,500000,1000000,5000000,10000000])el.append(opt('Beli chip '+rp(v),'Bayar pakai uang',S.money<v,()=>confirmBox('Beli chip?','Yakin menukar '+rp(v)+' uangmu jadi chip kasino? Ingat, ini hanya hiburan.','Ya, beli chip',()=>{S.money-=v;S.chips=(S.chips||0)+v;sfxCoin();openCashier();hud();save()})));
  el.append(opt('Beli chip pakai semua uang',rp(S.money),S.money<10000,()=>confirmBox('Pakai SEMUA uang?','Seluruh uangmu '+rp(S.money)+' akan jadi chip. Yakin?','Ya, semua',()=>{S.chips=(S.chips||0)+S.money;S.money=0;sfxCoin();openCashier();hud();save()})));
- el.append(opt('Tukar semua chip jadi uang',chipTxt(),!(S.chips>0),()=>{S.money+=S.chips;S.chips=0;sfxCoin();openCashier();hud();save()}));$('#menu').classList.add('on')}
+ el.append(opt('Tukar semua chip jadi uang',chipTxt(),!(S.chips>0),()=>confirmBox('Tukar chip jadi uang?','Yakin menukar semua chip ('+rp(S.chips)+') kembali jadi uang?','Ya, tukar',()=>{S.money+=S.chips;S.chips=0;sfxCoin();openCashier();hud();save()})));$('#menu').classList.add('on')}
 /* --- permainan --- */
 const CAS={game:null,bet:50000,lock:false};const BETS=[10000,50000,100000,500000,1000000,5000000];
 const GN={slot:'Mesin slot',roulette:'Roulette',bj:'Blackjack',dadu:'Dadu Besar–Kecil',roda:'Roda keberuntungan'};
@@ -1754,7 +1757,7 @@ function movePlayer(dt){let jx=SOAK||PLACE&&false?0:joy.x,jy=SOAK?0:joy.y;
   if(fly){m.userData.rotor.rotation.y+=dt*(drive.alt>0.1||mag>0.1?28:8);m.rotation.z=lerp(m.rotation.z,-jx*0.12*(sp>1?1:0),Math.min(1,dt*3))}
   if(V.show){o.visible=true;o.position.set(P.pos.x-Math.sin(P.yaw)*V.back,vy+V.seat,P.pos.z-Math.cos(P.yaw)*V.back);o.userData.sh.visible=false;animChar(o,0,dt,true)}else o.visible=false}
  else{o.visible=true;o.position.set(P.pos.x,P.y,P.pos.z);o.userData.sh.visible=!swim;animChar(o,swim?sp*0.5:sp,dt,false)}}
-function updCam(dt){if(inRoom){if(!inRoom.home)camYaw=Math.PI;zoomT=clamp(zoomT,6,inRoom.key==='casino'?46:inRoom.big||18);camPitch=clamp(camPitch,0.45,1.05)}camDist=lerp(camDist,zoomT,Math.min(1,dt*8));const zt=clamp((camDist-16)/40,0,1),zs=zt*zt*(3-2*zt),pitch=lerp(camPitch,1.18,zs);curPitch=pitch;
+function updCam(dt){if(inRoom){if(!inRoom.home)camYaw=Math.PI;zoomT=clamp(zoomT,6,inRoom.key.startsWith('casino')?46:inRoom.big||18);camPitch=clamp(camPitch,0.45,1.05)}camDist=lerp(camDist,zoomT,Math.min(1,dt*8));const zt=clamp((camDist-16)/40,0,1),zs=zt*zt*(3-2*zt),pitch=lerp(camPitch,1.18,zs);curPitch=pitch;
  look.set(P.pos.x,P.y+lerp(1.7,0,zs)+(riding&&drive.kind==='heli'?drive.alt:0),P.pos.z);const cp=Math.cos(pitch),dist=camDist*(innerWidth<innerHeight?1.2:1);
  tmpV.set(-Math.sin(camYaw)*cp,Math.sin(pitch),-Math.cos(camYaw)*cp);let d=dist,hit=null;
  if(camDist<24&&!inRoom){ray.set(look,tmpV);ray.far=dist;hit=ray.intersectObjects(camBlock,false)[0];if(hit)d=Math.max(2.5,hit.distance-0.6)}
@@ -2839,6 +2842,183 @@ for(const k of Object.keys(COS))PAL.forEach(([nm,c,c2],i)=>{const B=COS[k];COS[k
  CO.forEach(([cn,cc])=>{FASH.push({c:'aks',n:'Anting '+cn,p:90000,set:{ear:cc}});FASH.push({c:'aks',n:'Jam tangan '+cn,p:300000,set:{watch:cc}})})}
 const sets=Object.keys(COS).map(k=>{const S=COS[k];return{c:'jepang',n:S.n,p:S.p,set:Object.assign({cos:k,shirt:S.s,pants:S.pn,skirt:S.sk?1:0,batik:0,cap:null,hijab:null},S.gl?{glasses:1}:{})}});
 FASH.push(...sets);
+/* ===== v35: label meja kasino, kedai pantai solid, orang berjemur, perbaikan bom-bom car ===== */
+try{
+const _bc=buildCasino;buildCasino=function(){_bc.apply(this,arguments);try{casLabels()}catch(e){console.error('casL',e)}};
+function casLabels(){const R=ROOMS.casino,ox=R.ox,oz=R.oz,L=(t,bg,x,y,z,w,ry,fg)=>sign(t,bg,ox+x,y,oz+z,w,{p:R.g,ry:ry||0,fg:fg||'#ffd166',double:true});
+ L('MESIN SLOT','#5e60ce',-17.2,4.4,0,5,Math.PI/2,'#fff');L('MEJA ROULETTE','#1f7a4d',-6,3.6,-6.9,5.2);L('MEJA BLACKJACK','#1f7a4d',6,3.6,-6.9,5.2);
+ L('MEJA DADU BESAR-KECIL','#1f7a4d',-4,3.6,2.9,5.6);L('RODA KEBERUNTUNGAN','#e63946',18.4,9.3,0,6,-Math.PI/2,'#fff');L('BAR','#1b1b22',13,3.2,8.2,2.6);
+ L('KASIR CHIP POKER','#b8860b',-15,3.8,8,5.6,0,'#fff');
+ [[-17.2,'#e63946','100 RB',2],[-16.1,'#2a9d8f','500 RB',3],[-15,'#4fb3e8','1 JT',4],[-13.9,'#b15ee0','5 JT',5],[-12.8,'#1b1b22','10 JT',6]].forEach(([x,c,t,n])=>{
+  for(let i=0;i<n;i++){const m=new T.Mesh(new T.CylinderGeometry(.34,.34,.12,16),mat(parseInt(c.slice(1),16)));m.position.set(ox+x,1.36+i*.13,oz+9.6);R.g.add(m)}
+  L(t,c,x,2.5,9.6,1.5,0,'#fff')})}
+// kedai pantai: solid, ada nama, bisa beli
+const KD=[['Es Kelapa Muda',[['Es kelapa muda',15000,{kenyang:6,senang:6}],['Es teh jumbo',8000,{kenyang:3,senang:3}]]],
+['Sate & Bakso Bakar',[['Sate ayam 10 tusuk',30000,{kenyang:30,senang:4}],['Bakso bakar',15000,{kenyang:15,senang:3}]]],
+['Jagung Bakar',[['Jagung bakar pedas manis',12000,{kenyang:14,senang:4}],['Pisang bakar cokelat',14000,{kenyang:14,senang:5}]]],
+['Es Krim & Boba',[['Es krim cone',12000,{kenyang:5,senang:8}],['Boba brown sugar',20000,{kenyang:6,senang:8}]]],
+['Kopi & Mi Instan',[['Kopi pantai',10000,{energi:12,senang:3}],['Mi instan telur',15000,{kenyang:22,senang:3}]]],
+['Seafood Bakar',[['Ikan bakar',45000,{kenyang:40,senang:6}],['Cumi bakar',35000,{kenyang:28,senang:5}]]],
+['Rujak & Buah Segar',[['Rujak buah',12000,{kenyang:10,senang:4}],['Semangka potong',8000,{kenyang:8,senang:4}]]],
+['Souvenir & Kacamata',[['Gantungan kunci',20000,{senang:10}],['Kaos oleh-oleh',60000,{senang:16}]]],
+['Sewa Banana Boat',[['Naik banana boat',50000,{senang:25,energi:-10}],['Sewa papan selancar',40000,{senang:18,energi:-8}]]]];
+KD.forEach(([nm,its],i)=>{const x=-170+i*42,k='kedai'+i;
+ addPlace(k,nm,[x,197.4],[x-3,191,x+3,197],'#ffb347',{open:[8,22],verb:'Beli',desc:'Kedai pantai. Penjualnya ramah, anginnya gratis.'});SHORT[k]='Kedai';
+ ACTS[k]=its.map(([l,cost,eff])=>({l,cost,t:10,eff}));
+ AABB.push({x0:x-2.6,x1:x+2.6,z0:192.7,z1:195.3});sign(nm,'#8a5a2b',x,5.4,194,5.2,{double:true,fg:'#fff1c2'})});
+// orang berjemur & kursi santai (padat)
+const SUN=[],tone=i=>SKIN[i%4],hx=c=>'#'+c.toString(16).padStart(6,'0');
+for(let i=0;i<10;i++){const x=-175+i*38+(i%2?6:0),z=206+(i%3)*3.5,fem=i%2===1,col=[0xff6fa5,0x4fb3e8,0xffc233,0x6bbf59,0xb15ee0][i%5];
+ B(1.5,0.35,3.1,0xffffff,x,0.2,z);B(1.3,0.08,2.2,col,x,0.42,z+0.3,{flat:true});AABB.push({x0:x-.85,x1:x+.85,z0:z-1.6,z1:z+1.6});
+ const base=randLook(i*7+3),look=fem?Object.assign(base,{hair:['long','bob','pony'][i%3],hc:'#2b1b12',skin:tone(i),top:'tank',shirt:hx(col),bot:'pendek',pants:hx(col),skirt:0}):Object.assign(base,{hair:['short','spiky','buzz'][i%3],hc:'#1b1b22',skin:tone(i),top:'tank',shirt:tone(i),bot:'pendek',pants:'#2b6cb0',skirt:0});
+ const g=person(look);g.position.set(x,0.5,z-0.5);g.userData.yaw=0;SUN.push(g)}
+for(let i=0;i<8;i++){const x=-160+i*44,z=213,c=[0xe63946,0x4fb3e8,0xffc233,0x6bbf59][i%4];
+ for(const dx of [-1.6,1.6]){B(1.1,0.12,1,c,x+dx,0.55,z);B(1.1,0.9,0.12,c,x+dx,0.98,z-0.5).rotation.x=-0.25;AABB.push({x0:x+dx-.6,x1:x+dx+.6,z0:z-.6,z1:z+.6});
+  if(i%2===0||dx>0){const g=person(Object.assign(randLook(i*5+dx+40),{}));g.position.set(x+dx,0.62,z);g.userData.yaw=0;SUN.push(g)}}
+ B(0.9,0.6,0.9,0x8b5a2b,x,0.3,z);AABB.push({x0:x-.5,x1:x+.5,z0:z-.5,z1:z+.5});
+ B(0.12,4.2,0.12,0x5a3a1a,x,2.1,z-1.4);const um=new T.Mesh(new T.ConeGeometry(2.8,1,10),mat(c));um.position.set(x,4.3,z-1.4);scene.add(um);CIRC.push([x,z-1.4,0.3])}
+ANIM.push(dt=>{for(const g of SUN)animChar(g,0,dt,true)});
+// bom-bom car: jaga agar tidak keluar arena
+ANIM.push(dt=>{const b=THEME.bump;if(!b)return;const r=!!(RIDE&&RIDE.type==='bumper');b.cars.forEach((c,i)=>{if(!isFinite(c.x)||!isFinite(c.z)||Math.hypot(c.x-BUMP.x,c.z-BUMP.z)>BUMP.R+1){c.x=BUMP.x+Math.sin(i*1.7)*3;c.z=BUMP.z+Math.cos(i*1.7)*3;c.vx=c.vz=c.tvx=c.tvz=0;c.g.position.set(c.x,.4,c.z)}if(i===0)c.g.visible=r})});
+}catch(e){console.error('v35',e)}
+/* ===== v36: kasino 3 lantai + 13 game baru ===== */
+try{
+BETS.push(10000000);
+Object.assign(GN,{coin:'Lempar Koin',scratch:'Kartu Gosok',hilo:'Hi-Lo Kartu',bc:'Baccarat',vp:'Video Poker',tcp:'Poker 3 Kartu',keno:'Keno',cups:'Tebak Cangkir',mines:'Mines',plinko:'Plinko',crash:'Crash',horse:'Balap Kuda',safe:'Brankas Emas'});
+const $A=h=>{$('#casArea').innerHTML=h},rk=c=>c.r==='A'?14:c.r==='K'?13:c.r==='Q'?12:c.r==='J'?11:+c.r,sub=t=>{$('#casSub').textContent=t},mm=m=>'×'+(Math.round(m*100)/100).toString().replace('.',',');
+const mkDeck=()=>{const d=[];for(const s of SUITS)for(const r of RANKS)d.push({s,r});for(let i=51;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d};
+const rc=()=>({s:SUITS[Math.floor(Math.random()*4)],r:RANKS[Math.floor(Math.random()*13)]});
+const cEl=(c,x)=>'<div class="crd'+(c.s==='♥'||c.s==='♦'?' red':'')+'">'+c.r+c.s+(x||'')+'</div>';
+const mkBtn=(t,fn,dis)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;if(dis)b.disabled=true;return b};
+const selRow=(id,list,key,def)=>{CAS[key]=CAS[key]||def;const el=$(id);const rn=()=>{el.innerHTML='';for(const n of list){const b=mkBtn(n,()=>{if(!CAS.lock){CAS[key]=n;rn()}});b.className='bet'+(CAS[key]===n?' on':'');el.append(b)}};rn()};
+// Koin
+GAMES.coin=()=>{sub('Tebak sisi koin. Benar dibayar ×1,95.');$A('<div id="coinV" style="font-size:64px;text-align:center;margin:10px 0">🪙</div>');
+ const go=side=>{if(!takeBet())return;CAS.lock=true;const res=Math.random()<.5?'Kepala':'Ekor',v=$('#coinV');let n=0;const iv=setInterval(()=>{v.textContent=n++%2?'🟡':'⚪'},90);
+  setTimeout(()=>{clearInterval(iv);v.textContent=res==='Kepala'?'😀':'🦅';CAS.lock=false;win(res===side?Math.round(CAS.bet*1.95):0,res+(res===side?'! Tebakanmu benar.':'. Belum tepat.'))},1100)};
+ actBtns([['Kepala',()=>go('Kepala')],['Ekor',()=>go('Ekor')]])};
+// Kartu gosok
+GAMES.scratch=()=>{sub('Gosok 9 kotak. Dapat 3 hadiah yang sama = menang sebesar kali taruhan.');$A('<div class="kg" id="sg" style="grid-template-columns:repeat(3,1fr)"></div>');const g=$('#sg');
+ const blank=()=>{g.innerHTML='';for(let i=0;i<9;i++)g.append(mkBtn('?',()=>{},true))};blank();
+ const start=()=>{if(!takeBet())return;CAS.lock=true;const bet0=CAS.bet,V=[2,3,5,10,50],W=[.5,.25,.15,.08,.02],all=[1,2,3,5,10,50,20,100];let cells=[];
+  if(Math.random()<.22){let r=Math.random(),m=50;for(let i=0;i<5;i++){r-=W[i];if(r<0){m=V[i];break}}cells=[m,m,m];const pool=[];for(const v of all)if(v!==m)pool.push(v,v);while(cells.length<9)cells.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
+  else{const pool=[];for(const v of all)pool.push(v,v);while(cells.length<9)cells.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
+  cells.sort(()=>Math.random()-.5);g.innerHTML='';let open=0;
+  cells.forEach(v=>{const b=mkBtn('🪙',()=>{b.textContent=v+'×';b.disabled=true;sfxTick();if(++open===9)fin()});g.append(b)});
+  const fin=()=>{const cnt={};cells.forEach(v=>cnt[v]=(cnt[v]||0)+1);const m=Object.keys(cnt).find(k=>cnt[k]>=3);CAS.lock=false;win(m?bet0*(+m):0,m?'Tiga hadiah '+m+'×!':'Tidak ada tiga yang sama.');actBtns([['Beli kartu lagi',start]])};
+  actBtns([['Gosok semua',()=>[...g.children].forEach(b=>{if(!b.disabled)b.click()}),'alt']])};
+ actBtns([['Beli kartu',start]])};
+// Hi-Lo
+GAMES.hilo=()=>{sub('Tebak kartu berikutnya lebih tinggi atau lebih rendah. Seri kalah. Boleh ambil hadiah setelah satu tebakan benar.');$A('');
+ const show=(c,pot)=>$A('<div class="cards">'+cEl(c)+'</div><div class="jp" style="text-align:center">Hadiah '+rp(pot)+'</div>');
+ const start=()=>{if(!takeBet())return;CAS.lock=true;let cur=mkDeck()[0],pot=CAS.bet,steps=0;
+  const draw=()=>{show(cur,pot);const r=rk(cur),pH=(14-r)/13,pL=(r-2)/13,l=[];if(pH>0)l.push(['Lebih tinggi '+mm(.96/pH),()=>guess(1,pH)]);if(pL>0)l.push(['Lebih rendah '+mm(.96/pL),()=>guess(-1,pL)]);
+   if(steps>0)l.push(['Ambil '+rp(pot),()=>{CAS.lock=false;win(pot,'Kamu mengambil hadiah.');actBtns([['Main lagi',start]])},'alt']);actBtns(l)};
+  const guess=(dir,p)=>{const nx=mkDeck()[0],ok=dir>0?rk(nx)>rk(cur):rk(nx)<rk(cur);if(ok){cur=nx;pot=Math.round(pot*.96/p);steps++;draw();casRes('Benar!','win')}else{show(nx,0);CAS.lock=false;win(0,'Salah. Kartunya '+nx.r+nx.s+'.');actBtns([['Main lagi',start]])}};draw()};
+ actBtns([['Mulai',start]])};
+// Baccarat
+GAMES.bc=()=>{sub('Mendekati 9 menang. Pemain ×2 · Bandar ×1,95 · Seri ×9 (kalau seri, taruhan Pemain/Bandar kembali).');
+ $A('<div class="bjrow"><b>Pemain <span id="bcp"></span></b><div id="bcP" class="cards"></div></div><div class="bjrow"><b>Bandar <span id="bcb"></span></b><div id="bcB" class="cards"></div></div><div class="chips2" id="bcs"></div>');selRow('#bcs',['Pemain','Bandar','Seri'],'bcS','Pemain');
+ const val=c=>{const v=rk(c);return v>=10&&v<=13?0:v===14?1:v},tot=h=>h.reduce((a,c)=>a+val(c),0)%10;
+ actBtns([['Bagikan',()=>{if(!takeBet())return;CAS.lock=true;const side=CAS.bcS,bet0=CAS.bet,P=[rc(),rc()],B=[rc(),rc()];let p=tot(P),b=tot(B),t3=null;
+  if(p<8&&b<8){if(p<=5){const c=rc();P.push(c);t3=val(c)}
+   if(t3===null){if(b<=5)B.push(rc())}else if(b<=2||(b===3&&t3!==8)||(b===4&&t3>=2&&t3<=7)||(b===5&&t3>=4&&t3<=7)||(b===6&&(t3===6||t3===7)))B.push(rc())}
+  p=tot(P);b=tot(B);$('#bcP').innerHTML=P.map(c=>cEl(c)).join('');$('#bcB').innerHTML=B.map(c=>cEl(c)).join('');$('#bcp').textContent=p;$('#bcb').textContent=b;
+  const w=p>b?'Pemain':b>p?'Bandar':'Seri';let t=0;if(side===w)t=Math.round(bet0*({Pemain:2,Bandar:1.95,Seri:9}[w]));else if(w==='Seri')t=bet0;
+  CAS.lock=false;win(t,w==='Seri'?'Seri '+p+'.':w+' menang ('+p+' lawan '+b+').')}]])};
+// Video poker
+const hand5=h=>{const v=h.map(rk).sort((a,b)=>a-b),fl=h.every(c=>c.s===h[0].s),cnt={};v.forEach(x=>cnt[x]=(cnt[x]||0)+1);const cs=Object.values(cnt).sort((a,b)=>b-a),st=new Set(v).size===5&&(v[4]-v[0]===4||v.join()==='2,3,4,5,14');
+ if(st&&fl)return v[0]===10?['Royal Flush',250]:['Straight Flush',50];if(cs[0]===4)return['Empat sama',25];if(cs[0]===3&&cs[1]===2)return['Full House',9];if(fl)return['Flush',6];if(st)return['Straight',4];if(cs[0]===3)return['Tiga sama',3];if(cs[0]===2&&cs[1]===2)return['Dua pasang',2];
+ if(cs[0]===2&&+Object.keys(cnt).find(k=>cnt[k]===2)>=11)return['Sepasang J ke atas',1];return['Tidak ada',0]};
+GAMES.vp=()=>{sub('Jacks or Better. Sepasang J ke atas ×1 · Dua pasang ×2 · Tiga sama ×3 · Straight ×4 · Flush ×6 · Full House ×9 · Empat sama ×25 · Royal Flush ×250.');$A('<div class="cards" id="vpc"></div>');const box=$('#vpc');
+ const render=(h,hold,ph)=>{box.innerHTML='';h.forEach((c,i)=>{const d=document.createElement('div');d.innerHTML=cEl(c)+(ph&&hold[i]?'<small style="display:block;text-align:center;font-weight:800">TAHAN</small>':'');d.style.cursor='pointer';d.onclick=()=>{if(ph){hold[i]=!hold[i];render(h,hold,ph)}};box.append(d)})};
+ const start=()=>{if(!takeBet())return;CAS.lock=true;const bet0=CAS.bet,dk=mkDeck();let h=dk.splice(0,5);const hold=[0,0,0,0,0];render(h,hold,true);casRes('Ketuk kartu untuk menahannya.');
+  actBtns([['Tukar kartu',()=>{h=h.map((c,i)=>hold[i]?c:dk.pop());render(h,hold,false);const[n,m]=hand5(h);CAS.lock=false;win(bet0*m,n+(m?' ×'+m:''));actBtns([['Bagikan lagi',start]])}]])};
+ actBtns([['Bagikan',start]])};
+// Poker 3 kartu
+const h3=h=>{const v=h.map(rk).sort((a,b)=>b-a),fl=h.every(c=>c.s===h[0].s),low=v.join()==='14,3,2',st=new Set(v).size===3&&(v[0]-v[2]===2||low),hi=low?3:v[0];
+ if(st&&fl)return[5,hi];if(v[0]===v[2])return[4,v[0]];if(st)return[3,hi];if(fl)return[2,...v];if(v[0]===v[1])return[1,v[0],v[2]];if(v[1]===v[2])return[1,v[1],v[0]];return[0,...v]};
+const cmp3=(a,b)=>{for(let i=0;i<Math.max(a.length,b.length);i++){if((a[i]||0)!==(b[i]||0))return(a[i]||0)>(b[i]||0)?1:-1}return 0};
+const N3=['Kartu tinggi','Sepasang','Flush','Straight','Tiga sama','Straight Flush'];
+GAMES.tcp=()=>{sub('Kamu dan bandar dapat 3 kartu. Pilih Main (tambah taruhan sama) atau Lipat. Bandar sah kalau punya Q-tinggi ke atas; kalau tidak sah, taruhan awalmu menang dan taruhan Main kembali.');
+ $A('<div class="bjrow"><b>Bandar <span id="t3d"></span></b><div id="t3D" class="cards"></div></div><div class="bjrow"><b>Kamu <span id="t3p"></span></b><div id="t3P" class="cards"></div></div>');
+ const start=()=>{if(!takeBet())return;CAS.lock=true;const bet0=CAS.bet,dk=mkDeck(),P=dk.splice(0,3),D=dk.splice(0,3),hp=h3(P),hd=h3(D);
+  $('#t3P').innerHTML=P.map(c=>cEl(c)).join('');$('#t3D').innerHTML=D.map(()=>'<div class="crd back"></div>').join('');$('#t3p').textContent=N3[hp[0]];$('#t3d').textContent='';
+  actBtns([['Main (+'+rp(bet0)+')',()=>{if(S.chips<bet0){casRes('Chip tidak cukup untuk Main.','lose');return}S.chips-=bet0;casBal();$('#t3D').innerHTML=D.map(c=>cEl(c)).join('');$('#t3d').textContent=N3[hd[0]];
+    const q=hd[0]>0||hd[1]>=12;let t=0,txt;if(!q){t=bet0*2+bet0;txt='Bandar tidak sah. Taruhan awal menang.'}else{const c=cmp3(hp,hd);if(c>0){t=bet0*4;txt='Kamu menang!'}else if(c<0)txt='Bandar menang.';else{t=bet0*2;txt='Seri. Taruhan kembali.'}}
+    CAS.lock=false;win(t,txt);actBtns([['Bagikan lagi',start]])}],['Lipat',()=>{CAS.lock=false;win(0,'Kamu lipat. Taruhan awal hilang.');actBtns([['Bagikan lagi',start]])},'alt']])};
+ actBtns([['Bagikan',start]])};
+// Keno
+GAMES.keno=()=>{sub('Pilih 5 angka dari 30. Bandar mengundi 10 angka. Cocok 3 ×3 · 4 ×10 · 5 ×80.');$A('<div class="kg" id="kn" style="grid-template-columns:repeat(6,1fr)"></div>');const g=$('#kn'),pick5=new Set();
+ const draw=(hit,dr)=>{g.innerHTML='';for(let i=1;i<=30;i++){const b=mkBtn(i,()=>{if(CAS.lock)return;if(pick5.has(i))pick5.delete(i);else if(pick5.size<5)pick5.add(i);draw()});b.style.background=dr&&dr.has(i)?(pick5.has(i)?'#6bbf59':'#ffd166'):pick5.has(i)?'#4fb3e8':'#fff';g.append(b)}};draw();
+ actBtns([['Undi',()=>{if(pick5.size<5){casRes('Pilih tepat 5 angka dulu.');return}if(!takeBet())return;const dr=new Set();while(dr.size<10)dr.add(1+Math.floor(Math.random()*30));let m=0;pick5.forEach(x=>{if(dr.has(x))m++});draw(m,dr);
+  win(CAS.bet*({3:3,4:10,5:80}[m]||0),'Cocok '+m+' angka.')}]])};
+// Tebak cangkir
+GAMES.cups=()=>{sub('Perhatikan bola, ikuti cangkirnya, lalu tebak. Benar dibayar ×2,7.');$A('<div id="cp" style="display:flex;justify-content:space-around;margin:14px 0"></div>');const el=$('#cp');
+ const render=(order,ball,show,pickfn)=>{el.innerHTML='';order.forEach((id,i)=>{const b=mkBtn(show&&id===ball?'⚽':'🥤',()=>pickfn&&pickfn(i),!pickfn);b.style.cssText='font-size:44px;width:80px;height:80px;border-radius:16px;background:#fff';el.append(b)})};
+ const start=()=>{if(!takeBet())return;CAS.lock=true;const bet0=CAS.bet,ball=Math.floor(Math.random()*3);let order=[0,1,2];render(order,ball,true);casRes('Perhatikan bolanya…');
+  setTimeout(()=>{render(order,ball,false);let n=0;const iv=setInterval(()=>{const a=Math.floor(Math.random()*3);let b=(a+1+Math.floor(Math.random()*2))%3;[order[a],order[b]]=[order[b],order[a]];render(order,ball,false);
+   if(++n>=9){clearInterval(iv);casRes('Pilih cangkirnya!');render(order,ball,false,i=>{const ok=order[i]===ball;render(order,ball,true);CAS.lock=false;win(ok?Math.round(bet0*2.7):0,ok?'Benar!':'Salah.');actBtns([['Main lagi',start]])})}},330)},1100)};
+ actBtns([['Mulai',start]])};
+// Mines
+GAMES.mines=()=>{sub('Buka kotak aman 💎, hindari 3 bom 💣. Makin banyak terbuka, hadiah makin besar. Ambil kapan saja.');$A('<div class="jp" id="mj" style="text-align:center">Siap?</div><div class="kg" id="mg" style="grid-template-columns:repeat(5,1fr)"></div>');const g=$('#mg');
+ const build=on=>{g.innerHTML='';for(let i=0;i<25;i++)g.append(mkBtn('?',()=>{},!on))};build(false);
+ const start=()=>{if(!takeBet())return;CAS.lock=true;const bet0=CAS.bet,mines=new Set();while(mines.size<3)mines.add(Math.floor(Math.random()*25));let safe=0,mult=.96;build(true);$('#mj').textContent='Aman 0 · Hadiah '+rp(bet0);const bs=[...g.children];
+  const end=boom=>{bs.forEach((b,i)=>{b.disabled=true;if(mines.has(i)&&b.textContent!=='💥')b.textContent='💣'});CAS.lock=false;if(boom)win(0,'Kena bom!');else win(Math.round(bet0*mult),'Kamu mengambil hadiah.');actBtns([['Main lagi',start]])};
+  bs.forEach((b,i)=>b.onclick=()=>{if(mines.has(i)){b.textContent='💥';end(true);return}b.textContent='💎';b.disabled=true;mult*=(25-safe)/(22-safe);safe++;sfxTick();$('#mj').textContent='Aman '+safe+' · Hadiah '+rp(Math.round(bet0*mult));if(safe===22)end(false)});
+  actBtns([['Ambil hadiah',()=>{if(safe>0)end(false);else casRes('Buka minimal satu kotak dulu.')},'alt']])};
+ actBtns([['Mulai',start]])};
+// Plinko
+const PM=[11,3.5,1.4,.6,.35,.6,1.4,3.5,11];
+GAMES.plinko=()=>{sub('Bola jatuh lewat paku dan masuk ke salah satu kotak. Pinggir = hadiah besar, tengah = kecil.');$A('<canvas id="pk" width="300" height="236" style="width:100%;max-width:300px;display:block;margin:auto;background:#1b1530;border-radius:12px"></canvas>');
+ const g=$('#pk').getContext('2d'),X=(j,d)=>150+(d-j/2)*30,Y=j=>20+j*22;
+ const draw=(j,d)=>{g.clearRect(0,0,300,236);g.fillStyle='#cfd5de';for(let r=0;r<8;r++)for(let k=0;k<=r;k++){g.beginPath();g.arc(X(r,k),Y(r),3,0,7);g.fill()}
+  PM.forEach((m,k)=>{g.fillStyle=m>=3?'#ef476f':m>=1?'#ffc233':'#4fb3e8';g.fillRect(X(8,k)-13,Y(8)+4,26,22);g.fillStyle='#1b1b22';g.font='800 10px sans-serif';g.textAlign='center';g.fillText(m+'×',X(8,k),Y(8)+19)});
+  if(j>=0){g.fillStyle='#fff';g.beginPath();g.arc(X(j,d),Y(j)-6,6,0,7);g.fill()}};draw(-1);
+ actBtns([['Jatuhkan bola',()=>{if(!takeBet())return;CAS.lock=true;const bet0=CAS.bet;let j=0,d=0;draw(0,0);const iv=setInterval(()=>{if(Math.random()<.5)d++;j++;draw(j,d);sfxTick();if(j===8){clearInterval(iv);CAS.lock=false;const m=PM[d];win(Math.round(bet0*m),'Masuk kotak '+m+'×.')}},260)}]])};
+// Crash
+GAMES.crash=()=>{sub('Angka naik terus. Tekan Ambil sebelum meledak! Makin lama makin besar, makin berisiko.');$A('<div id="cr" style="font:800 56px \'Baloo 2\',system-ui;text-align:center;margin:18px 0">1,00×</div>');const el=$('#cr');
+ const start=()=>{if(!takeBet())return;CAS.lock=true;const bet0=CAS.bet,cp=Math.min(100,.96/(1-Math.random()));let m=1,done=false;el.style.color='';el.textContent='1,00×';
+  const fmt=x=>x.toFixed(2).replace('.',',')+'×';
+  const boom=()=>{done=true;el.textContent=fmt(Math.max(1,cp))+' 💥';el.style.color='#c0392b';CAS.lock=false;win(0,'Meledak di '+fmt(Math.max(1,cp))+'.');actBtns([['Main lagi',start]])};
+  if(cp<1.01){boom();return}
+  const iv=setInterval(()=>{m*=1.025;if(m>=cp){clearInterval(iv);boom()}else el.textContent=fmt(m)},80);
+  actBtns([['Ambil sekarang',()=>{if(done)return;done=true;clearInterval(iv);CAS.lock=false;el.style.color='#2a9d8f';win(Math.round(bet0*m),'Diambil di '+fmt(m)+'.');actBtns([['Main lagi',start]])}]])};
+ actBtns([['Mulai',start]])};
+// Balap kuda
+const HO=[['Si Kilat',.35],['Angin Barat',.25],['Merah Delima',.2],['Bintang Timur',.12],['Pelangi',.08]];
+GAMES.horse=()=>{sub('Pilih kudamu. Makin kecil peluang menang, makin besar bayarannya.');$A('<div id="ho"></div><div class="chips2" id="hp"></div>');selRow('#hp',HO.map(h=>h[0]+' '+mm(.94/h[1])),'hs',HO[0][0]+' '+mm(.94/HO[0][1]));
+ const rows=()=>{$('#ho').innerHTML=HO.map((h,i)=>'<div style="margin:5px 0;font-size:13px;font-weight:800">'+h[0]+'<div style="height:14px;background:#e5e9f0;border-radius:8px;overflow:hidden"><div id="hb'+i+'" style="height:100%;width:0;background:'+['#e63946','#4fb3e8','#ffc233','#6bbf59','#b15ee0'][i]+'"></div></div></div>').join('')};rows();
+ actBtns([['Mulai balapan',()=>{if(!takeBet())return;CAS.lock=true;const bet0=CAS.bet,mine=HO.findIndex(h=>CAS.hs.startsWith(h[0]));let r=Math.random(),w=0;for(let i=0;i<5;i++){r-=HO[i][1];if(r<0){w=i;break}}
+  const T=HO.map((h,i)=>i===w?4.5:5.2+Math.random()*2);let t0=Date.now();const iv=setInterval(()=>{const e=(Date.now()-t0)/1000;HO.forEach((h,i)=>{$('#hb'+i).style.width=Math.min(100,e/T[i]*100)+'%'});
+   if(e>=T[w]){clearInterval(iv);CAS.lock=false;win(mine===w?Math.round(bet0*.94/HO[w][1]):0,HO[w][0]+' juara! '+(mine===w?'Kudamu menang.':'Kudamu kalah.'))}},50)}]])};
+// Brankas
+GAMES.safe=()=>{sub('Pilih satu dari 5 brankas. Satu berisi ×3, satu ×1,5, sisanya kosong.');$A('<div class="kg" id="sf" style="grid-template-columns:repeat(5,1fr)"></div>');const g=$('#sf');
+ const start=()=>{if(!takeBet())return;CAS.lock=true;const bet0=CAS.bet,pr=[3,1.5,0,0,0].sort(()=>Math.random()-.5);g.innerHTML='';
+  pr.forEach((v,i)=>g.append(mkBtn('🔒',()=>{[...g.children].forEach((b,k)=>{b.disabled=true;b.textContent=pr[k]?pr[k]+'×':'💨'});CAS.lock=false;win(Math.round(bet0*v),v?'Brankas berisi '+v+'×!':'Brankasnya kosong.');actBtns([['Main lagi',start]])})));casRes('Pilih satu brankas.');actBtns([])};
+ g.innerHTML='';for(let i=0;i<5;i++)g.append(mkBtn('🔒',()=>{},true));actBtns([['Mulai',start]])};
+// ---- lantai ----
+const CASK=['casino','casino1','casino2'];
+function goCas(n,from){fade('Lantai '+(n+1)+'…',()=>{const R=ROOMS[CASK[n]];for(const k in ROOMS)ROOMS[k].g.visible=ROOMS[k]===R;inRoom=R;P.fl=0;const x=n===0?15:from<n?-14.5:14.5;P.pos.set(R.ox+x,0,R.oz+11);P.yaw=Math.PI;camYaw=Math.PI;camPitch=.75;zoomT=camDist=20;toast('Grand Casino · Lantai '+(n+1)+(n===2?' (VIP)':''),'gold')})}
+function tableAt(R,x,z,w,d,name,game,col){F(R,w,1,d,col||0x1f7a4d,x,z);F(R,w+.3,.2,d+.3,0x6b3f1f,x,z,.95,false);for(let i=0;i<4;i++)F(R,.4,.03,.55,0xffffff,x-1.2+i*.8,z+.3,1.06,false);
+ staff(R,{hair:['bun','long','short','bob','spiky'][Math.abs(Math.round(x))%5],hc:'#2b2020',shirt:'#f4f4f6',bow:'#7a1f2b',pants:'#1b1b22',skin:SKIN[Math.abs(Math.round(x))%4]},x,z-d/2-1);
+ sign(name.toUpperCase(),'#1f7a4d',R.ox+x,3.6,R.oz+z-d/2-1.8,Math.max(4.6,w),{p:R.g,fg:'#ffd166',double:true});spot(R,x,z+d/2+1.2,name,'Main '+name,null,()=>openGame(game))}
+function buildCasinoUp(){const G=0xd4af37;
+ const defs=[[0x14204a,0x2b2a5e,'GRAND CASINO · LANTAI 2',[['Baccarat','bc',0x1f4f8a],['Video Poker','vp',0x5e60ce],['Poker 3 Kartu','tcp',0x1f7a4d],['Keno','keno',0x8a1f4f],['Tebak Cangkir','cups',0x7a5a1f]]],
+  [0x15110a,0x2a2110,'GRAND CASINO · LANTAI 3 VIP',[['Mines','mines',0x3a2a5a],['Plinko','plinko',0x5a1f2b],['Crash','crash',0x1f4f4a],['Balap Kuda','horse',0x4a3a1f],['Brankas Emas','safe',0x6a5a1f]]]];
+ defs.forEach(([fc,wc,title,gs],i)=>{const n=i+1,R=mkRoom(CASK[n],40,28,fc,wc,title,14);R.items.shift();
+  for(const x of [-15,-5,5,15])B(.25,.02,26,G,R.ox+x,.07,R.oz,{flat:true,p:R.g});B(40,.4,.35,G,R.ox,13.8,R.oz-14,{p:R.g,cast:false});
+  sign(title,'#7a1f2b',R.ox,11.5,R.oz-13.8,13,{p:R.g,fg:'#ffd166'});
+  for(const cx of [-9,9]){const b=new T.Mesh(new T.SphereGeometry(1.1,12,10),noOutline(toon({color:0xfff3c4,emissive:0xffe08a})));b.position.set(R.ox+cx,11,R.oz);R.g.add(b)}
+  F(R,3.6,5,.4,wc,0,R.d/2-.1,0,true);
+  [[-13,-4],[-4.5,-4],[4.5,-4],[13,-4],[0,5]].forEach(([x,z],k)=>tableAt(R,x,z,5,3,gs[k][0],gs[k][1],gs[k][2]));
+  for(const [x,z,s] of [[-9,4,3],[9,4,5],[-14,3,7],[14,3,9]])staff(R,randLook(s+n),x,z);
+  F(R,2.6,.1,2.6,0xb0b8c4,-17.5,11,.06,false);spot(R,-17.5,11,'Lift ▼','Turun ke lantai '+n,null,()=>goCas(n-1,n));
+  if(n===1){F(R,2.6,.1,2.6,0xb0b8c4,17.5,11,.06,false);spot(R,17.5,11,'Lift ▲','Naik ke lantai 3 (VIP)',null,()=>goCas(2,1))}
+  R.g.visible=false});
+ const R=ROOMS.casino;F(R,2.6,.1,2.6,0xb0b8c4,17.5,11.8,.06,false);spot(R,17.5,11.8,'Lift ▲','Naik ke lantai 2 dan 3',null,()=>goCas(1,0));sign('LIFT KE LANTAI 2 & 3','#5e60ce',R.ox+17.5,3.2,R.oz+10.2,4.4,{p:R.g,fg:'#fff',double:true});
+ tableAt(R,3.2,5,3.6,2.6,'Lempar Koin','coin',0x1f7a4d);tableAt(R,9,2.4,3.6,2.6,'Hi-Lo Kartu','hilo',0x1f4f8a);tableAt(R,.3,-8,2.6,2,'Kartu Gosok','scratch',0x8a1f4f)}
+const _bc2=buildCasino;buildCasino=function(){_bc2.apply(this,arguments);try{buildCasinoUp()}catch(e){console.error('casUp',e)}};
+}catch(e){console.error('v36',e)}
 }catch(e){console.error('v23',e)}
 
 }
