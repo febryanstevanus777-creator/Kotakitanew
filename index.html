@@ -292,6 +292,18 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #tl .gb:active{transform:translateY(2px)}
 #misBtn::before{content:"📋 "}#sndBtn::before{content:"⚙️ "}#penBtn::before{content:"👕 "}
 @media (max-height:420px){#tl{width:180px;padding:8px 10px}#tl #clock{font-size:25px}#tl .need{margin-top:4px}#tl #lrow{margin-top:7px}#tl .gb{min-height:30px;padding:5px 4px;font-size:11.5px}#tl.min{width:128px}}
+
+/* v45: tombol satu baris ikon, panel lebih pendek (tidak menyentuh analog) */
+#tl #lrow{grid-template-columns:1.55fr 1fr 1fr 1fr;gap:5px;margin-top:7px}
+#tl .gb{min-height:32px;padding:0 4px;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:3px}
+#sndBtn,#furnBtn,#penBtn{font-size:0!important}
+#sndBtn::before,#furnBtn::before,#penBtn::before,#misBtn::before{font-size:16px;line-height:1}
+#furnBtn::before{content:"🛋️"}
+#misBtn::before{content:"📋"}
+#tl .need{margin-top:4px}
+#tl #clock{font-size:26px}
+#tlb{margin-top:6px}
+@media (max-height:420px){#tl{width:176px;padding:8px 10px}#tl #lrow{margin-top:6px}#tl .gb{min-height:30px}}
 </style>
 </head>
 <body>
@@ -320,7 +332,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
     <div id="tdots"><b data-k="kenyang" style="--c:#ff8c42"><i></i></b><b data-k="energi" style="--c:#e9a800"><i></i></b><b data-k="bersih" style="--c:#3aa0d8"><i></i></b><b data-k="senang" style="--c:#ef6f9c"><i></i></b></div>
     <div id="tlb"><div id="tlbi">
       <div id="needs"></div>
-      <div id="lrow"><button id="misBtn" class="gb p">Misi 0/3</button><button id="sndBtn" class="gb p">Pengaturan</button><button id="furnBtn" class="gb gold p">🛋️ Perabot</button><button id="penBtn" class="gb p">Penampilan</button></div>
+      <div id="lrow"><button id="misBtn" class="gb p" title="Misi" aria-label="Misi">0/3</button><button id="sndBtn" class="gb p" title="Pengaturan" aria-label="Pengaturan"></button><button id="furnBtn" class="gb gold p" title="Perabot" aria-label="Perabot"></button><button id="penBtn" class="gb p" title="Penampilan" aria-label="Penampilan"></button></div>
     </div></div>
   </div>
   <div id="mis" class="card p panel"><h3>Misi hari ini</h3><ul id="misList"></ul><small>Hadiah langsung masuk saat misi selesai. Misi baru tiap pagi.</small><button class="close" data-close="mis">Tutup</button></div>
@@ -1731,7 +1743,7 @@ function wxTxt(){const h=S.t/60;if(raining())return'Hujan deras';return h<5?'Din
 function hud(){$('#dayn').textContent='Hari '+S.day+' · '+DAYS[(S.day-1)%7];$('#clock').textContent=hhmm(S.t);$('#wx').textContent=wxTxt()+' · '+npcs.length+' warga';$('#stars').textContent=S.wanted?'★'.repeat(S.wanted)+'☆'.repeat(5-S.wanted)+' DICARI POLISI':'';
  for(const [k] of NEEDS){const el=$('#nd-'+k);el.querySelector('i').style.width=S.n[k]+'%';el.classList.toggle('low',S.n[k]<20)}
  $('#mval').textContent=rp(S.money);$('#msub').textContent=(S.chips>0?'Chip '+rp(S.chips)+' · ':'')+'Bahan masak '+S.bahan+(Object.keys(S.lots).length?' · '+Object.keys(S.lots).length+' usaha':'');
- $('#misBtn').textContent='Misi '+S.mis.filter(m=>m.ok).length+'/'+S.mis.length}
+ $('#misBtn').textContent=S.mis.filter(m=>m.ok).length+'/'+S.mis.length}
 function renderMis(){$('#misList').innerHTML='';storyLi();for(const m of S.mis){const li=document.createElement('li');if(m.ok)li.className='ok';const b=document.createElement('b');b.textContent=m.ok?'✓':'';
  const s=document.createElement('span');s.textContent=m.txt;const sm=document.createElement('small');sm.textContent=(m.k==='jalan'?Math.min(m.n,Math.floor(S.st.jalan||0))+'/'+m.n+' m · ':(!m.ok&&m.n>1?Math.min(m.n,S.st[m.k]||0)+'/'+m.n+' · ':''))+'Hadiah '+rp(m.r);s.append(sm);li.append(b,s);$('#misList').append(li)}hud()}
 $('#misBtn').onclick=()=>openPanel('mis');
