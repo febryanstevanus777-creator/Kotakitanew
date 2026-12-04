@@ -259,9 +259,22 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 /* ===== v42: tombol Tutup selalu terlihat tanpa scroll ===== */
 .sheet .close,.panel .close{position:sticky;bottom:0;z-index:3;box-shadow:0 -10px 8px -2px var(--card)}
 .sheet,.panel{overscroll-behavior:contain}
-.mirBuy{position:sticky;bottom:0;z-index:3;background:var(--card);padding-bottom:2px;box-shadow:0 -10px 8px -2px var(--card)}
-.mirBuy .mirBtns{margin-bottom:0}
-.sheet:has(.mirBtns){padding-bottom:12px}
+/* v43: tombol casino kembali normal; tombol Tutup penampilan selalu terlihat tanpa scroll */
+.casbox .close{position:static;box-shadow:none;background:#3a2a44;color:#fff}
+#mirror .mirbox{overflow:hidden;max-height:94vh;max-height:94dvh}
+#mirror .mirR{min-height:0;max-height:calc(94dvh - 24px);display:flex;flex-direction:column;overflow:hidden}
+#mirror .mirR>*{flex:none}
+#mirror #mirList{flex:1 1 0;min-height:0;max-height:none;overflow:auto;-webkit-overflow-scrolling:touch}
+#mirror .mirBuy{position:static;box-shadow:none;margin-top:4px;padding-top:2px}
+#mirror .mirBuy b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mirror .mirBuy span{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mirror .mirBtns{margin-top:4px;position:static}
+#mirror .mirBtns button{white-space:nowrap;font-size:13px;padding:0 4px;min-width:0;overflow:hidden;height:42px}
+@media (orientation:portrait){#mirror .mirbox{flex-direction:column;overflow:auto}#mirror .mirR{max-height:none;overflow:visible}#mirror #mirList{max-height:160px;flex:none}#mirror .mirBtns{position:sticky;bottom:0;background:var(--card);padding:6px 0 2px;z-index:3}}
+@media (max-height:520px){#mirror #mirTabs{flex-wrap:nowrap;overflow-x:auto}#mirror .mirR h2{font-size:18px;margin:0}#mirror .mirbox .chip{height:30px;font-size:13px;padding:0 10px}#mirror .chips{margin:2px 0 4px}#mirror .mirOff .chip{height:28px}#mirror #mirList{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+#creator .sheet{display:flex;flex-direction:column;overflow:hidden;max-height:94dvh}
+#creator .crow{flex:1 1 auto;min-height:0;overflow:auto}
+#creator .btns{flex:none;margin-top:8px!important}
 </style>
 </head>
 <body>
