@@ -275,6 +275,23 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #creator .sheet{display:flex;flex-direction:column;overflow:hidden;max-height:94dvh}
 #creator .crow{flex:1 1 auto;min-height:0;overflow:auto}
 #creator .btns{flex:none;margin-top:8px!important}
+
+/* ===== v44: menu kiri glass gelap + bisa diminimize ===== */
+#tl{position:absolute;left:var(--sl);top:var(--st);width:196px;padding:10px 12px;pointer-events:none;background:rgba(12,18,30,.42);border:1px solid rgba(255,255,255,.2);border-radius:20px;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);transition:width .25s}
+#tlh{display:flex;align-items:flex-start;gap:6px}#tlt{flex:1;min-width:0}
+#tl #dayn{font-size:12px;opacity:.9}#tl #clock{font-size:28px;margin-top:1px}#tl #wx{color:rgba(255,255,255,.75);opacity:1;font-size:11.5px;font-weight:600;white-space:nowrap;margin-bottom:0}
+#tl #stars{color:#ffb4b4;font-size:11px;font-weight:800}#tl #stars:empty{display:none}
+#tlTg{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.14);color:#fff;font-family:inherit;font-weight:800;font-size:18px;line-height:1;cursor:pointer;flex:none;padding:0;transition:transform .25s;pointer-events:auto}
+#tdots{display:none;gap:5px;margin-top:6px}#tdots b{width:20px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;display:block}#tdots i{display:block;height:100%;width:100%;background:var(--c);border-radius:3px}
+#tlb{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s,opacity .2s,margin .28s;margin-top:8px}#tlbi{overflow:hidden;min-height:0}
+#tl.min{width:136px}#tl.min #tlb{grid-template-rows:0fr;opacity:0;margin-top:0;pointer-events:none}#tl.min #tdots{display:flex}#tl.min #wx,#tl.min #dayn{display:none}#tl.min #tlTg{transform:rotate(180deg)}
+#tl .need{grid-template-columns:58px 1fr;font-size:12.5px;margin-top:6px;color:#fff}#tl .need.low{color:#ff8a8a}#tl .bar{background:rgba(255,255,255,.18);height:9px}
+#tl #lrow{position:static;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px;width:auto}
+#tl .gb{height:auto;min-height:34px;padding:7px 6px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.14);color:#fff;border-radius:14px;font-family:inherit;font-weight:700;font-size:12px;line-height:1.1;white-space:nowrap;cursor:pointer;box-shadow:none}
+#tl .gb.gold{background:rgba(255,194,51,.3);border-color:rgba(255,194,51,.55)}
+#tl .gb:active{transform:translateY(2px)}
+#misBtn::before{content:"📋 "}#sndBtn::before{content:"⚙️ "}#penBtn::before{content:"👕 "}
+@media (max-height:420px){#tl{width:180px;padding:8px 10px}#tl #clock{font-size:25px}#tl .need{margin-top:4px}#tl #lrow{margin-top:7px}#tl .gb{min-height:30px;padding:5px 4px;font-size:11.5px}#tl.min{width:128px}}
 </style>
 </head>
 <body>
@@ -298,13 +315,14 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 
 <div id="hud">
   <div id="labels"></div>
-  <div id="tl" class="card">
-    <div id="dayn">Hari 1 · Senin</div>
-    <div id="clock">06.00</div>
-    <div id="wx">Cerah</div><div id="stars"></div>
-    <div id="needs"></div>
+  <div id="tl">
+    <div id="tlh"><div id="tlt"><div id="dayn">Hari 1 · Senin</div><div id="clock">06.00</div><div id="wx">Cerah</div><div id="stars"></div></div><button id="tlTg" class="p" aria-label="Kecilkan atau tampilkan menu" aria-expanded="true">–</button></div>
+    <div id="tdots"><b data-k="kenyang" style="--c:#ff8c42"><i></i></b><b data-k="energi" style="--c:#e9a800"><i></i></b><b data-k="bersih" style="--c:#3aa0d8"><i></i></b><b data-k="senang" style="--c:#ef6f9c"><i></i></b></div>
+    <div id="tlb"><div id="tlbi">
+      <div id="needs"></div>
+      <div id="lrow"><button id="misBtn" class="gb p">Misi 0/3</button><button id="sndBtn" class="gb p">Pengaturan</button><button id="furnBtn" class="gb gold p">🛋️ Perabot</button><button id="penBtn" class="gb p">Penampilan</button></div>
+    </div></div>
   </div>
-  <div id="lrow"><button id="misBtn" class="card p">Misi 0/3</button><button id="sndBtn" class="card p">Pengaturan</button><button id="furnBtn" class="card p">🛋️ Perabot</button></div>
   <div id="mis" class="card p panel"><h3>Misi hari ini</h3><ul id="misList"></ul><small>Hadiah langsung masuk saat misi selesai. Misi baru tiap pagi.</small><button class="close" data-close="mis">Tutup</button></div>
   <div id="snd" class="card p panel"><h3>Pengaturan</h3>
     <label class="sl">Musik <input type="range" id="vMus" min="0" max="100"><output id="oMus"></output></label>
@@ -2698,9 +2716,9 @@ bc.rotation.y+=dt*2});
  ANIM.push(dt=>{const ph=(t*.6)%2,dir=ph<1?1:-1,u=ph%1;ball.position.set(NX+Math.sin(t*.9)*1.4,1.2+Math.sin(u*Math.PI)*4.5,NZ+(dir>0?-4+8*u:4-8*u));ball.rotation.x=t*3;
   for(const q of tm){const near=(dir>0)===(q.dz>0)&&u>.7||(dir>0)!==(q.dz>0)&&u<.2;q.g.position.set(q.x+Math.sin(t*.8+q.z)*.8,.03+(near?Math.abs(Math.sin(t*14))*.6:0),q.z);animChar(q.g,0,dt,false)}})}
 {const mk=(tx,id,fn,css)=>{const b=document.createElement('button');b.id=id;b.textContent=tx;b.className='card p';b.style.cssText='position:fixed;z-index:3;display:none;'+css;b.onclick=fn;(document.getElementById('hud')||document.body).appendChild(b);return b};
- const pen=mk('\u{1F455} Penampilan','penBtn',()=>{if(busy)return;try{openMirror('atas',true)}catch(e){}},'');
+ const pen=document.getElementById('penBtn');pen.onclick=()=>{if(busy)return;try{openMirror('atas',true)}catch(e){}};
  const fs=mk('\u26F6 Layar Penuh: MATI','fsBtn',()=>{try{if(!document.documentElement.requestFullscreen&&!document.fullscreenElement){toast('Browser ini belum mendukung layar penuh. Pasang game ke layar utama (Add to Home Screen) agar tampil penuh.');return}if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}},'min-width:44px;padding:8px 12px;font-weight:800;font-size:14px;white-space:nowrap;');
- const place=()=>{try{const on=!!(S&&P.obj),r=document.getElementById('lrow').getBoundingClientRect(),sb=document.getElementById('sndBtn').getBoundingClientRect();pen.style.display=fs.style.display=on?'':'none';pen.style.left=sb.left+'px';pen.style.top=(r.bottom+8)+'px';fs.style.left=Math.round(innerWidth*.26)+'px';fs.style.top='12px'}catch(e){}};
+ const place=()=>{try{const on=!!(S&&P.obj),r=document.getElementById('lrow').getBoundingClientRect(),sb=document.getElementById('sndBtn').getBoundingClientRect();fs.style.display=on?'':'none';const tr=document.getElementById('tl').getBoundingClientRect();fs.style.left=Math.max(8,Math.min(Math.round(tr.right+10),innerWidth-fs.offsetWidth-8))+'px';fs.style.top=Math.round(tr.top)+'px'}catch(e){}};
  setInterval(place,700);addEventListener('resize',place);
  const updFs=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);fs.innerHTML='\u26F6 Layar Penuh: <b style="color:'+(on?'#2a9d8f':'#e63946')+'">'+(on?'HIDUP':'MATI')+'</b>'};updFs();document.addEventListener('fullscreenchange',updFs);document.addEventListener('webkitfullscreenchange',updFs)}
 G.traverse(o=>{if(o.material)o.material.fog=false});A.traverse(o=>{if(o.material)o.material.fog=false});
@@ -3473,5 +3491,10 @@ function newDistrict(){const rd=0x4b5058;B(10,.04,100,rd,0,.02,-290,{flat:true})
 }
 </script>
 <script>if('serviceWorker' in navigator){let reloaded=false;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||!had)return;reloaded=true;try{if(typeof save==='function')save()}catch(e){}location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{r.update();setInterval(()=>r.update(),30*60*1000)}).catch(()=>{}))}</script>
+<script>(function(){var tl=document.getElementById('tl'),tg=document.getElementById('tlTg');if(!tl||!tg)return;
+function set(m){tl.classList.toggle('min',m);tg.setAttribute('aria-expanded',!m);try{localStorage.setItem('kk-hudmin',m?'1':'0')}catch(e){}}
+try{if(localStorage.getItem('kk-hudmin')==='1')set(true)}catch(e){}
+tg.addEventListener('click',function(){set(!tl.classList.contains('min'))});
+setInterval(function(){if(!tl.classList.contains('min'))return;try{var n=S.n;[].forEach.call(document.querySelectorAll('#tdots b'),function(b){b.firstChild.style.width=Math.max(0,Math.min(100,n[b.dataset.k]))+'%'})}catch(e){}},500)})();</script>
 </body>
 </html>
