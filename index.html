@@ -709,8 +709,8 @@ function expand(house){
   bld({x:cx+15,z:cz-12,w:6,d:6,h:9,floors:3,wall:0xdfe6ee,roof:0x5a6b7a,flat:true,nopath:true});
   addPlace('helipad','Helipad',[cx,cz+14],[cx-10,cz-8,cx+10,cz+12],'#6b7280',{desc:'Sewa atau beli helikopter.'})}
  // taman bermain
- {const cx=150;B(44,0.04,100,0xf6d6a8,cx,0.35,-60,{flat:true});
-  buildWheel(cx);buildCarousel(cx);
+ {const cx=150;B(48,0.04,100,0xf6d6a8,cx+2,0.35,-60,{flat:true});
+  buildWheel(cx);buildCarousel(cx-2.5);
   for(const s of [-1,1]){B(1.4,6,1.4,0xff6b9d,cx+s*6,3,-12);CIRC.push([cx+s*6,-12,1])}B(14,1.6,1,0xffffff,cx,6.4,-12);sign('TAMAN BERMAIN','#ff6b9d',cx,6.4,-11.4,11);
   buildCoaster();bumpBuild();addPlace('themepark','Taman Bermain',[cx,-6],[128,-112,172,-8],'#ff6b9d',{open:[8,23],desc:'Bianglala, kuda mainan, roller coaster, dan Bom-Bom Car.'})}
  // kolam renang
@@ -1022,9 +1022,9 @@ function sfxPass(d,pan){if(!AU.on||!AU.pass)return;const c=AU.ctx,s=c.createBuff
  if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=clamp(pan/8,-0.9,0.9);s.connect(g);g.connect(p);p.connect(AU.sfx)}else{s.connect(g);g.connect(AU.sfx)}s.start()}
 let curMus='';
 function audioUpd(){if(!AU.on)return;const c=AU.ctx,t=c.currentTime,h=S.t/60,day=1-nightK,px=inRoom?outPos.x:P.pos.x,pz=inRoom?outPos.z:P.pos.z;
- const want={};const mk=h>=5&&h<15?'pagi':'malam';
+ const want={};zoneCalc(px,pz);const mk=h>=5&&h<15?'pagi':'malam';
  if(mk!==curMus){curMus=mk;const a=AU.els[mk]&&AU.els[mk].a;if(a){try{a.currentTime=0}catch(e){}a.play().catch(()=>{})}}
- const clubOn=!!(inRoom&&inRoom.key==='club'),casOn=!!(inRoom&&inRoom.key&&inRoom.key.indexOf('casino')===0);BEAT.on=clubOn||RH.on;CASM.on=casOn&&!RH.on&&!SHOW;for(const k of MUS)want[k]=k===mk&&!clubOn&&!casOn&&!RH.on&&!SHOW?0.55:0;extraSound();if(AU.sirG){AU.sirG.gain.setTargetAtTime(S.wanted>=3&&copNear<70&&!inRoom?0.05*(1-copNear/70):0,t,0.3);AU.rotG.gain.setTargetAtTime(riding&&drive.kind==='heli'?0.3:0,t,0.3)}
+ const clubOn=!!(inRoom&&inRoom.key==='club'),casOn=!!(inRoom&&inRoom.key&&inRoom.key.indexOf('casino')===0);BEAT.on=clubOn||RH.on;CASM.on=casOn&&!RH.on&&!SHOW;for(const k of MUS)want[k]=k===mk&&!clubOn&&!casOn&&!RH.on&&!SHOW?0.55*ZN.duck:0;extraSound();zoneAudio(t);if(AU.sirG){AU.sirG.gain.setTargetAtTime(S.wanted>=3&&copNear<70&&!inRoom?0.05*(1-copNear/70):0,t,0.3);AU.rotG.gain.setTargetAtTime(riding&&drive.kind==='heli'?0.3:0,t,0.3)}
  let rd=99;for(const r of ROADS){if(Math.abs(pz)<126)rd=Math.min(rd,Math.abs(px-r));if(Math.abs(px)<126)rd=Math.min(rd,Math.abs(pz-r))}
  const rush=(h>=6.5&&h<9)||(h>=16&&h<19)?1:h>=9&&h<16?0.75:(h>=5&&h<6.5)||(h>=19&&h<22)?0.45:0.15;
  const inside=inRoom?0.28:busy?0.45:1;
@@ -1361,6 +1361,73 @@ function beatTick(){if(!AU.on)return;const c=AU.ctx,spb=60/BEAT.bpm/4;if(!BEAT.o
   if(st===6||st===14){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=mf(ch[(st/6|0)%3]+12);g.gain.setValueAtTime(0.04,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.3);o.connect(g);g.connect(out);o.start(t);o.stop(t+0.31)}
   BEAT.next+=spb;BEAT.step++}}
 setInterval(beatTick,40);
+/* ===== v56: musik & suara zona (pantai, taman bermain) + suara tabrakan bom-bom car ===== */
+const ZN={beach:0,park:0,duck:1,wave:0};
+function zoneCalc(px,pz){let b=0,p=0;
+ if(!inRoom||false){
+  if(Math.abs(px)<470)b=clamp((pz-168)/16,0,1);
+  const dx=Math.max(128-px,0,px-172),dz=Math.max(-112-pz,0,pz+8);p=clamp(1-Math.hypot(dx,dz)/18,0,1);
+  if(RIDE&&['wheel','carousel','coaster','bumper'].includes(RIDE.type))p=1}
+ if(inRoom){b=0;p=0}
+ ZN.beach=b;ZN.park=p;ZN.wave=b*clamp((pz-190)/24,0.4,1);ZN.duck=1-0.9*Math.max(b,p)}
+function zoneNodes(){if(AU.zn||!AU.on)return;const c=AU.ctx;AU.zn=1;
+ AU.beachG=c.createGain();AU.beachG.gain.value=0;AU.beachG.connect(AU.mus);
+ AU.parkG=c.createGain();AU.parkG.gain.value=0;AU.parkG.connect(AU.mus);
+ AU.waveG=c.createGain();AU.waveG.gain.value=0;AU.waveG.connect(AU.sfx);
+ // desiran ombak: dua lapis noise dengan ayunan lambat
+ const mkLayer=(type,freq,q,lf1,lf2,depth,vol)=>{const s=c.createBufferSource();s.buffer=noiseBuf();s.loop=true;s.playbackRate.value=0.9+Math.random()*0.2;
+  const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const am=c.createGain();am.gain.value=vol*0.5;
+  for(const [lf,dp] of [[lf1,depth*0.6],[lf2,depth*0.4]]){const o=c.createOscillator();o.frequency.value=lf;const og=c.createGain();og.gain.value=vol*0.5*(dp/depth);o.connect(og);og.connect(am.gain);o.start()}
+  s.connect(f);f.connect(am);am.connect(AU.waveG);s.start()};
+ mkLayer('lowpass',700,0.7,0.11,0.07,0.9,0.55);
+ mkLayer('bandpass',2400,0.5,0.09,0.13,0.9,0.22);
+ mkLayer('highpass',4500,0.4,0.11,0.05,0.9,0.06)}
+function zoneAudio(t){zoneNodes();if(!AU.zn)return;
+ AU.beachG.gain.setTargetAtTime(ZN.beach*1.0,t,0.9);AU.parkG.gain.setTargetAtTime(ZN.park*1.0,t,0.9);AU.waveG.gain.setTargetAtTime(ZN.wave*0.55,t,0.9)}
+// --- lagu pantai: santai ala reggae pulau (96 bpm), ukulele + steel drum + bass
+const BCH=[[60,64,67],[55,59,62],[57,60,64],[53,57,60],[60,64,67],[55,59,62],[57,60,64],[53,57,60]];
+const BMEL=[[[0,76],[3,79],[6,76],[8,74],[10,72],[12,74]],[[0,71],[3,74],[6,71],[8,67],[12,69],[14,71]],[[0,72],[3,76],[6,72],[8,69],[10,72],[12,76]],[[0,77],[3,76],[6,74],[8,72],[12,74],[14,72]],
+ [[0,79],[3,76],[6,79],[8,81],[12,79]],[[0,74],[3,79],[6,78],[8,74],[12,71]],[[0,76],[3,72],[6,69],[8,72],[10,76],[14,79]],[[0,77],[4,74],[8,72],[12,71],[14,67]]];
+const BEACHM={next:0,step:0};
+function beachTick(){if(!AU.on||!AU.zn||ZN.beach<0.02)return;const c=AU.ctx,spb=60/96/4,out=AU.beachG;if(BEACHM.next<c.currentTime)BEACHM.next=c.currentTime+0.06;
+ while(BEACHM.next<c.currentTime+0.18){const t=BEACHM.next,st=BEACHM.step%16,bar=Math.floor(BEACHM.step/16)%8,ch=BCH[bar];
+  if(st===0||st===10){cNote(mf(ch[0]-24),t,spb*3.2,'sine',0.13,out,0.01)}
+  if(st===8){cNote(mf(ch[0]-24+7),t,spb*2.5,'sine',0.09,out,0.01)}
+  if(st===4||st===12){for(const n of ch)cNote(mf(n),t,0.2,'triangle',0.035,out,0.003);cNoise(t,0.05,0.012,'bandpass',3000,out)}
+  if(st===2||st===6||st===10||st===14){ch.forEach((n,i)=>cNote(mf(n+12),t+i*0.012,0.16,'triangle',0.016,out,0.002))}
+  if(st%2===0)cNoise(t,0.04,0.009,'highpass',8000,out);
+  for(const m of BMEL[bar])if(m[0]===st){cNote(mf(m[1]),t,0.55,'sine',0.07,out,0.004);cNote(mf(m[1]+12),t,0.22,'sine',0.02,out,0.002);cNote(mf(m[1]+19),t,0.1,'sine',0.008,out,0.002)}
+  BEACHM.next+=spb;BEACHM.step++}}
+setInterval(beachTick,40);
+// --- musik wahana: organ komidi putar 3/4 + lonceng
+const PCH={C:[60,64,67],F:[53,57,60],G:[55,59,62],A:[57,60,64]},PBAR=['C','C','F','G','C','A','G','C'];
+const PMEL=[[[0,72],[2,76],[4,79]],[[0,84],[3,83],[4,81],[5,79]],[[0,77],[2,81],[4,84]],[[0,83],[2,79],[4,74]],[[0,76],[1,79],[2,84],[4,83],[5,81]],[[0,81],[2,76],[4,72]],[[0,77],[2,74],[3,77],[4,79],[5,83]],[[0,84],[2,79],[4,72]]];
+const PARKM={next:0,step:0,ck:0};
+function parkTick(){if(!AU.on||!AU.zn||ZN.park<0.02)return;const c=AU.ctx,e=0.165,out=AU.parkG;if(PARKM.next<c.currentTime)PARKM.next=c.currentTime+0.06;
+ while(PARKM.next<c.currentTime+0.18){const t=PARKM.next,st=PARKM.step%6,bar=Math.floor(PARKM.step/6)%8,ch=PCH[PBAR[bar]];
+  if(st===0)cNote(mf(ch[0]-24),t,e*1.8,'triangle',0.11,out,0.006);
+  if(st===2||st===4){for(const n of ch){cNote(mf(n),t,e*1.5,'square',0.012,out,0.01);cNote(mf(n-12),t,e*1.5,'sawtooth',0.01,out,0.01)}}
+  for(const m of PMEL[bar])if(m[0]===st){const f=mf(m[1]);cNote(f,t,e*(m[0]%2?1.2:1.9),'square',0.028,out,0.012);cNote(f*0.5,t,e*1.9,'sawtooth',0.012,out,0.012);cNote(f*2,t,e*1.2,'sine',0.012,out,0.004);
+   if(m[0]===0||m[0]===4)cNote(f*2,t,0.5,'sine',0.018,out,0.002)}
+  if(st===0&&bar%2===1)cNote(mf(96),t+e*3,0.35,'sine',0.012,out,0.002);
+  PARKM.next+=e;PARKM.step++}}
+setInterval(parkTick,40);
+// --- teriakan senang pengunjung (kecil, jauh)
+let cheerT=0;
+function cheerTick(){if(!AU.on||!AU.zn||ZN.park<0.05)return;const c=AU.ctx,now=c.currentTime;if(now<cheerT)return;cheerT=now+0.8+Math.random()*2.6;
+ const n=1+(Math.random()<0.4?1:0);for(let k=0;k<n;k++){const t=now+k*0.12+Math.random()*0.1,dur=0.5+Math.random()*0.7,base=(Math.random()<0.5?420:620)+Math.random()*260;
+  const o=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),lf=c.createOscillator(),lg=c.createGain();
+  o.type='sawtooth';o2.type='triangle';o.frequency.setValueAtTime(base,t);o.frequency.linearRampToValueAtTime(base*1.9,t+dur*0.35);o.frequency.linearRampToValueAtTime(base*1.35,t+dur);o2.frequency.value=0;o2.frequency.setValueAtTime(base*2,t);o2.frequency.linearRampToValueAtTime(base*3.7,t+dur*0.35);o2.frequency.linearRampToValueAtTime(base*2.7,t+dur);
+  f.type='bandpass';f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(1700,t+dur*0.4);f.Q.value=2.2;
+  lf.frequency.value=6+Math.random()*3;lg.gain.value=base*0.03;lf.connect(lg);lg.connect(o.frequency);
+  const vol=0.028*ZN.park*(0.6+Math.random()*0.6);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+0.08);g.gain.setValueAtTime(vol,t+dur*0.5);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(f);o2.connect(f);f.connect(g);let dst=AU.sfx;if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=Math.random()*1.4-0.7;g.connect(p);p.connect(dst)}else g.connect(dst);
+  o.start(t);o2.start(t);lf.start(t);o.stop(t+dur+0.05);o2.stop(t+dur+0.05);lf.stop(t+dur+0.05)}}
+setInterval(cheerTick,150);
+// --- tabrakan kecil bom-bom car
+function sfxBump(v){if(!AU.on)return;v=clamp(v,0,1);if(v<0.06)return;const c=AU.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();
+ o.type='sine';o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(58,t+0.09);g.gain.setValueAtTime(0.17*v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.15);o.connect(g);g.connect(AU.sfx);o.start(t);o.stop(t+0.17);
+ cNoise(t,0.05,0.08*v,'bandpass',1500,AU.sfx);cNote(1100+Math.random()*400,t,0.07,'triangle',0.025*v,AU.sfx,0.002)}
 // --- musik casino: jazz swing lounge ala kasino (sintesis, 138 bpm, 8 bar berulang)
 const CASM={on:false,next:0,step:0,jt:0,mi:2};
 const CJ=[{r:48,v:[60,64,67,69],m:[72,76,79,81,84]},{r:45,v:[61,64,67,71],m:[73,76,79,81,85]},{r:50,v:[60,65,69,72],m:[74,77,81,84,86]},{r:43,v:[59,62,65,67],m:[71,74,77,79,83]},
@@ -1467,12 +1534,12 @@ function buildCarousel(cx){const CX=cx-10,CZ=-28,C=new T.Group();C.position.set(
   if(Math.hypot(P.pos.x-CX,P.pos.z-CZ)>120)return;
   crid.forEach((r,i)=>{const mine=RIDE&&RIDE.type==='carousel'&&i===0;r.g.visible=!mine;if(mine)return;r.hg.getWorldPosition(v);r.g.position.set(v.x,v.y+1.45,v.z);r.g.userData.yaw=r.hg.userData.a*-1+C.rotation.y;animChar(r.g,0,dt,true)})});
  rideGate('komidi','Kuda Mainan','Naik',CX,-16.6,[CX-10,-38,CX+10,-18],'#7b5ea7','Komidi putar kuda mainan dunia fantasi.')}
-const BUMP={x:161,z:-30,R:10.2,cr:1.7,max:9},SPK=[],rc1=new T.Vector3(),rc2=new T.Vector3(),rc3=new T.Vector3();
+const BUMP={x:161.5,z:-30,R:13,cr:1.7,max:9},SPK=[],rc1=new T.Vector3(),rc2=new T.Vector3(),rc3=new T.Vector3();
 function bumpBuild(){const cx=BUMP.x,cz=BUMP.z,R0=BUMP.R;
  const disc=new T.Mesh(new T.CylinderGeometry(R0+0.4,R0+0.4,0.16,40),mat(0x5b6577));disc.position.set(cx,0.44,cz);scene.add(disc);
  const inner=new T.Mesh(new T.CylinderGeometry(R0-1,R0-1,0.18,40),mat(0x3b4254));inner.position.set(cx,0.45,cz);scene.add(inner);
  const wg=new T.BoxGeometry(2.2,0.9,0.6);
- for(let i=0;i<30;i++){const a=i/30*Math.PI*2,ex=Math.sin(a),ez=Math.cos(a);if(ez>0&&Math.abs(ex)<0.2)continue;const w=new T.Mesh(wg,mat(i%2?0xe63946:0xffffff));w.position.set(cx+ex*R0,0.95,cz+ez*R0);w.rotation.y=a;w.castShadow=true;scene.add(w)}
+ const NW=Math.round(R0*2.9);for(let i=0;i<NW;i++){const a=i/NW*Math.PI*2,ex=Math.sin(a),ez=Math.cos(a);if(ez>0&&Math.abs(ex)<0.15)continue;const w=new T.Mesh(wg,mat(i%2?0xe63946:0xffffff));w.position.set(cx+ex*R0,0.95,cz+ez*R0);w.rotation.y=a;w.castShadow=true;scene.add(w)}
  const lm=noOutline(toon({color:0xffe066,emissive:0xffe066}));
  for(let i=0;i<6;i++){const a=i/6*Math.PI*2+0.5,x=cx+Math.sin(a)*(R0+0.2),z=cz+Math.cos(a)*(R0+0.2);const pl=new T.Mesh(new T.CylinderGeometry(0.15,0.15,8,8),mat(0xcfd5de));pl.position.set(x,4,z);scene.add(pl);const bl=new T.Mesh(new T.SphereGeometry(0.45,10,8),noOutline(toon({color:[0xffc233,0xff6fa5,0x6fd3ff][i%3],emissive:[0xffc233,0xff6fa5,0x6fd3ff][i%3]})));bl.position.set(x,8.2,z);scene.add(bl)}
  const ring=new T.Mesh(new T.TorusGeometry(R0+0.2,0.1,6,48),lm);ring.rotation.x=Math.PI/2;ring.position.set(cx,8,cz);scene.add(ring);
@@ -1480,7 +1547,7 @@ function bumpBuild(){const cx=BUMP.x,cz=BUMP.z,R0=BUMP.R;
  sign('BOM-BOM CAR','#ff6b9d',cx,5.4,cz+R0+1.45,8);
  CIRC.push([cx,cz,R0+0.7]);
  addPlace('bumper','Bom-Bom Car',[cx,cz+R0+3.8],[cx-R0-1,cz-R0-1,cx+R0+1,cz+R0+1],'#ff6b9d',{verb:'Main',open:[8,23],desc:'Mobil tabrak-tabrakan! Satu ronde 60 detik, tabrak semua lawan.'});
- const cols=[0xe63946,0x2a9d8f,0x4fb3e8,0xffc233,0xb15ee0,0xff8c42];
+ const cols=[0xe63946,0x2a9d8f,0x4fb3e8,0xffc233,0xb15ee0,0xff8c42,0x6bbf59,0xff6fa5];
  const cyl=new T.CylinderGeometry(1.5,1.7,0.7,22),tor=new T.TorusGeometry(1.62,0.26,8,24).rotateX(Math.PI/2),bx=new T.BoxGeometry(1,1,1),po=new T.CylinderGeometry(0.05,0.05,4.2,6),bl2=new T.SphereGeometry(0.2,8,6);
  const ballM=noOutline(toon({color:0xffe066,emissive:0xffe066}));
  const cars=cols.map((c,i)=>{const g=new T.Group();
@@ -1490,9 +1557,9 @@ function bumpBuild(){const cx=BUMP.x,cz=BUMP.z,R0=BUMP.R;
   const o={g,x:cx,z:cz,vx:0,vz:0,tvx:0,tvz:0,yaw:0,tt:0,tx:cx,tz:cz,sp:rnd(4.6,7.4),drv:i>0?person(randLook(i*5+2)):null};return o});
  THEME.bump={cars,hc:0};bumpReset();
  ANIM.push(dt=>{const r=!!(RIDE&&RIDE.type==='bumper');if(!r&&Math.hypot(P.pos.x-cx,P.pos.z-cz)>90)return;bumpPhys(dt,r)})}
-function bumpReset(){const B=THEME.bump;B.cars.forEach((c,i)=>{const a=i===0?Math.PI+0.2:i/6*Math.PI*2+0.5+Math.PI*0.9,r=i===0?5.2:5.4;c.x=BUMP.x+Math.sin(a)*r;c.z=BUMP.z+Math.cos(a)*r;c.vx=c.vz=c.tvx=c.tvz=0;c.yaw=a+Math.PI;c.tt=0;c.tx=c.x;c.tz=c.z;if(c.drv)c.drv.position.set(c.x,0.8,c.z)})}
+function bumpReset(){const B=THEME.bump;B.cars.forEach((c,i)=>{const nn=B.cars.length,a=i===0?Math.PI+0.2:(i-1)/(nn-1)*Math.PI*2+0.5+Math.PI*0.9,r=i===0?BUMP.R*0.42:BUMP.R*0.56;c.x=BUMP.x+Math.sin(a)*r;c.z=BUMP.z+Math.cos(a)*r;c.vx=c.vz=c.tvx=c.tvz=0;c.yaw=a+Math.PI;c.tt=0;c.tx=c.x;c.tz=c.z;if(c.drv)c.drv.position.set(c.x,0.8,c.z)})}
 function bumpSparks(x,y,z){for(let i=0;i<8;i++){let s=SPK.find(q=>!q.m.visible);if(!s){if(SPK.length>=40)return;const m=new T.Mesh(new T.OctahedronGeometry(0.16),noOutline(new T.MeshBasicMaterial({color:0xfff27a})));scene.add(m);s={m,v:new T.Vector3(),l:0};SPK.push(s)}s.m.visible=true;s.m.position.set(x,y,z);s.v.set(rnd(-4,4),rnd(2,6),rnd(-4,4));s.l=0.45}}
-function bumpPhys(dt,r){const B=THEME.bump,cs=B.cars,cx=BUMP.x,cz=BUMP.z,Rin=BUMP.R-0.3-BUMP.cr;dt=Math.min(dt,0.05);B.hc-=dt;
+function bumpPhys(dt,r){const B=THEME.bump,cs=B.cars,cx=BUMP.x,cz=BUMP.z,Rin=BUMP.R-0.3-BUMP.cr;dt=Math.min(dt,0.05);B.hc-=dt;B.sc=(B.sc||0)-dt;
  for(let i=0;i<cs.length;i++){const c=cs[i];
   if(i===0){if(!r){c.vx=c.vz=c.tvx=c.tvz=0}}
   else{c.tt-=dt;if(c.tt<=0){c.tt=rnd(1,2.6);let best=null,bd=1e9;for(let j=0;j<cs.length;j++){if(j===i||(j===0&&!r))continue;const d=Math.hypot(cs[j].x-c.x,cs[j].z-c.z);if(d<bd){bd=d;best=cs[j]}}
@@ -1506,9 +1573,10 @@ function bumpPhys(dt,r){const B=THEME.bump,cs=B.cars,cx=BUMP.x,cz=BUMP.z,Rin=BUM
   const rel=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;
   if(rel>0){const ma=fa?1e6:1,jj=(1+0.95)*rel/(1/ma+1);a.vx-=jj/ma*nx;a.vz-=jj/ma*nz;b.vx+=jj*nx;b.vz+=jj*nz;
    if(i===0||j===0){b.vx+=nx*1.5;b.vz+=nz*1.5}
+   if(rel>1.2&&B.sc<=0){B.sc=0.12;try{const pd=r?0:Math.hypot(P.pos.x-(a.x+b.x)/2,P.pos.z-(a.z+b.z)/2);sfxBump(Math.min(1,rel/7)*Math.max(0,1-pd/45))}catch(e){}}
    if(rel>2.5){bumpSparks((a.x+b.x)/2,1.4,(a.z+b.z)/2);if(r&&(i===0)&&B.hc<=0){B.hc=0.25;RIDE.hits++;RIDE.shake=0.45;try{sfxKick()}catch(e){}$('#rideHint').textContent='\u{1F579} Joystick: gerak · ☝ geser layar: putar kamera · \u{1F4A5} Tabrakan: '+RIDE.hits}}}}
  for(let i=0;i<cs.length;i++){const c=cs[i];const dx=c.x-cx,dz=c.z-cz,d=Math.hypot(dx,dz);
-  if(d>Rin){const nx=dx/d,nz=dz/d;c.x=cx+nx*Rin;c.z=cz+nz*Rin;const vn=c.vx*nx+c.vz*nz;if(vn>0){c.vx-=1.75*vn*nx;c.vz-=1.75*vn*nz;if(vn>4)bumpSparks(c.x+nx*1.5,1.2,c.z+nz*1.5)}}
+  if(d>Rin){const nx=dx/d,nz=dz/d;c.x=cx+nx*Rin;c.z=cz+nz*Rin;const vn=c.vx*nx+c.vz*nz;if(vn>0){c.vx-=1.75*vn*nx;c.vz-=1.75*vn*nz;if(vn>2.5&&B.sc<=0){B.sc=0.12;try{const pd=r&&i===0?0:Math.hypot(P.pos.x-c.x,P.pos.z-c.z);sfxBump(Math.min(1,vn/8)*0.8*Math.max(0,1-pd/45))}catch(e){}}if(vn>4)bumpSparks(c.x+nx*1.5,1.2,c.z+nz*1.5)}}
   if(c.vx*c.vx+c.vz*c.vz>0.6)c.yaw=angLerp(c.yaw,Math.atan2(c.vx,c.vz),Math.min(1,dt*6));
   c.g.position.set(c.x,0.4,c.z);c.g.rotation.y=c.yaw;
   if(c.drv){c.drv.visible=true;c.drv.position.set(c.x,0.8,c.z);c.drv.userData.yaw=c.yaw;animChar(c.drv,0,dt,true)}}
