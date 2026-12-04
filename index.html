@@ -272,6 +272,19 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #mirror .mirBtns button{white-space:nowrap;font-size:13px;padding:0 4px;min-width:0;overflow:hidden;height:42px}
 @media (orientation:portrait){#mirror .mirbox{flex-direction:column;overflow:auto}#mirror .mirR{max-height:none;overflow:visible}#mirror #mirList{max-height:160px;flex:none}#mirror .mirBtns{position:sticky;bottom:0;background:var(--card);padding:6px 0 2px;z-index:3}}
 @media (max-height:520px){#mirror #mirTabs{flex-wrap:nowrap;overflow-x:auto}#mirror .mirR h2{font-size:18px;margin:0}#mirror .mirbox .chip{height:30px;font-size:13px;padding:0 10px}#mirror .chips{margin:2px 0 4px}#mirror .mirOff .chip{height:28px}#mirror #mirList{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+/* v46: tombol Lepas pindah ke judul, tab bisa digeser dengan petunjuk panah */
+.mirHead{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}
+.mirHead h2{margin:0}
+#mirror .mirOff{margin:0;flex:none}
+.tabwrap{position:relative;margin:2px 0 6px}
+.tabwrap #mirTabs{margin:0;scrollbar-width:none}
+.tabwrap #mirTabs::-webkit-scrollbar{display:none}
+.tabArr{display:none;position:absolute;top:0;bottom:0;width:38px;min-width:0;height:auto;padding:0;border:0;box-shadow:none;font-size:28px;line-height:1;font-weight:900;color:var(--ink);z-index:2;align-items:center}
+.tabArr.l{left:0;justify-content:flex-start;padding-left:4px;background:linear-gradient(90deg,var(--card) 40%,transparent)}
+.tabArr.r{right:0;justify-content:flex-end;padding-right:4px;background:linear-gradient(270deg,var(--card) 40%,transparent)}
+.tabwrap.ml .tabArr.l,.tabwrap.mr .tabArr.r{display:flex}
+.tabwrap.mr .tabArr.r span,.tabwrap.mr .tabArr.r{animation:arrNudge 1.1s ease-in-out infinite}
+@keyframes arrNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
 #creator .sheet{display:flex;flex-direction:column;overflow:hidden;max-height:94dvh}
 #creator .crow{flex:1 1 auto;min-height:0;overflow:auto}
 #creator .btns{flex:none;margin-top:8px!important}
@@ -381,7 +394,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <div id="mirror" class="modal"><div class="sheet card mirbox">
   <div class="mirL"><div class="mirFrame"><canvas id="mirC" width="288" height="432"></canvas></div>
    <div class="mirRot"><button id="mirL" aria-label="Putar kiri">⟲</button><span id="mirView">Depan</span><button id="mirR" aria-label="Putar kanan">⟳</button></div></div>
-  <div class="mirR"><h2 id="mirT">Ruang pas</h2><div class="sub" id="mirSub"></div><div id="mirTabs" class="chips"></div><div id="mirOff" class="chips mirOff"></div><div id="mirList"></div>
+  <div class="mirR"><div class="mirHead"><h2 id="mirT">Ruang pas</h2><div id="mirOff" class="chips mirOff"></div></div><div class="sub" id="mirSub"></div><div class="tabwrap" id="tabWrap"><button class="tabArr l" id="tabL" aria-label="Geser tab ke kiri" tabindex="-1">‹</button><div id="mirTabs" class="chips"></div><button class="tabArr r" id="tabR" aria-label="Geser tab ke kanan, masih ada tab Aksesori">›</button></div><div id="mirList"></div>
    <div class="mirBuy"><b id="mirName"></b><span id="mirPrice"></span></div>
    <div class="mirBtns"><button class="big alt" id="mirNo">Tutup</button><button class="big alt" id="mirReset">Lepas semua</button><button class="big" id="mirOk">Beli & pakai</button></div></div>
 </div></div>
@@ -2124,7 +2137,7 @@ const MIR={cat:'atas',ward:false,sel:null,view:0};const VIEWS=[['front','Depan']
 function openShop(cat,ward){openMirror(cat||'atas',!!ward)}
 function openMirror(cat,ward,cats){busy=true;MIR.cat=cat;MIR.ward=ward;MIR.view=0;MIR.cats=cats||(ward?Object.keys(CATN):['atas','bawah','kepala','aks']);const L=FASH.filter(f=>f.c===cat&&(!ward||S.owned.includes(f.n)));MIR.sel=null;
  $('#mirT').textContent=ward?'Lemari & cermin':(cat==='jepang'||cat==='aks')?'Toko Jepang':'Ruang pas · Mal Fashion';$('#mirSub').textContent=ward?'Coba baju yang sudah kamu punya di depan cermin, gratis.':'Pilih baju, lihat dulu di cermin, putar untuk melihat dari samping dan belakang. Beli kalau cocok.';
- renderMirror();$('#mirror').classList.add('on');sfxTick()}
+ renderMirror();$('#mirror').classList.add('on');sfxTick();tabsPeek()}
 function mirLook(){const o=S.outfit;S.outfit=Object.assign({},o,MIR.sel?MIR.sel.set:{});const l=playerLook();S.outfit=o;return l}
 function drawMirror(){const c=$('#mirC'),g=c.getContext('2d'),W=c.width,H=c.height;const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#e8f4ff');bg.addColorStop(1,'#c9dcef');g.fillStyle=bg;g.fillRect(0,0,W,H);
  g.fillStyle='rgba(255,255,255,.35)';g.fillRect(0,H*0.78,W,H*0.22);g.fillStyle='rgba(27,36,51,.12)';g.beginPath();g.ellipse(W/2,H*0.93,W*0.24,H*0.035,0,0,7);g.fill();
@@ -2133,35 +2146,40 @@ function drawMirror(){const c=$('#mirC'),g=c.getContext('2d'),W=c.width,H=c.heig
 
 /* ---------- v39: tombol Lepas per kategori ---------- */
 function mirDef(){return defOutfit(!!(S.look&&S.look.g==='wanita'))}
-function fullOff(o){const d=mirDef(),cap=o.cap,hij=o.hijab;Object.assign(o,d,{cap:cap,hijab:hij,cos:null,acc:null})}
+function fullOff(o){const d=mirDef(),cap=o.cap,hij=o.hijab;const acc=o.acc;Object.assign(o,d,{cap:cap,hijab:hij,cos:null,acc:acc})}
 const OFFS={
  atas:[{t:'Lepas atasan',m:'Atasan dilepas. Kembali ke baju awal.',has:o=>{const d=mirDef();return !!o.cos||(!!o.top&&o.top!=='tee')||!!o.batik||o.shirt!==d.shirt},
   go:o=>{if(o.cos){fullOff(o);return}const d=mirDef(),gaun=o.bot==='gaun'||o.top==='gaun';Object.assign(o,{shirt:d.shirt,top:'tee',batik:0});if(gaun)Object.assign(o,{pants:d.pants,skirt:d.skirt,bot:d.bot})}}],
  bawah:[{t:'Lepas bawahan',m:'Bawahan dilepas. Kembali ke bawahan awal.',has:o=>{const d=mirDef();return !!o.cos||o.pants!==d.pants||!!o.skirt!==!!d.skirt||(!!o.bot&&o.bot!==d.bot)},
   go:o=>{if(o.cos){fullOff(o);return}const d=mirDef(),gaun=o.bot==='gaun'||o.top==='gaun';Object.assign(o,{pants:d.pants,skirt:d.skirt,bot:d.bot});if(gaun)Object.assign(o,{shirt:d.shirt,top:'tee',batik:0})}}],
  kepala:[{t:'Lepas topi / hijab',m:'Penutup kepala dilepas.',has:o=>!!o.cap||!!o.hijab,go:o=>{o.cap=null;o.hijab=null}}],
- jepang:[{t:'Lepas kostum',m:'Kostum dilepas. Kembali ke baju awal.',has:o=>!!o.cos||!!o.acc,go:o=>fullOff(o)}],
- aks:[{t:'Lepas kacamata',m:'Kacamata dilepas.',has:o=>!!o.glasses,go:o=>{o.glasses=0}},
-  {t:'Lepas anting',m:'Anting dilepas.',has:o=>!!o.ear,go:o=>{o.ear=null}},
-  {t:'Lepas jam tangan',m:'Jam tangan dilepas.',has:o=>!!o.watch,go:o=>{o.watch=null}},
-  {t:'Lepas semua aksesori',m:'Semua aksesori dilepas.',has:o=>[o.glasses,o.ear,o.watch].filter(Boolean).length>1,go:o=>{o.glasses=0;o.ear=null;o.watch=null}}]};
+ jepang:[{t:'Lepas kostum',m:'Kostum dilepas. Kembali ke baju awal.',has:o=>!!o.cos,go:o=>fullOff(o)}],
+ aks:[{t:'Lepas aksesori',m:'Semua aksesori dilepas.',has:o=>!!(o.glasses||o.ear||o.watch||o.acc),go:o=>{o.glasses=0;o.ear=null;o.watch=null;o.acc=null}}]};
 function renderOff(){const box=$('#mirOff');if(!box)return;box.innerHTML='';const o=S.outfit||{};
  for(const it of (OFFS[MIR.cat]||[])){const b=document.createElement('button');b.className='chip';b.textContent=it.t;b.disabled=!it.has(o);
   b.onclick=()=>{const q=S.outfit;if(!it.has(q))return;it.go(q);refreshPlayer();sfxTick();toast(it.m,'gold');save();MIR.sel=null;renderMirror()};box.append(b)}}
-function renderMirror(){const tabs=$('#mirTabs');tabs.innerHTML='';for(const k of MIR.cats){const b=document.createElement('button');b.className='chip'+(k===MIR.cat?' on':'');b.textContent=CATN[k];b.onclick=()=>{MIR.cat=k;MIR.sel=null;sfxTick();renderMirror()};tabs.append(b)}
- renderOff();const list=$('#mirList');list.innerHTML='';const L=FASH.filter(f=>f.c===MIR.cat&&!/^Lepas /.test(f.n)&&(!MIR.ward||S.owned.includes(f.n)));
+function renderMirror(){const tabs=$('#mirTabs'),sl=tabs.scrollLeft;tabs.innerHTML='';for(const k of MIR.cats){const b=document.createElement('button');b.className='chip'+(k===MIR.cat?' on':'');b.textContent=CATN[k];b.onclick=()=>{MIR.cat=k;MIR.sel=null;sfxTick();renderMirror()};tabs.append(b)}
+ tabs.scrollLeft=sl;tabsFit(false);renderOff();const list=$('#mirList');list.innerHTML='';const L=FASH.filter(f=>f.c===MIR.cat&&!/^(Lepas|Tanpa) /.test(f.n)&&(!MIR.ward||S.owned.includes(f.n)));
  if(!L.length){const p=document.createElement('p');p.textContent='Belum punya barang di kategori ini. Beli dulu di Mal Fashion.';list.append(p)}
  for(const f of L){const b=document.createElement('button');b.className='mitem'+(f===MIR.sel?' on':'');const sw=document.createElement('i');const col=f.set.shirt||f.set.pants||f.set.cap||f.set.hijab||'#ffffff';sw.style.background=col;if(f.set.batik)sw.style.backgroundImage='repeating-linear-gradient(45deg,#6b3a1a 0 3px,transparent 3px 7px)';
   const t=document.createElement('b');t.textContent=f.n;const s=document.createElement('span');const own=S.owned.includes(f.n);const worn=Object.keys(f.set).every(k=>(S.outfit[k]??OD[k]??null)===(f.set[k]??null));if(worn)b.classList.add('worn');s.textContent=worn?'✓ Sedang kamu pakai':own?'Sudah punya':rp(f.p);b.append(sw,t,s);b.onclick=()=>{MIR.sel=f;sfxTick();renderMirror()};list.append(b)}
  const f=MIR.sel,ok=$('#mirOk');$('#mirView').textContent=VIEWS[MIR.view][1];
  if(!f){const cur=c=>{const x=FASH.find(q=>q.c===c&&Object.keys(q.set).every(k=>(S.outfit[k]??OD[k]??null)===(q.set[k]??null)));return x?x.n:'Bawaan awal'};const parts=MIR.cats.filter(c=>c!=='aks'&&c!=='jepang').map(c=>CATN[c]+': '+cur(c));$('#mirName').textContent='Yang kamu pakai sekarang';$('#mirPrice').textContent=parts.join(' · ');ok.disabled=true;ok.textContent='Pilih barang'}
  else{const own=S.owned.includes(f.n),wear=Object.keys(f.set).every(k=>(S.outfit[k]??OD[k]??null)===(f.set[k]??null));$('#mirName').textContent=f.n;$('#mirPrice').textContent=own?(wear?'Sedang kamu pakai':'Sudah punya · pakai gratis'):rp(f.p)+(S.money<f.p?' · uangmu kurang':'');
-  ok.textContent=own?(wear?'Sedang dipakai':'Pakai ini'):'Beli & pakai';ok.disabled=wear||(!own&&S.money<f.p)}
+  ok.textContent=own?(wear?'Sedang dipakai':'Pakai ini'):'Beli & pakai';ok.disabled=wear||(!own&&S.money<f.p);if(wear&&f.c==='aks'){ok.textContent='Lepas ini';ok.disabled=false}}
  drawMirror()}
-$('#mirOk').onclick=()=>{const f=MIR.sel;if(!f)return;const own=S.owned.includes(f.n);const go=()=>{if(!own){S.money-=f.p;S.owned.push(f.n);sfxCoin()}Object.assign(S.outfit,f.set);refreshPlayer();if(f.c==='jepang'||f.c==='aks')ev('kostum');toast((own?'Kamu memakai ':'Kamu membeli dan memakai ')+f.n+'.','gold');hud();save();renderMirror()};
+$('#mirOk').onclick=()=>{const f=MIR.sel;if(!f)return;const own=S.owned.includes(f.n);
+ if(f.c==='aks'&&Object.keys(f.set).every(k=>(S.outfit[k]??OD[k]??null)===(f.set[k]??null))){for(const k of Object.keys(f.set))S.outfit[k]=k==='glasses'?0:null;refreshPlayer();sfxTick();toast(f.n+' dilepas.','gold');save();MIR.sel=null;renderMirror();return}
+ const go=()=>{if(!own){S.money-=f.p;S.owned.push(f.n);sfxCoin()}Object.assign(S.outfit,f.set);refreshPlayer();if(f.c==='jepang'||f.c==='aks')ev('kostum');toast((own?'Kamu memakai ':'Kamu membeli dan memakai ')+f.n+'.','gold');hud();save();renderMirror()};
  if(own)go();else confirmBox('Beli '+f.n+'?','Harga '+rp(f.p)+'. Baju langsung kamu pakai dan tersimpan di lemari rumah.','Ya, beli',go)};
 $('#mirNo').onclick=()=>{$('#mirror').classList.remove('on');busy=false};
 $('#mirReset').onclick=()=>{const w=S.look&&S.look.g==='wanita';Object.assign(S.outfit,defOutfit(w),{cos:null,acc:null,glasses:0,ear:null,watch:null});MIR.sel=null;refreshPlayer();sfxTick();toast('Semua dilepas. Kembali ke penampilan awal.','gold');save();renderMirror()};
+/* v46: petunjuk tab yang bisa digeser */
+function tabsState(){const t=$('#mirTabs'),w=$('#tabWrap');if(!t||!w)return;const mx=t.scrollWidth-t.clientWidth;w.classList.toggle('ml',t.scrollLeft>6);w.classList.toggle('mr',mx>6&&t.scrollLeft<mx-6)}
+function tabsFit(state){const t=$('#mirTabs'),on=t&&t.querySelector('.on');if(on&&t.clientWidth){const l=on.offsetLeft,r=l+on.offsetWidth,sl=t.scrollLeft,vw=t.clientWidth;if(l<sl+40)t.scrollLeft=Math.max(0,l-40);else if(r>sl+vw-40)t.scrollLeft=r-vw+40}tabsState()}
+let _pk=0;function tabsPeek(){const t=$('#mirTabs');if(!t)return;t.scrollLeft=0;tabsFit();const mx=t.scrollWidth-t.clientWidth;if(mx<=6||t.scrollLeft>6)return;const id=++_pk;t.scrollTo({left:Math.min(mx,64),behavior:'smooth'});setTimeout(()=>{if(id===_pk&&t.scrollLeft<=70)t.scrollTo({left:0,behavior:'smooth'})},850)}
+$('#mirTabs').addEventListener('scroll',tabsState,{passive:true});window.addEventListener('resize',tabsState);
+$('#tabR').onclick=()=>{_pk++;$('#mirTabs').scrollBy({left:120,behavior:'smooth'})};$('#tabL').onclick=()=>{_pk++;$('#mirTabs').scrollBy({left:-120,behavior:'smooth'})};
 $('#mirL').onclick=()=>{MIR.view=(MIR.view+3)%4;renderMirror()};$('#mirR').onclick=()=>{MIR.view=(MIR.view+1)%4;renderMirror()};
 
 /* ---------- perabot ---------- */
