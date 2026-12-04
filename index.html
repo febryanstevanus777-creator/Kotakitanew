@@ -194,8 +194,9 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #heli button{width:70px;height:46px;border-radius:14px;background:#fff;font-weight:800;box-shadow:0 3px 0 rgba(27,36,51,.25)}
 #ride.steal{background:var(--red);color:#fff}
 #hud.ride.bump #joy{display:block!important}
+#hud.ride #zoom{display:flex!important;z-index:6}
 #rideHint{position:absolute;left:50%;bottom:calc(var(--sb) + 78px);transform:translateX(-50%);display:none;background:var(--card);border-radius:14px;padding:6px 14px;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 3px 0 rgba(27,36,51,.22);z-index:5;pointer-events:none}#hud.ride #rideHint{display:block}
-#hud.ride #joy,#hud.ride #act,#hud.ride #ride,#hud.ride #zoom,#hud.ride #heli,#hud.ride #lrow{display:none!important}
+#hud.ride #joy,#hud.ride #act,#hud.ride #ride,#hud.ride #heli,#hud.ride #lrow{display:none!important}
 #rhStage{position:relative;height:150px}#rhTarget,#rhRing{position:absolute;left:50%;top:50%;width:84px;height:84px;border-radius:50%;transform:translate(-50%,-50%)}
 #rhTarget{border:6px solid var(--ink);background:#fff3c4}#rhTarget.pop{animation:pop .18s}@keyframes pop{50%{transform:translate(-50%,-50%) scale(1.15)}}
 #rhRing{border:6px solid #ff4fa3}#rhScore{font-weight:800;font-size:20px;margin:6px 0}#rhTap{width:100%;height:64px;font-size:22px}
@@ -420,7 +421,7 @@ const LOOKS={
  'Rizky':{hair:'short',hc:'#1b1b1b',shirt:'#264653',pants:'#a7a7a7',skin:SKIN[2]},
  'Om Darto':{hair:'short',hc:'#a3a3ab',shirt:'#3d2b1f',pants:'#5a5a5a',skin:SKIN[3]}};
 const PLAYER_LOOK={hair:'cap',hc:'#1b1b22',cap:'#e63946',shirt:'#ffc233',pants:'#2b3a55',skin:SKIN[1],eye:'#7a3b1b'};
-function playerLook(){const L=S.look,O=S.outfit,hij=O.hijab;return{hair:hij?'hijab':L.hair,hc:hij||L.hc,skin:L.skin,shirt:O.shirt,pants:O.pants,skirt:O.skirt?1:0,batik:O.batik?1:0,capOn:!hij&&!!O.cap&&O.cos!=='penyihir'&&O.cos!=='ninja',cos:O.cos||null,acc:O.acc||null,glasses:O.glasses?1:0,ear:O.ear||null,watch:O.watch||null,cap:O.cap,eye:L.g==='wanita'?'#6b3a7a':'#7a3b1b'}}
+function playerLook(){const L=S.look,O=S.outfit,hij=O.hijab;return{top:O.top||'tee',bot:O.bot||(O.skirt?'rokplisket':'jeans'),hair:hij?'hijab':L.hair,hc:hij||L.hc,skin:L.skin,shirt:O.shirt,pants:O.pants,skirt:O.skirt?1:0,batik:O.batik?1:0,capOn:!hij&&!!O.cap&&O.cos!=='penyihir'&&O.cos!=='ninja',cos:O.cos||null,acc:O.acc||null,glasses:O.glasses?1:0,ear:O.ear||null,watch:O.watch||null,cap:O.cap,eye:L.g==='wanita'?'#6b3a7a':'#7a3b1b'}}
 const NPCDEF=[['Pak Budi','kantor'],['Bu Ani','pasar'],['Mbak Rina','kantor'],['Mas Joko','pasar'],['Bu Dewi','sekolah'],['Andi','kantor'],['Pak RT Harun','none'],['Suster Siti','klinik'],['Agus','kantor'],['Putri','sekolah'],['Bayu','none'],['Mbak Wati','warung'],['Rizky','kantor'],['Om Darto','warkop']];
 const EXTRA=['Mas Dimas','Mbak Laras','Pak Slamet','Ucok','Mbak Yuni','Kang Asep','Bu Ratna','Fajar','Nanda','Pak Made'];
 const JOBLINE={kantor:'Aku kerja di PT Maju Jaya. Kantornya buka jam 8 pagi sampai 5 sore, kamu bisa ikut kerja di sana.',pasar:'Sayur di Pasar Pagi masih segar. Masak sendiri lebih hemat daripada jajan terus!',sekolah:'Ikut kursus komputer di Balai Kursus, gaji kantormu bisa naik 30%, lho.',klinik:'Jaga energimu. Kalau sampai pingsan, kamu harus dibawa ke klinik.',warung:'Mampir ke Warung Bu Sri ya, nasi gorengnya paling laris.',warkop:'Kopi tubruk Mang Ujang bikin melek seharian!',none:'Ada tanah dijual di kota ini. Kalau punya modal, bangun usaha saja. Hasilnya masuk tiap pagi.'};
@@ -445,7 +446,7 @@ document.body.prepend(ren.domElement);
 const outline=T.OutlineEffect?new T.OutlineEffect(ren,{defaultThickness:0.0034,defaultColor:[0.14,0.11,0.2],defaultAlpha:1}):null;
 let useOutline=!!outline&&!LQ;
 const scene=new T.Scene();scene.fog=new T.Fog(0xbfe6ff,70,260);
-const cam=new T.PerspectiveCamera(58,innerWidth/innerHeight,0.1,900);
+const cam=new T.PerspectiveCamera(58,innerWidth/innerHeight,0.4,900);
 const hemi=new T.HemisphereLight(0xffffff,0x8aa070,0.6);scene.add(hemi);
 const sun=new T.DirectionalLight(0xfff3dd,0.85);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-48,right:48,top:48,bottom:-48,near:1,far:340});sun.shadow.bias=-0.0006;scene.add(sun,sun.target);
@@ -605,20 +606,9 @@ function expand(house){
   addPlace('helipad','Helipad',[cx,cz+14],[cx-10,cz-8,cx+10,cz+12],'#6b7280',{desc:'Sewa atau beli helikopter.'})}
  // taman bermain
  {const cx=150;B(44,0.04,100,0xf6d6a8,cx,0.35,-60,{flat:true});
-  const W=new T.Group();W.position.set(cx,13,-85);scene.add(W);const tg=new T.TorusGeometry(10,0.35,8,40);
-  for(const z of [-1.2,1.2]){const r=new T.Mesh(tg,mat(0xef476f));r.position.z=z;W.add(r)}
-  for(let i=0;i<8;i++){const sp=new T.Mesh(box,mat(0xffffff));sp.scale.set(0.25,10,0.25);sp.rotation.z=i/8*Math.PI;W.add(sp)}
-  const cabs=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2,cb=new T.Mesh(box,mat([0xffc233,0x4fb3e8,0x6bbf59,0xff8c42][i%4]));cb.scale.set(1.8,1.6,2);cb.position.set(Math.cos(a)*10,Math.sin(a)*10-1,0);cb.castShadow=true;W.add(cb);cabs.push(cb)}THEME.W=W;THEME.cabs=cabs;
-  for(const s of [-1,1]){const lg=B(0.6,15,0.6,0x5a6b7a,cx+s*4,7.3,-85+2.2*s*0);lg.rotation.z=s*0.28;}
-  B(0.6,15,0.6,0x5a6b7a,cx-4,7.3,-83).rotation.z=0.28;B(0.6,15,0.6,0x5a6b7a,cx+4,7.3,-83).rotation.z=-0.28;
-  AABB.push({x0:cx-6,x1:cx+6,z0:-88,z1:-82});ANIM.push(dt=>{W.rotation.z+=dt*0.12;for(const c of cabs)c.rotation.z=-W.rotation.z});
-  const C=new T.Group();C.position.set(cx-10,0.35,-28);scene.add(C);const base=new T.Mesh(new T.CylinderGeometry(6,6,0.6,24),mat(0xffd6e0));base.position.y=0.3;C.add(base);
-  const top=new T.Mesh(new T.ConeGeometry(6.6,3,12),mat(0xe63946));top.position.y=5.6;C.add(top);
-  const horses=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2,po=new T.Mesh(box,mat(0xffc233));po.scale.set(0.15,4.2,0.15);po.position.set(Math.cos(a)*4.5,2.6,Math.sin(a)*4.5);C.add(po);
-   const h=new T.Mesh(box,mat([0xffffff,0x8ecae6,0xf6a5c0][i%3]));h.scale.set(0.5,0.9,1.6);h.position.set(Math.cos(a)*4.5,1.6,Math.sin(a)*4.5);h.rotation.y=-a;C.add(h);horses.push(h)}THEME.C=C;THEME.horses=horses;
-  CIRC.push([cx-10,-28,6.4]);ANIM.push(dt=>{C.rotation.y+=dt*0.4});
+  buildWheel(cx);buildCarousel(cx);
   for(const s of [-1,1]){B(1.4,6,1.4,0xff6b9d,cx+s*6,3,-12);CIRC.push([cx+s*6,-12,1])}B(14,1.6,1,0xffffff,cx,6.4,-12);sign('TAMAN BERMAIN','#ff6b9d',cx,6.4,-11.4,11);
-  buildCoaster();bumpBuild();addPlace('themepark','Taman Bermain',[cx,-6],[128,-112,172,-8],'#ff6b9d',{open:[8,23],desc:'Bianglala, komidi putar, dan roller coaster.'})}
+  buildCoaster();bumpBuild();addPlace('themepark','Taman Bermain',[cx,-6],[128,-112,172,-8],'#ff6b9d',{open:[8,23],desc:'Bianglala, kuda mainan, roller coaster, dan Bom-Bom Car.'})}
  // kolam renang
  {const cx=-90,pz=141;const water=B(30,0.1,12,0x4fd1ff,cx,0.37,pz,{flat:true});water.material=noOutline(toon({color:0x4fd1ff,emissive:0x1b6a8a}));
   for(const [w,d,x,z] of [[32,1,0,-6.5],[32,1,0,6.5],[1,12,-15.5,0],[1,12,15.5,0]])B(w,0.3,d,0xe9f1f5,cx+x,0.45,pz+z,{cast:false});
@@ -676,6 +666,73 @@ function shade(hex,k){const n=parseInt(hex.slice(1),16),f=v=>Math.round(clamp(k<
 function E(g,x,y,rx,ry,fill,st=true){g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);if(fill){g.fillStyle=fill;g.fill()}if(st)g.stroke()}
 function RR(g,x,y,w,h,r,fill){rr(g,x,y,w,h,r);g.fillStyle=fill;g.fill();g.stroke()}
 function poly(g,pts,fill){g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.closePath();g.fillStyle=fill;g.fill();g.stroke()}
+const TOPS={tee:{sl:12,v:1},kemeja:{sl:21,cl:1,tuck:1},polo:{sl:12,tuck:1},hoodie:{sl:21,cuff:1},jaket:{sl:21,cuff:1},denim:{sl:21},sweater:{sl:21,cuff:1},flanel:{sl:21,cl:1},blouse:{sl:12,wide:1},kardigan:{sl:21,cuff:1},tank:{sl:0},jersey:{sl:12},jas:{sl:21,tuck:1},oversize:{sl:21,wide:1,v:1},gaun:{sl:0}};
+const BOTS={jeans:{w:0,stitch:1},slim:{w:0,crease:1},pendek:{w:1,sh:14},kargo:{w:2,cargo:1},jogger:{w:2,cuff:1},kulot:{w:6},training:{w:0,stripe:1}};
+function legDeco(g,BS,x,y,w,L,lc,i){g.save();g.lineWidth=1.4;const dk=shade(lc,-0.3),lt=shade(lc,0.3);
+ if(BS.crease){g.strokeStyle=dk;g.beginPath();g.moveTo(x+w/2,y+4);g.lineTo(x+w/2,y+L-9);g.stroke()}
+ if(BS.stitch){g.strokeStyle=lt;g.setLineDash([2,2]);g.beginPath();g.moveTo(x+(i?w-2:2),y+3);g.lineTo(x+(i?w-2:2),y+L-9);g.stroke();g.setLineDash([])}
+ if(BS.cargo){g.strokeStyle=dk;g.strokeRect(x+1.5,y+5,w-3,8);g.beginPath();g.moveTo(x+1.5,y+8);g.lineTo(x+w-1.5,y+8);g.stroke()}
+ if(BS.stripe){g.strokeStyle='#f4f4f6';g.lineWidth=2;const sx=i?x+w-2:x+2;g.beginPath();g.moveTo(sx,y+2);g.lineTo(sx,y+L-9);g.stroke()}
+ if(BS.cuff){g.fillStyle=dk;g.fillRect(x+0.5,y+L-13,w-1,4)}
+ if(BS.sh){g.fillStyle=dk;g.fillRect(x+0.5,y+BS.sh-4,w-1,3)}
+ g.restore()}
+function topDeco(g,o,view,tx,ty,tw,cx,bob,sit,TS,BS){const st=o.top||'tee',side=view==='side',back=view==='back',front=!side&&!back,c=o.shirt,dk=shade(c,-0.28),lt=shade(c,0.38),W='#f4f4f6';
+ const ln=(a,b,x2,y2,col,w)=>{g.save();g.strokeStyle=col;g.lineWidth=w||1.6;g.beginPath();g.moveTo(a,b);g.lineTo(x2,y2);g.stroke();g.restore()},dot=(x,y,col)=>{g.save();g.fillStyle=col||W;g.beginPath();g.arc(x,y,1.5,0,7);g.fill();g.restore()},bx=(x,y,w,h)=>{g.save();g.strokeStyle=dk;g.lineWidth=1.3;g.strokeRect(x,y,w,h);g.restore()};
+ const belt=()=>{if(o.skirt||!TS.tuck)return;g.save();g.fillStyle='#3b2f2f';g.fillRect(tx+1,ty+22,tw-2,4);g.fillStyle='#d9b24c';if(front)g.fillRect(cx-3,ty+22,6,4);g.restore()};
+ if(st==='oversize'){RR(g,tx-3,ty+2,tw+6,31,11,c);if(front){ln(tx+1,ty+4,tx+1,ty+13,dk,1.3);ln(tx+tw-1,ty+4,tx+tw-1,ty+13,dk,1.3)}ln(tx-1,ty+26,tx+tw+1,ty+26,dk,1.3);return}
+ if(st==='hoodie'){if(front){E(g,cx-12,ty-1,11,8,c);E(g,cx+12,ty-1,11,8,c)}else if(side)E(g,tx+2,ty+3,8,12,c);else{E(g,cx,ty+5,20,13,c);ln(cx,ty-3,cx,ty+16,dk,1.4)}
+  RR(g,tx+1,ty+23,tw-2,5,2,dk);
+  if(front){E(g,cx,ty+2,9,4,dk);ln(cx-4,ty+3,cx-5,ty+14,W,1.6);ln(cx+4,ty+3,cx+5,ty+14,W,1.6);poly(g,[cx-12,ty+16,cx+12,ty+16,cx+14,ty+24,cx-14,ty+24],shade(c,-0.12));ln(cx,ty+16,cx,ty+24,dk,1.2)}return}
+ if(st==='kemeja'||st==='polo'||st==='denim'||st==='flanel'){
+  if(st==='flanel'){g.save();rr(g,tx,ty,tw,28,10);g.clip();g.strokeStyle=shade(c,-0.35);g.lineWidth=1.4;for(let k=0;k<6;k++){g.beginPath();g.moveTo(tx+k*7,ty);g.lineTo(tx+k*7,ty+28);g.stroke();g.beginPath();g.moveTo(tx,ty+k*6);g.lineTo(tx+tw,ty+k*6);g.stroke()}g.strokeStyle=shade(c,0.4);g.lineWidth=2;for(let k=0;k<3;k++){g.beginPath();g.moveTo(tx+3+k*14,ty);g.lineTo(tx+3+k*14,ty+28);g.stroke()}g.restore();rr(g,tx,ty,tw,28,10);g.stroke()}
+  if(front){const cc=st==='polo'?dk:lt;poly(g,[cx-8,ty-1,cx,ty+8,cx-13,ty+3],cc);poly(g,[cx+8,ty-1,cx,ty+8,cx+13,ty+3],cc);
+   const bn=st==='polo'?2:4;ln(cx,ty+8,cx,ty+8+bn*5,dk,1.3);for(let k=0;k<bn;k++)dot(cx,ty+11+k*5.5,W);
+   if(st==='kemeja'||st==='flanel')bx(cx+5,ty+12,8,7);
+   if(st==='denim'){bx(cx-14,ty+10,8,7);bx(cx+6,ty+10,8,7);ln(cx-9,ty+19,cx-9,ty+27,lt,1.2);ln(cx+9,ty+19,cx+9,ty+27,lt,1.2)}
+  }else if(back){ln(tx+4,ty+8,tx+tw-4,ty+8,dk,1.4);RR(g,cx-8,ty-2,16,5,2,lt)}else poly(g,[tx+4,ty-1,tx+10,ty+4,tx+2,ty+4],lt);
+  belt();return}
+ if(st==='jaket'){RR(g,tx+1,ty+23,tw-2,5,2,dk);
+  if(front){RR(g,cx-9,ty-2,18,6,3,dk);ln(cx,ty+3,cx,ty+23,'#e8ebf0',2);dot(cx,ty+11,'#c9ced6');ln(cx-tw/2+3,ty+14,cx-tw/2+3,ty+20,dk,1.4);ln(cx+tw/2-3,ty+14,cx+tw/2-3,ty+20,dk,1.4)}
+  else if(back){RR(g,cx-9,ty-2,18,6,3,dk);ln(cx,ty+4,cx,ty+23,dk,1.2)}else RR(g,tx+2,ty-2,10,6,3,dk);return}
+ if(st==='sweater'){for(let k=0;k<3;k++)ln(tx+2,ty+9+k*6,tx+tw-2,ty+9+k*6,lt,2.2);RR(g,tx+1,ty+23,tw-2,5,2,dk);if(!side)RR(g,cx-8,ty-3,16,6,3,dk);else RR(g,tx+3,ty-3,10,6,3,dk);return}
+ if(st==='kardigan'){if(front){poly(g,[cx-6,ty,cx+6,ty,cx+6,ty+28,cx-6,ty+28],W);ln(cx-6,ty,cx-6,ty+28,dk,1.6);ln(cx+6,ty,cx+6,ty+28,dk,1.6);for(let k=0;k<3;k++)dot(cx-6,ty+8+k*6,dk)}else if(back)ln(tx+4,ty+8,tx+tw-4,ty+8,dk,1.3);RR(g,tx+1,ty+24,tw-2,4,2,dk);return}
+ if(st==='blouse'){if(front){for(const k of[-8,-4,0,4,8])E(g,cx+k,ty+1,3.4,3,lt);g.save();g.fillStyle=lt;g.beginPath();g.moveTo(cx,ty+5);g.lineTo(cx-6,ty+2);g.lineTo(cx-6,ty+9);g.closePath();g.moveTo(cx,ty+5);g.lineTo(cx+6,ty+2);g.lineTo(cx+6,ty+9);g.closePath();g.fill();g.stroke();g.restore()}for(let k=0;k<6;k++)E(g,tx+3+k*6,ty+27,3.2,2.6,lt);return}
+ if(st==='tank'){if(front)poly(g,[cx-10,ty-1,cx+10,ty-1,cx+6,ty+8,cx-6,ty+8],o.skin);return}
+ if(st==='jersey'){for(let k=0;k<2;k++)ln(tx+1,ty+12+k*8,tx+tw-1,ty+12+k*8,W,2.4);if(front)poly(g,[cx-7,ty-1,cx,ty+7,cx+7,ty-1],lt);g.save();g.fillStyle=W;g.font='bold 13px sans-serif';g.textAlign='center';g.textBaseline='middle';if(back)g.fillText('10',cx,ty+14);else if(front)g.fillText('7',cx,ty+17);g.restore();return}
+ if(st==='jas'){if(front){poly(g,[cx-8,ty-1,cx+8,ty-1,cx,ty+16],W);poly(g,[cx-8,ty-1,cx-1,ty+17,cx-6,ty+20,cx-15,ty+8],dk);poly(g,[cx+8,ty-1,cx+1,ty+17,cx+6,ty+20,cx+15,ty+8],dk);poly(g,[cx-2,ty+3,cx+2,ty+3,cx+3,ty+17,cx,ty+20,cx-3,ty+17],'#c1121f');dot(cx-4,ty+23,'#e8d79a');ln(cx+6,ty+19,cx+13,ty+19,lt,1.4)}else if(back)ln(cx,ty,cx,ty+28,dk,1.4);belt();return}
+ if(st==='gaun'){if(front)poly(g,[cx-9,ty-1,cx+9,ty-1,cx+5,ty+7,cx,ty+4,cx-5,ty+7],o.skin);ln(tx+2,ty+20,tx+tw-2,ty+20,dk,2);return}
+}
+function genClothes(){
+ for(const f of FASH){if(f.c==='atas'&&f.set.top===undefined&&!f.set.cos){f.set.top=/^Gaun/.test(f.n)?'gaun':/oversize/i.test(f.n)?'oversize':/flanel/i.test(f.n)?'flanel':/denim/i.test(f.n)?'denim':/Kemeja/.test(f.n)?'kemeja':/Blus|Blouse/.test(f.n)?'blouse':/Hoodie/.test(f.n)?'hoodie':/Jas/.test(f.n)?'jas':'tee';if(f.set.top==='gaun')f.set.bot='gaun'}
+  if(f.c==='bawah'&&f.set.bot===undefined)f.set.bot=f.set.skirt?'rokplisket':/hitam|krem/.test(f.n)?'slim':'jeans'}
+ const A=(st,list)=>list.forEach(([n,c,p])=>{if(FASH.some(q=>q.n===n))return;FASH.push({c:'atas',n,p,set:{shirt:c,batik:0,top:st}})});
+ const B2=(st,list)=>list.forEach(([n,c,p])=>{if(FASH.some(q=>q.n===n))return;FASH.push({c:'bawah',n,p,set:{pants:c,skirt:/^rok/.test(st)?1:0,bot:st}})});
+ A('tee',[['Kaos polos putih','#f4f4f6',50000],['Kaos polos hitam','#2b2b33',50000],['Kaos biru laut','#2b6cb0',55000],['Kaos hijau lumut','#4b6b3a',55000],['Kaos oranye','#ff8c1a',55000],['Kaos abu-abu','#8a8f99',50000],['Kaos pink','#f4a6c0',55000]]);
+ A('kemeja',[['Kemeja putih formal','#f4f4f6',110000],['Kemeja biru muda','#9ecbf0',100000],['Kemeja hitam','#2b2b33',115000],['Kemeja salem','#f4b6a0',100000],['Kemeja hijau sage','#9fb59a',105000]]);
+ A('flanel',[['Flanel kotak merah','#c1272d',125000],['Flanel kotak biru','#2b6cb0',125000],['Flanel kotak hijau','#3f7d4e',125000],['Flanel kotak mustard','#d4a017',130000]]);
+ A('polo',[['Polo navy','#1f2d5a',110000],['Polo putih','#f4f4f6',105000],['Polo merah','#c1272d',105000],['Polo hijau','#2f8f5b',105000]]);
+ A('hoodie',[['Hoodie hitam','#2b2b33',175000],['Hoodie abu','#8a8f99',170000],['Hoodie merah','#c1272d',175000],['Hoodie krem','#e8d5b5',175000],['Hoodie biru','#2b6cb0',175000]]);
+ A('jaket',[['Bomber hitam','#2b2b33',240000],['Bomber hijau army','#4b5320',240000],['Bomber marun','#7a1f2b',245000],['Bomber navy','#1f2d5a',245000]]);
+ A('denim',[['Jaket denim biru muda','#7fa7c9',200000],['Jaket denim hitam','#2b2b33',210000],['Jaket denim indigo','#2b4a7a',210000]]);
+ A('sweater',[['Sweater krem','#e8d5b5',160000],['Sweater marun','#7a1f2b',165000],['Sweater navy','#1f2d5a',165000],['Sweater hijau botol','#1f5a3c',165000],['Sweater abu','#9aa0aa',160000]]);
+ A('kardigan',[['Kardigan krem','#e8d5b5',150000],['Kardigan pink','#f4a6c0',150000],['Kardigan abu','#9aa0aa',150000],['Kardigan hijau sage','#9fb59a',155000]]);
+ A('blouse',[['Blouse putih','#f4f4f6',125000],['Blouse biru muda','#9ecbf0',125000],['Blouse lavender','#c8b6ff',130000],['Blouse kuning','#f6d365',125000]]);
+ A('tank',[['Tank top putih','#f4f4f6',50000],['Tank top hitam','#2b2b33',50000],['Tank top merah','#d62839',55000],['Tank top kuning','#f6c945',55000]]);
+ A('jersey',[['Jersey bola merah','#d62839',140000],['Jersey bola biru','#2b6cb0',140000],['Jersey bola hijau','#2f8f5b',140000],['Jersey bola kuning','#f2c94c',140000]]);
+ A('jas',[['Jas putih','#f4f4f6',680000],['Jas cokelat','#6b4f3a',640000]]);
+ A('oversize',[['Baju oversize abu','#8a8f99',205000],['Baju oversize pink','#f4a6c0',210000]]);
+ B2('jeans',[['Celana jeans hitam','#2b2b33',125000],['Celana jeans abu','#6b7280',125000],['Celana jeans biru muda','#7fa7c9',125000]]);
+ B2('slim',[['Celana bahan abu','#6b7280',115000],['Celana bahan navy','#1f2d5a',115000],['Celana bahan cokelat','#6b4f3a',115000]]);
+ B2('pendek',[['Celana pendek jeans','#4a6fa5',80000],['Celana pendek khaki','#c9b08a',80000],['Celana pendek hitam','#2b2b33',80000],['Celana pendek merah','#c1272d',85000]]);
+ B2('kargo',[['Celana kargo hijau army','#5a6b3a',145000],['Celana kargo krem','#c9b08a',145000],['Celana kargo hitam','#2b2b33',145000]]);
+ B2('jogger',[['Jogger abu','#8a8f99',120000],['Jogger hitam','#2b2b33',120000],['Jogger navy','#1f2d5a',120000]]);
+ B2('kulot',[['Kulot hitam','#2b2b33',130000],['Kulot krem','#e8d5b5',130000],['Kulot navy','#1f2d5a',130000]]);
+ B2('training',[['Celana training hitam','#2b2b33',95000],['Celana training navy','#1f2d5a',95000],['Celana training merah','#c1272d',95000]]);
+ B2('rokmini',[['Rok mini denim','#4a6fa5',110000],['Rok mini hitam','#2b2b33',110000],['Rok mini pink','#f4a6c0',115000],['Rok mini merah','#c1272d',115000]]);
+ B2('rokplisket',[['Rok plisket navy','#1f2d5a',135000],['Rok plisket pink','#f4a6c0',135000],['Rok plisket krem','#e8d5b5',135000]]);
+ B2('rokpanjang',[['Rok panjang hitam','#2b2b33',150000],['Rok panjang cokelat','#6b4f3a',150000],['Rok panjang sage','#9fb59a',155000],['Rok panjang krem','#e8d5b5',150000]]);
+ B2('rokA',[['Rok payung merah','#c1272d',140000],['Rok payung biru','#2b6cb0',140000],['Rok payung kuning','#f2c94c',140000]]);
+}
 function drawPose(g,o,view,f){
  g.lineWidth=3;g.lineJoin='round';g.lineCap='round';g.strokeStyle=INK;
  const cx=48,bob=(f===1||f===2)?-2:0,sit=f===3,side=view==='side',back=view==='back',front=!side&&!back;
@@ -686,20 +743,30 @@ function drawPose(g,o,view,f){
  if(o.hair==='twin'&&front){E(g,cx-37,hy+16,8,17,hc);E(g,cx+37,hy+16,8,17,hc)}
  if(hij&&!back)RR(g,cx-31,hy-4,62,46,24,hc);
  // kaki
- const lc=o.skirt?skin:o.pants;
+ const lc=o.skirt?skin:o.pants,BN=o.bot||(o.skirt?'rokplisket':'jeans'),BS=(o.skirt||o.cos)?BOTS.jeans:(BOTS[BN]||BOTS.jeans),TS=o.cos?{sl:21}:(TOPS[o.top||'tee']||TOPS.tee);
  if(side){const A=sit?[-1.3,-1.15]:f===1?[-0.45,0.4]:f===2?[0.4,-0.45]:[-0.06,0.06],len=sit?24:31;
-  for(const i of [1,0]){g.save();g.translate(cx-2,100+bob);g.rotate(A[i]);RR(g,-5,-2,10,len,5,i?shade(lc,-0.18):lc);RR(g,-6,len-8,15,9,4,o.shoe||'#3b2f2f');g.restore()}}
- else{const lift=f===1?[5,0]:f===2?[0,5]:[0,0],len=sit?16:30;for(let i=0;i<2;i++){const x=cx+(i?3:-12),y=100+bob;RR(g,x,y,9,len-lift[i],4.5,lc);RR(g,x-1,y+len-lift[i]-7,11,8,4,o.shoe||'#3b2f2f')}}
- if(o.skirt){const sk=o.pants,b=sit?110:118;if(side)poly(g,[cx-14,98+bob,cx+10,98+bob,cx+15,b+bob,cx-19,b+bob],sk);else poly(g,[cx-17,98+bob,cx+17,98+bob,cx+22,b+bob,cx-22,b+bob],sk)}
+  for(const i of [1,0]){g.save();g.translate(cx-2,100+bob);g.rotate(A[i]);const lcc=i?shade(lc,-0.18):lc,lw=10+BS.w;
+   if(BS.sh){RR(g,-5,-2,10,len,5,skin);RR(g,-5-BS.w/2,-2,lw,BS.sh+2,5,lcc);g.fillStyle=shade(lcc,-0.3);g.fillRect(-5-BS.w/2+0.5,BS.sh-3,lw-1,3)}else{RR(g,-5-BS.w/2,-2,lw,len,5,lcc);if(BS.cuff){g.fillStyle=shade(lcc,-0.3);g.fillRect(-5-BS.w/2+0.5,len-12,lw-1,4)}}
+   RR(g,-6,len-8,15,9,4,o.shoe||'#3b2f2f');g.restore()}}
+ else{const lift=f===1?[5,0]:f===2?[0,5]:[0,0],len=sit?16:30;for(let i=0;i<2;i++){const w=9+BS.w,x=i?cx+3:cx-12-BS.w,y=100+bob,L=len-lift[i];
+   if(BS.sh){RR(g,x,y,9,L,4.5,skin);RR(g,x,y,w,Math.min(L,BS.sh),4.5,lc)}else RR(g,x,y,w,L,4.5,lc);
+   if(!o.skirt)legDeco(g,BS,x,y,w,L,lc,i);
+   RR(g,x-1,y+L-7,w+2,8,4,o.shoe||'#3b2f2f')}}
+ if(o.skirt){const sk=o.pants,SN=(BN.startsWith('rok')||BN==='gaun')?BN:'rokplisket',b=SN==='rokmini'?(sit?106:108):SN==='rokpanjang'?(sit?120:134):SN==='gaun'?(sit?116:128):(sit?110:118),wb=(SN==='rokA'||SN==='gaun')?7:0;
+  if(side)poly(g,[cx-14,98+bob,cx+10,98+bob,cx+15+wb*0.6,b+bob,cx-19-wb*0.6,b+bob],sk);else poly(g,[cx-17,98+bob,cx+17,98+bob,cx+22+wb,b+bob,cx-22-wb,b+bob],sk);
+  if(SN==='rokplisket'||SN==='rokpanjang'){g.save();g.strokeStyle=shade(sk,-0.28);g.lineWidth=1.3;const n=side?3:6;for(let k=1;k<n;k++){const t=k/n,xa=side?cx-14+t*24:cx-17+t*34,xb=side?cx-19+t*34:cx-22+t*44;g.beginPath();g.moveTo(xa,100+bob);g.lineTo(xb,b+bob-2);g.stroke()}g.restore()}
+  if(!side){g.save();g.fillStyle=shade(sk,-0.3);g.fillRect(cx-17,97+bob,34,3);g.restore()}}
  // badan
  const tw=side?24:36,tx=cx-tw/2+(side?-2:0);RR(g,tx,ty,tw,28,10,o.shirt);if(o.cos)cosBody(g,o,view,tx,ty,tw,cx,bob,sit);
  if(o.bow&&front){g.fillStyle=o.bow;g.beginPath();g.moveTo(cx,ty+3);g.lineTo(cx-7,ty-1);g.lineTo(cx-7,ty+7);g.closePath();g.moveTo(cx,ty+3);g.lineTo(cx+7,ty-1);g.lineTo(cx+7,ty+7);g.closePath();g.fill();g.stroke()}
  if(o.batik&&!back){g.save();rr(g,tx,ty,tw,28,10);g.clip();g.fillStyle=shade(o.shirt,-0.35);for(let yy=0;yy<4;yy++)for(let xx=0;xx<6;xx++){g.beginPath();g.arc(tx+3+xx*7+(yy%2)*3.5,ty+4+yy*7,2.2,0,7);g.fill()}g.restore();rr(g,tx,ty,tw,28,10);g.stroke()}
- if(front&&!hij){g.beginPath();g.moveTo(cx-6,ty+1);g.lineTo(cx,ty+8);g.lineTo(cx+6,ty+1);g.stroke()}
+ if(!o.cos)topDeco(g,o,view,tx,ty,tw,cx,bob,sit,TS,BS);
+ if(front&&!hij&&(o.cos||TS.v)){g.beginPath();g.moveTo(cx-6,ty+1);g.lineTo(cx,ty+8);g.lineTo(cx+6,ty+1);g.stroke()}
  // tangan
  const sw=f===1?1:f===2?-1:0;
- if(side){g.save();g.translate(cx-2,ty+5);g.rotate(sit?-1.1:sw*0.55);RR(g,-4.5,-3,9,21,4.5,o.shirt);E(g,0,21,4.5,4.5,skin);g.restore()}
- else for(const s of [-1,1]){const ay=ty+2+(sit?-2:s*sw*2.5),ax=cx+s*20-4.5;RR(g,ax,ay,9,20,4.5,o.shirt);E(g,ax+4.5,ay+22,4.5,4.5,skin)}
+ const SLV=(x,y,w,len)=>{RR(g,x,y,w,len,4.5,skin);const sl=Math.min(len,TS.sl);if(sl>0){const ww=w+(TS.wide?3:0),xx=x-(TS.wide?1.5:0);RR(g,xx,y,ww,sl,4.5,o.shirt);if(TS.cuff)RR(g,xx,y+sl-5,ww,5,2,shade(o.shirt,-0.28));else if(TS.cl&&sl>=20)RR(g,xx,y+sl-4,ww,4,2,shade(o.shirt,0.45))}};
+ if(side){g.save();g.translate(cx-2,ty+5);g.rotate(sit?-1.1:sw*0.55);SLV(-4.5,-3,9,21);E(g,0,21,4.5,4.5,skin);g.restore()}
+ else for(const s of [-1,1]){const ay=ty+2+(sit?-2:s*sw*2.5),ax=cx+s*20-4.5;SLV(ax,ay,9,20);E(g,ax+4.5,ay+22,4.5,4.5,skin)}
  // kepala
  if(front&&!hij){E(g,cx-28,hy+5,5,7,skin);E(g,cx+28,hy+5,5,7,skin)}
  if(front&&(o.hair==='bob'||o.hair==='pony'||o.hair==='bun'||o.hair==='twin'))RR(g,cx-33,hy-6,66,38,16,hc);
@@ -742,11 +809,11 @@ function drawChar(o){const c=document.createElement('canvas');c.width=FW*4;c.hei
  const views=['front','back','side','side'];
  for(let r=0;r<4;r++)for(let f=0;f<4;f++){g.save();g.translate(f*FW,r*FH);if(r===3){g.translate(FW,0);g.scale(-1,1)}drawPose(g,o,views[r],f);g.restore()}return c}
 const cardGeo=new T.PlaneGeometry(1.78,2.67);cardGeo.translate(0,1.335,0);
-const blobGeo=new T.CircleGeometry(0.62,18).rotateX(-Math.PI/2),blobMat=new T.MeshBasicMaterial({color:0x1b1530,transparent:true,opacity:0.28,depthWrite:false});blobMat.userData.outlineParameters=NOL;
+const blobGeo=new T.CircleGeometry(0.62,18).rotateX(-Math.PI/2),blobMat=new T.MeshBasicMaterial({color:0x1b1530,transparent:true,opacity:0.28,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});blobMat.userData.outlineParameters=NOL;
 const sprites=[];
 function person(look){const cv=drawChar(look),tex=new T.CanvasTexture(cv);tex.repeat.set(0.25,0.25);tex.anisotropy=4;
  const m=new T.MeshBasicMaterial({map:tex,alphaTest:0.5});m.userData.outlineParameters=NOL;
- const g=new T.Group(),card=new T.Mesh(cardGeo,m);card.rotation.order='YXZ';g.add(card);const sh=new T.Mesh(blobGeo,blobMat);sh.position.y=0.03;g.add(sh);
+ const g=new T.Group(),card=new T.Mesh(cardGeo,m);card.rotation.order='YXZ';g.add(card);const sh=new T.Mesh(blobGeo,blobMat);sh.position.y=0.06;sh.renderOrder=1;g.add(sh);
  g.userData={card,tex,mat:m,yaw:0,ph:Math.random()*6,canvas:cv,fr:-1,sh};sprites.push(g);scene.add(g);setFrame(g,0,0);return g}
 function setFrame(g,row,col){const u=g.userData,k=row*4+col;if(u.fr===k)return;u.fr=k;u.tex.offset.set(col*0.25,1-(row+1)*0.25)}
 function animChar(g,speed,dt,sit){const u=g.userData;let col=0;if(sit)col=3;else if(speed>0.3){u.ph+=dt*(2+speed*1.5);col=[1,0,2,0][Math.floor(u.ph)%4]}else u.ph=0;
@@ -925,7 +992,10 @@ const ACTS={
  mal:[],
  casino:[{l:'Mocktail jeruk',cost:25000,t:10,eff:{senang:8,energi:4}},{l:'Kopi espresso',cost:20000,t:10,eff:{energi:14}},{l:'Air mineral',cost:5000,t:5,eff:{energi:3}}],
  bumper:[{l:'Main Bom-Bom Car',sub:'Rp25.000 · 60 detik · tabrak-tabrakan seru',run:()=>startRide('bumper',25000)}],
- themepark:[{l:'Naik bianglala',sub:'Rp30.000 · pemandangan seluruh kota',run:()=>startRide('wheel',30000)},{l:'Naik komidi putar',sub:'Rp20.000',run:()=>startRide('carousel',20000)},{l:'Naik roller coaster',sub:'Rp50.000 · paling seru',run:()=>startRide('coaster',50000)}],
+ bianglala:[{l:'Naik bianglala raksasa',sub:'Rp30.000 · pemandangan langit dan kota',run:()=>startRide('wheel',30000)}],
+ komidi:[{l:'Naik kuda mainan',sub:'Rp20.000 · komidi putar dunia fantasi',run:()=>startRide('carousel',20000)}],
+ coaster:[{l:'Naik roller coaster',sub:'Rp50.000 · kereta panjang bersama penumpang lain',run:()=>startRide('coaster',50000)}],
+ themepark:[{l:'Naik bianglala raksasa',sub:'Rp30.000 · pemandangan langit dan kota',run:()=>startRide('wheel',30000)},{l:'Naik kuda mainan',sub:'Rp20.000 · komidi putar dunia fantasi',run:()=>startRide('carousel',20000)},{l:'Naik roller coaster',sub:'Rp50.000 · kereta panjang bersama penumpang lain',run:()=>startRide('coaster',50000)},{l:'Main Bom-Bom Car',sub:'Rp25.000 · 60 detik · tabrak-tabrakan seru',run:()=>startRide('bumper',25000)}],
  kolam:[{l:'Bilas & pakai handuk',cost:5000,t:15,eff:{bersih:35,senang:3}}],
  club:[{l:'Jus jeruk',cost:15000,t:10,eff:{energi:8,senang:5}},{l:'Mocktail stroberi',cost:20000,t:10,eff:{senang:9}}],
  lapangan:[{l:'Tanding bola 5 lawan 5',sub:'Kendalikan pemain, ada kiper · menang dapat hadiah',run:()=>startSoccer()},{l:'Nonton pertandingan',t:45,eff:{senang:10}}]};
@@ -1199,12 +1269,79 @@ $('#rhTap').addEventListener('pointerdown',e=>{e.preventDefault();if(!RH.on)retu
 function endRhythm(){RH.on=false;$('#rhythm').classList.remove('on');const s=RH.score,add=Math.round(6+s/1600*22);fade('Joget sampai keringetan…',()=>{passTime(30,false);addN('senang',add);addN('energi',-8);addN('bersih',-6);ev('joget');toast('Skor joget '+s+' · Senang +'+add,'gold');hud();save()})}
 // --- wahana
 const THEME={};let RIDE=null;const rv=new T.Vector3(),rv2=new T.Vector3();
+function rideGate(key,name,verb,x,z,fp,col,desc){const dz=z-2.2;B(0.5,5.2,0.5,0xff6b9d,x-4.2,2.6,dz);B(0.5,5.2,0.5,0xff6b9d,x+4.2,2.6,dz);sign(name.toUpperCase(),col,x,5.4,dz+0.05,8);
+ addPlace(key,name,[x,z],fp,col,{verb,open:[8,23],desc})}
 function buildCoaster(){const cx=156,cz=-60,pts=[];for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const h=[2.5,4,9,14,12,6,3.5,8,12.5,10,5,3,2.5,2.5][i];pts.push(new T.Vector3(cx+Math.cos(a)*15,h,cz+Math.sin(a)*10.5))}
  const curve=new T.CatmullRomCurve3(pts,true);const tube=new T.Mesh(new T.TubeGeometry(curve,220,0.32,6,true),mat(0xe63946));tube.castShadow=true;scene.add(tube);
  const rail2=new T.Mesh(new T.TubeGeometry(curve,220,0.18,5,true),mat(0xffc233));rail2.position.y=-0.55;scene.add(rail2);
  for(let i=0;i<28;i++){const p=curve.getPointAt(i/28);if(p.y<1)continue;B(0.3,p.y,0.3,0x5a6b7a,p.x,p.y/2,p.z,{cast:false})}
- const cart=new T.Group();mk(box,0x2a9d8f,[1.6,0.9,2.4],[0,0.6,0],cart,true);mk(box,0xffc233,[1.7,0.15,2.5],[0,1.1,0],cart);scene.add(cart);
- THEME.curve=curve;THEME.cart=cart;THEME.cartU=0;ANIM.push(dt=>{if(RIDE&&RIDE.type==='coaster')return;THEME.cartU=(THEME.cartU+dt*0.03)%1;const u=clamp(THEME.cartU,0.0001,0.9998),p=curve.getPointAt(u),tg=curve.getTangentAt(u);cart.position.copy(p);cart.lookAt(p.x+tg.x,p.y+tg.y,p.z+tg.z)})}
+ const NC=6,GAP=3.6,cars=[],riders=[],cc=[0xe63946,0xffc233,0x2a9d8f,0x4fb3e8,0xb15ee0,0xff8c42];
+ for(let i=0;i<NC;i++){const cg=new T.Group();mk(box,cc[i],[2.7,0.9,2.9],[0,0.6,0],cg,true);mk(box,0xffffff,[2.8,0.15,3.0],[0,1.1,0],cg);mk(box,cc[i],[2.7,0.8,0.35],[0,1.4,-1.3],cg);mk(box,0x2b2b33,[2.8,0.25,0.3],[0,1.2,1.35],cg);scene.add(cg);cars.push(cg)}
+ const TR={cars,riders,NC,GAP,PCAR:2,ppos:new T.Vector3(),ptg:new T.Vector3(0,0,1),pyaw:0};
+ for(let i=0;i<NC*2;i++)riders.push(i===TR.PCAR*2?null:person(randLook(i*7+3)));
+ THEME.curve=curve;THEME.train=TR;THEME.cartU=0.05;
+ function trainSet(u,dt){const L=THEME.L||(THEME.L=curve.getLength());
+  for(let i=0;i<NC;i++){const ui=clamp((((u-i*GAP/L)%1)+1)%1,0.0001,0.9998),p=curve.getPointAt(ui),tg=curve.getTangentAt(ui);
+   cars[i].position.copy(p);cars[i].lookAt(p.x+tg.x,p.y+tg.y,p.z+tg.z);
+   const hl=Math.hypot(tg.x,tg.z)||1,rx=tg.z/hl,rz=-tg.x/hl,yaw=Math.atan2(tg.x,tg.z);
+   for(let k=0;k<2;k++){const off=k?0.6:-0.6,idx=i*2+k,x=p.x+rx*off,y=p.y+1.1,z=p.z+rz*off,rd=riders[idx];
+    if(rd){rd.position.set(x,y,z);rd.userData.yaw=yaw;animChar(rd,0,dt,true)}
+    else{TR.ppos.set(x,y,z);TR.ptg.copy(tg);TR.pyaw=yaw}}}}
+ TR.set=trainSet;trainSet(THEME.cartU,0);
+ ANIM.push(dt=>{if(RIDE&&RIDE.type==='coaster')return;if(Math.hypot(P.pos.x-cx,P.pos.z-cz)>120)return;THEME.cartU=(THEME.cartU+dt*0.03)%1;trainSet(THEME.cartU,dt)});
+ rideGate('coaster','Roller Coaster','Naik',cx,-45.5,[cx-17,-74,cx+17,-47],'#e63946','Roller coaster dengan kereta panjang berpenumpang.')}
+function buildWheel(cx){const WR=16,WY=21,WZ=-85;
+ const W=new T.Group();W.position.set(cx,WY,WZ);scene.add(W);
+ const tg=new T.TorusGeometry(WR,0.45,8,56),tg2=new T.TorusGeometry(WR*0.5,0.25,6,36);
+ for(const z of[-1.4,1.4]){const r=new T.Mesh(tg,mat(0xef476f));r.position.z=z;W.add(r);const r2=new T.Mesh(tg2,mat(0xffc233));r2.position.z=z;W.add(r2)}
+ for(let i=0;i<12;i++){const sp=new T.Mesh(box,mat(0xffffff));sp.scale.set(0.28,WR*2,0.28);sp.rotation.z=i/12*Math.PI;W.add(sp)}
+ const hub=new T.Mesh(new T.SphereGeometry(1.5,12,10),mat(0xffc233));W.add(hub);
+ const cabs=[],riders=[],cl=[0xffc233,0x4fb3e8,0x6bbf59,0xff8c42,0xb15ee0,0xff6fa5];
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2,cb=new T.Group(),col=cl[i%6];
+  mk(box,col,[2.8,0.35,2.8],[0,-1.25,0],cb,true);mk(box,col,[2.8,1.6,0.3],[0,-0.35,-1.25],cb);mk(box,col,[0.3,1.6,2.8],[-1.25,-0.35,0],cb);mk(box,col,[0.3,1.6,2.8],[1.25,-0.35,0],cb);
+  mk(box,0xffffff,[3.1,0.3,3.1],[0,0.55,0],cb);mk(box,0xcfd5de,[0.12,1.4,0.12],[0,1.4,0],cb);cb.position.set(Math.cos(a)*WR,Math.sin(a)*WR-1.0,0);W.add(cb);cabs.push(cb);
+  if(i>0&&i%2===1){const g=person(randLook(i*11+5));g.position.set(cx,WY,WZ);riders.push({g,cb})}}
+ THEME.W=W;THEME.cabs=cabs;
+ for(const s of[-1,1])for(const z of[-83.6,-86.4]){const lg=B(0.8,22.4,0.8,0x5a6b7a,cx+s*3.5,10.6,z);lg.rotation.z=s*0.322}
+ B(1,1,4,0x5a6b7a,cx,WY,WZ);AABB.push({x0:cx-9,x1:cx+9,z0:-89,z1:-81});
+ const v=new T.Vector3();
+ ANIM.push(dt=>{W.rotation.z+=dt*0.12;for(const c of cabs)c.rotation.z=-W.rotation.z;
+  if(Math.hypot(P.pos.x-cx,P.pos.z-WZ)>150)return;
+  for(const r of riders){r.cb.getWorldPosition(v);r.g.position.set(v.x,v.y-0.7,v.z+0.9);r.g.userData.yaw=0;animChar(r.g,0,dt,true)}});
+ rideGate('bianglala','Bianglala','Naik',cx,-77.5,[cx-17,-91,cx+17,-80],'#ef476f','Bianglala raksasa, lihat langit dan seluruh kota.')}
+function horseMesh(c,mc,uni){const g=new T.Group();
+ const sp=new T.SphereGeometry(0.5,12,10),cy=new T.CylinderGeometry(0.5,0.5,1,8),co=new T.ConeGeometry(0.5,1,8);
+ const M=(geo,col,sc,ps,rt)=>{const m=new T.Mesh(geo,mat(col));m.scale.set(sc[0],sc[1],sc[2]);m.position.set(ps[0],ps[1],ps[2]);if(rt)m.rotation.set(rt[0],rt[1],rt[2]);m.castShadow=true;g.add(m);return m};
+ M(sp,c,[1.0,1.0,2.0],[0,1.5,0]);M(sp,c,[0.95,0.95,0.95],[0,1.55,-0.75]);M(cy,c,[0.5,1.1,0.5],[0,2.1,0.85],[0.55,0,0]);
+ M(sp,c,[0.55,0.6,1.0],[0,2.68,1.4]);M(sp,c,[0.42,0.42,0.5],[0,2.5,1.9]);
+ for(const sx of[-1,1]){M(co,c,[0.16,0.36,0.16],[sx*0.16,3.05,1.2]);M(sp,0x1b1b22,[0.12,0.12,0.12],[sx*0.28,2.8,1.55])}
+ [[0,2.95,1.05],[0,2.7,0.8],[0,2.45,0.55],[0,2.2,0.35]].forEach(q=>M(sp,mc,[0.34,0.34,0.34],q));
+ M(cy,mc,[0.25,1.2,0.25],[0,1.3,-1.4],[-0.5,0,0]);
+ for(const sx of[-1,1]){M(cy,c,[0.22,1.0,0.22],[sx*0.3,0.85,0.75],[0.5,0,0]);M(cy,c,[0.22,1.0,0.22],[sx*0.3,0.85,-0.75],[-0.5,0,0])}
+ M(box,mc,[1.1,0.25,1.0],[0,2.02,0]);if(uni)M(co,0xffd700,[0.14,0.75,0.14],[0,3.3,1.55],[0.6,0,0]);return g}
+function buildCarousel(cx){const CX=cx-10,CZ=-28,C=new T.Group();C.position.set(CX,0.35,CZ);scene.add(C);
+ const cyl1=new T.CylinderGeometry(0.5,0.5,1,8),gold=0xffc233;
+ const base=new T.Mesh(new T.CylinderGeometry(8.2,8.2,0.7,36),mat(0xffd6e0));base.position.y=0.35;C.add(base);
+ const base2=new T.Mesh(new T.CylinderGeometry(8.8,8.8,0.3,36),mat(0xffffff));base2.position.y=0.15;C.add(base2);
+ const col=new T.Mesh(new T.CylinderGeometry(1.6,1.6,7.4,16),mat(0xfff1c2));col.position.y=4.1;C.add(col);
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2,m=new T.Mesh(box,mat(i%2?0xb9e3ff:0xe3d4ff));m.scale.set(1.0,3.8,0.15);m.position.set(Math.cos(a)*1.65,3.8,Math.sin(a)*1.65);m.rotation.y=-a+Math.PI/2;C.add(m)}
+ const cn1=new T.Mesh(new T.ConeGeometry(9.6,3.2,24),mat(0xe63946));cn1.position.y=8.8;C.add(cn1);
+ const cn2=new T.Mesh(new T.ConeGeometry(5.2,2.4,20),mat(0x7b5ea7));cn2.position.y=11.2;C.add(cn2);
+ const fin=new T.Mesh(new T.SphereGeometry(0.55,10,8),noOutline(toon({color:gold,emissive:gold})));fin.position.y=12.8;C.add(fin);
+ const rim=new T.Mesh(new T.TorusGeometry(8.6,0.35,8,44),mat(gold));rim.rotation.x=Math.PI/2;rim.position.y=7.2;C.add(rim);
+ for(let i=0;i<24;i++){const a=i/24*Math.PI*2,cl=[0xffe066,0xff6fa5,0x6fd3ff][i%3],b=new T.Mesh(new T.SphereGeometry(0.26,8,6),noOutline(toon({color:cl,emissive:cl})));b.position.set(Math.cos(a)*8.6,6.8,Math.sin(a)*8.6);C.add(b)}
+ const HC=[0xffffff,0xf6a5c0,0xc8b6ff,0xfff1c2,0x9fdcff,0xffd1a8],MC=[0xff6fa5,0x7b5ea7,0x4fb3e8,0xffc233,0x6bbf59,0xe63946],horses=[],crid=[];
+ [{n:10,r:6.4,ph:0},{n:6,r:3.7,ph:0.5}].forEach((ring,ri)=>{for(let i=0;i<ring.n;i++){const a=(i+ring.ph)/ring.n*Math.PI*2,x=Math.cos(a)*ring.r,z=Math.sin(a)*ring.r,k=horses.length;
+  const po=new T.Mesh(cyl1,mat(gold));po.scale.set(0.16,6.6,0.16);po.position.set(x,4.0,z);C.add(po);
+  const hg=horseMesh(HC[k%6],MC[(k+2)%6],k%3===0);hg.position.set(x,1.2,z);hg.rotation.y=-a;hg.userData={a,ph:k*0.9};C.add(hg);horses.push(hg);
+  const g=person(randLook(k*13+1));g.position.set(CX+x,2.4,CZ+z);crid.push({g,hg})}});
+ THEME.C=C;THEME.horses=horses;THEME.crid=crid;
+ CIRC.push([CX,CZ,9.4]);
+ const v=new T.Vector3();let ct=0;
+ ANIM.push(dt=>{C.rotation.y+=dt*0.4;ct+=dt;for(const h of horses)h.position.y=1.2+Math.sin(ct*2.2+h.userData.ph)*0.5;
+  if(Math.hypot(P.pos.x-CX,P.pos.z-CZ)>120)return;
+  crid.forEach((r,i)=>{const mine=RIDE&&RIDE.type==='carousel'&&i===0;r.g.visible=!mine;if(mine)return;r.hg.getWorldPosition(v);r.g.position.set(v.x,v.y+1.45,v.z);r.g.userData.yaw=r.hg.userData.a*-1+C.rotation.y;animChar(r.g,0,dt,true)})});
+ rideGate('komidi','Kuda Mainan','Naik',CX,-16.6,[CX-10,-38,CX+10,-18],'#7b5ea7','Komidi putar kuda mainan dunia fantasi.')}
 const BUMP={x:161,z:-30,R:10.2,cr:1.7,max:9},SPK=[],rc1=new T.Vector3(),rc2=new T.Vector3(),rc3=new T.Vector3();
 function bumpBuild(){const cx=BUMP.x,cz=BUMP.z,R0=BUMP.R;
  const disc=new T.Mesh(new T.CylinderGeometry(R0+0.4,R0+0.4,0.16,40),mat(0x5b6577));disc.position.set(cx,0.44,cz);scene.add(disc);
@@ -1217,7 +1354,7 @@ function bumpBuild(){const cx=BUMP.x,cz=BUMP.z,R0=BUMP.R;
  for(const sx of[-4.2,4.2])B(0.5,5.2,0.5,0xff6b9d,cx+sx,2.6,cz+R0+1.5);
  sign('BOM-BOM CAR','#ff6b9d',cx,5.4,cz+R0+1.45,8);
  CIRC.push([cx,cz,R0+0.7]);
- addPlace('bumper','Bom-Bom Car',[cx,cz+R0+3.8],[cx-R0-1,cz-R0-1,cx+R0+1,cz+R0+1],'#ff6b9d',{open:[8,23],desc:'Mobil tabrak-tabrakan! Satu ronde 60 detik, tabrak semua lawan.'});
+ addPlace('bumper','Bom-Bom Car',[cx,cz+R0+3.8],[cx-R0-1,cz-R0-1,cx+R0+1,cz+R0+1],'#ff6b9d',{verb:'Main',open:[8,23],desc:'Mobil tabrak-tabrakan! Satu ronde 60 detik, tabrak semua lawan.'});
  const cols=[0xe63946,0x2a9d8f,0x4fb3e8,0xffc233,0xb15ee0,0xff8c42];
  const cyl=new T.CylinderGeometry(1.5,1.7,0.7,22),tor=new T.TorusGeometry(1.62,0.26,8,24).rotateX(Math.PI/2),bx=new T.BoxGeometry(1,1,1),po=new T.CylinderGeometry(0.05,0.05,4.2,6),bl2=new T.SphereGeometry(0.2,8,6);
  const ballM=noOutline(toon({color:0xffe066,emissive:0xffe066}));
@@ -1228,7 +1365,7 @@ function bumpBuild(){const cx=BUMP.x,cz=BUMP.z,R0=BUMP.R;
   const o={g,x:cx,z:cz,vx:0,vz:0,tvx:0,tvz:0,yaw:0,tt:0,tx:cx,tz:cz,sp:rnd(4.6,7.4),drv:i>0?person(randLook(i*5+2)):null};return o});
  THEME.bump={cars,hc:0};bumpReset();
  ANIM.push(dt=>{const r=!!(RIDE&&RIDE.type==='bumper');if(!r&&Math.hypot(P.pos.x-cx,P.pos.z-cz)>90)return;bumpPhys(dt,r)})}
-function bumpReset(){const B=THEME.bump;B.cars.forEach((c,i)=>{const a=i===0?Math.PI+0.2:i/6*Math.PI*2+0.5+Math.PI*0.9,r=i===0?5.2:5.4;c.x=BUMP.x+Math.sin(a)*r;c.z=BUMP.z+Math.cos(a)*r;c.vx=c.vz=c.tvx=c.tvz=0;c.yaw=a+Math.PI;c.tt=0;c.tx=c.x;c.tz=c.z})}
+function bumpReset(){const B=THEME.bump;B.cars.forEach((c,i)=>{const a=i===0?Math.PI+0.2:i/6*Math.PI*2+0.5+Math.PI*0.9,r=i===0?5.2:5.4;c.x=BUMP.x+Math.sin(a)*r;c.z=BUMP.z+Math.cos(a)*r;c.vx=c.vz=c.tvx=c.tvz=0;c.yaw=a+Math.PI;c.tt=0;c.tx=c.x;c.tz=c.z;if(c.drv)c.drv.position.set(c.x,0.8,c.z)})}
 function bumpSparks(x,y,z){for(let i=0;i<8;i++){let s=SPK.find(q=>!q.m.visible);if(!s){if(SPK.length>=40)return;const m=new T.Mesh(new T.OctahedronGeometry(0.16),noOutline(new T.MeshBasicMaterial({color:0xfff27a})));scene.add(m);s={m,v:new T.Vector3(),l:0};SPK.push(s)}s.m.visible=true;s.m.position.set(x,y,z);s.v.set(rnd(-4,4),rnd(2,6),rnd(-4,4));s.l=0.45}}
 function bumpPhys(dt,r){const B=THEME.bump,cs=B.cars,cx=BUMP.x,cz=BUMP.z,Rin=BUMP.R-0.3-BUMP.cr;dt=Math.min(dt,0.05);B.hc-=dt;
  for(let i=0;i<cs.length;i++){const c=cs[i];
@@ -1253,21 +1390,22 @@ function bumpPhys(dt,r){const B=THEME.bump,cs=B.cars,cx=BUMP.x,cz=BUMP.z,Rin=BUM
  for(const s of SPK){if(!s.m.visible)continue;s.l-=dt;s.v.y-=14*dt;s.m.position.addScaledVector(s.v,dt);if(s.l<=0)s.m.visible=false}}
 function bumpStart(){bumpReset();const me=THEME.bump.cars[0];P.pos.set(me.x,0,me.z)}
 function startRide(type,cost){if(S.money<cost){toast('Uangmu kurang.','bad');return}S.money-=cost;sfxCoin();closeAll();
- RIDE={type,t:0,dur:type==='wheel'?28:type==='carousel'?18:type==='bumper'?60:34,u:0,ang:0,pit:0,ly:camYaw,lp:0.6,z0:zoomT,zsave:zoomT,hits:0,shake:0};camPitch=0.6;
+ const zs=zoomT;RIDE={type,t:0,dur:type==='wheel'?45:type==='carousel'?30:type==='bumper'?60:45,u:0,ang:0,pit:0,ly:camYaw,lp:0.6,z0:30,zsave:zs,hits:0,shake:0};camPitch=0.6;zoomT=30;
  const H=$('#hud');H.classList.add('ride');H.classList.toggle('bump',type==='bumper');
- $('#rideHint').textContent=type==='bumper'?'\u{1F579} Joystick: gerak · ☝ geser layar: putar kamera · \u{1F4A5} Tabrakan: 0':'☝ Geser layar untuk memutar kamera · cubit untuk zoom';
+ $('#rideHint').textContent=type==='bumper'?'\u{1F579} Joystick: gerak · ☝ geser: putar · +/−: zoom · \u{1F4A5} Tabrakan: 0':'☝ Geser layar: putar kamera · cubit atau tombol +/−: zoom';
  if(type==='bumper')bumpStart();
- toast(type==='bumper'?'Gas! Tabrak mobil lain pakai joystick.':type==='coaster'?'Pegangan yang erat! Geser layar untuk memutar kamera.':'Nikmati pemandangannya! Geser layar untuk memutar kamera.')}
-function rideCam(R,pv,cp,lk,k){const d=camYaw-R.ly;R.ang+=d;R.pit=clamp(R.pit+camPitch-R.lp,-0.9,1.4);camPitch=R.lp;
- const sc=clamp(zoomT/R.z0,0.4,2.4),ca=Math.cos(R.ang),sa=Math.sin(R.ang);
+ if(type==='coaster')RIDE.u=THEME.cartU;
+ toast(type==='bumper'?'Gas! Tabrak mobil lain pakai joystick.':type==='coaster'?'Pegangan yang erat! Geser layar untuk memutar kamera.':'Nikmati! Geser layar untuk memutar, cubit untuk zoom.')}
+function rideCam(R,pv,cp,lk,k){const d=camYaw-R.ly;R.ang+=d;R.pit=clamp(R.pit+camPitch-R.lp,-1.3,1.9);camPitch=R.lp;
+ const sc=clamp(zoomT/R.z0,0.1,3.4),ca=Math.cos(R.ang),sa=Math.sin(R.ang);
  const rot=(v,o)=>{const x=v.x-pv.x,z=v.z-pv.z;o.set(pv.x+x*ca+z*sa,v.y,pv.z-x*sa+z*ca);return o};
- const c=rot(cp,rc1),l=rot(lk,rc2),hd=Math.hypot(c.x-pv.x,c.z-pv.z);
+ const c=rot(cp,rc1),l=rot(lk,rc2),hd=Math.max(6,Math.hypot(c.x-pv.x,c.z-pv.z));
  rc3.set(pv.x+(c.x-pv.x)*sc,Math.max(1.2,pv.y+(c.y-pv.y)*sc+R.pit*hd*sc*0.9),pv.z+(c.z-pv.z)*sc);
- cam.position.lerp(rc3,k);cam.lookAt(l);camYaw=Math.atan2(l.x-cam.position.x,l.z-cam.position.z);R.ly=camYaw}
+ cam.position.lerp(rc3,R.sn?k:1);R.sn=1;cam.lookAt(l);camYaw=Math.atan2(l.x-cam.position.x,l.z-cam.position.z);R.ly=camYaw}
 const rcp=new T.Vector3(),rlk=new T.Vector3(),rpv=new T.Vector3();
 function updRide(dt){const R=RIDE;R.t+=dt;const o=P.obj;
- if(R.type==='wheel'){THEME.cabs[0].getWorldPosition(rv);o.position.set(rv.x,rv.y-0.9,rv.z+1.1);o.userData.yaw=0;animChar(o,0,dt,true);rpv.copy(rv);rcp.set(rv.x+Math.sin(R.t*0.15)*6,rv.y+3,rv.z+20);rlk.set(rv.x,rv.y-2,rv.z);rideCam(R,rpv,rcp,rlk,0.08)}
- else if(R.type==='carousel'){THEME.horses[0].getWorldPosition(rv);o.position.set(rv.x,rv.y-0.2,rv.z);o.userData.yaw=THEME.C.rotation.y;animChar(o,0,dt,true);rpv.copy(THEME.C.position);rcp.set(THEME.C.position.x+Math.sin(R.t*0.2)*16,7,THEME.C.position.z+Math.cos(R.t*0.2)*16);rlk.set(rv.x,rv.y+1,rv.z);rideCam(R,rpv,rcp,rlk,0.06)}
+ if(R.type==='wheel'){THEME.cabs[0].getWorldPosition(rv);o.position.set(rv.x,rv.y-0.7,rv.z+0.9);o.userData.yaw=0;animChar(o,0,dt,true);rpv.copy(rv);const sw=Math.sin(R.t*0.15);rcp.set(rv.x+sw*5,rv.y+1,rv.z+22);rlk.set(rv.x,rv.y+3,rv.z);rideCam(R,rpv,rcp,rlk,0.08)}
+ else if(R.type==='carousel'){const h=THEME.horses[0];h.getWorldPosition(rv);o.position.set(rv.x,rv.y+1.45,rv.z);o.userData.yaw=h.userData.a*-1+THEME.C.rotation.y;animChar(o,0,dt,true);rpv.set(THEME.C.position.x,3,THEME.C.position.z);rcp.set(THEME.C.position.x+Math.sin(R.t*0.2)*21,9,THEME.C.position.z+Math.cos(R.t*0.2)*21);rlk.set(rv.x,rv.y+1.8,rv.z);rideCam(R,rpv,rcp,rlk,0.06)}
  else if(R.type==='bumper'){const me=THEME.bump.cars[0];let jx=joy.x,jy=joy.y;
   if(keys.KeyA||keys.ArrowLeft)jx-=1;if(keys.KeyD||keys.ArrowRight)jx+=1;if(keys.KeyW||keys.ArrowUp)jy-=1;if(keys.KeyS||keys.ArrowDown)jy+=1;
   const mag=Math.min(1,Math.hypot(jx,jy));
@@ -1275,10 +1413,10 @@ function updRide(dt){const R=RIDE;R.t+=dt;const o=P.obj;
   o.position.set(me.x,0.8,me.z);o.userData.yaw=me.yaw;animChar(o,0,dt,true);P.pos.set(me.x,0,me.z);P.yaw=me.yaw;
   rpv.set(me.x,0.5,me.z);rcp.set(me.x,9,me.z-11);rlk.set(me.x,1.2,me.z+1.5);rideCam(R,rpv,rcp,rlk,0.2);
   if(R.shake>0){R.shake=Math.max(0,R.shake-dt*2);cam.position.x+=(Math.random()-0.5)*R.shake;cam.position.y+=(Math.random()-0.5)*R.shake*0.6}}
- else{const L=THEME.L||(THEME.L=THEME.curve.getLength()),p0=THEME.curve.getPointAt(clamp(R.u,0.0001,0.9998));const sp=7+(14-p0.y)*1.9;R.u=(R.u+sp*dt/L)%1;const uu=clamp(R.u,0.0001,0.9998),p=THEME.curve.getPointAt(uu),tg=THEME.curve.getTangentAt(uu);
-  THEME.cart.position.copy(p);THEME.cart.lookAt(p.x+tg.x,p.y+tg.y,p.z+tg.z);o.position.set(p.x,p.y+0.7,p.z);o.userData.yaw=Math.atan2(tg.x,tg.z);animChar(o,0,dt,true);
-  rpv.copy(p);rcp.set(p.x-tg.x*7,p.y+3.5,p.z-tg.z*7);rlk.set(p.x+tg.x*6,p.y+tg.y*6+0.8,p.z+tg.z*6);rideCam(R,rpv,rcp,rlk,0.25)}
- if(R.t>=R.dur){RIDE=null;const H=$('#hud');H.classList.remove('ride');H.classList.remove('bump');zoomT=R.zsave;camPitch=0.38;const pl=R.type==='bumper'?PL.bumper:PL.themepark;P.pos.set(pl.x,0,pl.z+1);P.yaw=Math.PI;camYaw=Math.PI;
+ else{const TR=THEME.train,L=THEME.L||(THEME.L=THEME.curve.getLength()),p0=THEME.curve.getPointAt(clamp(R.u,0.0001,0.9998));const sp=7+(14-p0.y)*1.9;R.u=(R.u+sp*dt/L)%1;
+  TR.set(R.u,dt);o.position.copy(TR.ppos);o.userData.yaw=TR.pyaw;animChar(o,0,dt,true);P.pos.set(TR.ppos.x,0,TR.ppos.z);
+  const pp=TR.ppos,tg=TR.ptg;rpv.copy(pp);rcp.set(pp.x-tg.x*5,pp.y+4.5,pp.z-tg.z*5);rlk.set(pp.x+tg.x*9,pp.y+tg.y*9+1,pp.z+tg.z*9);rideCam(R,rpv,rcp,rlk,0.25)}
+ if(R.t>=R.dur){RIDE=null;const H=$('#hud');H.classList.remove('ride');H.classList.remove('bump');zoomT=R.zsave;camPitch=0.38;const pl=R.type==='bumper'?PL.bumper:R.type==='wheel'?PL.bianglala:R.type==='carousel'?PL.komidi:PL.coaster;P.pos.set(pl.x,0,pl.z+1);P.yaw=Math.PI;camYaw=Math.PI;
   fade('Turun dari wahana…',()=>{passTime(20,false);addN('senang',R.type==='coaster'?22:R.type==='wheel'?15:R.type==='bumper'?12+Math.min(R.hits,10)*2:10);if(R.type==='bumper')addN('energi',-4);ev('wahana');toast(R.type==='bumper'?'Seru! '+R.hits+' kali tabrakan. Senang bertambah.':'Seru banget! Senang bertambah.','gold');hud();save()})}}
 
 /* ================= SEPAK BOLA 5 LAWAN 5 ================= */
@@ -1675,7 +1813,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-las
 function findTarget(){let best=null,bd=1e9;const px=P.pos.x,pz=P.pos.z;
  if(inRoom){for(const it of inRoom.items){if(it.fl!==undefined&&it.fl!==(P.fl||0))continue;const d=Math.hypot(it.x-px,it.z-pz);if(d<2.3&&d<bd){bd=d;best={type:'item',it,a:it.sub,b:it.label,x:it.x,y:2.8+(it.fl||0)*HH,z:it.z-0.6,label:it.label}}}
   target=best;const A=$('#act');if(best){A.classList.add('on');$('#actA').textContent=best.a;$('#actB').textContent=best.b;tagEl.textContent=best.label}else A.classList.remove('on');$('#ride').classList.remove('on');return}
- for(const k in PL){const p=PL[k],d=Math.hypot(p.x-px,p.z-pz);if(d<3.8&&d<bd){bd=d;best={type:'place',key:k,a:p.soon?'Segera hadir':'Masuk',b:p.name,x:p.x,y:4.2,z:p.z-2,label:p.name}}}
+ for(const k in PL){const p=PL[k],d=Math.hypot(p.x-px,p.z-pz);if(d<3.8&&d<bd){bd=d;best={type:'place',key:k,a:p.soon?'Segera hadir':(p.verb||'Masuk'),b:p.name,x:p.x,y:4.2,z:p.z-2,label:p.name}}}
  for(const L of LOTS){const d=Math.hypot(L.door[0]-px,L.door[1]-pz);if(d<4&&d<bd){bd=d;const o=S.lots[L.id];best={type:'lot',lot:L,a:o?'Masuk / Atur':'Tanah dijual',b:o?BIZ[o].n:'Bangun usaha',x:L.door[0],y:3.5,z:L.door[1]-2,label:o?BIZ[o].n+' milikmu':'Tanah dijual'}}}
  for(const e of ENTER){const d=Math.hypot(e.door[0]-px,e.door[1]-pz);if(d<3.4&&d<bd){bd=d;best={type:'ext',e,a:'Masuk',b:e.name,x:e.door[0],y:3.6,z:e.door[1]-2,label:e.name}}}
  for(const n of npcs){if(!n.obj.visible)continue;const d=Math.hypot(n.pos.x-px,n.pos.z-pz)+0.9;if(d<3.7&&d<bd){bd=d;best={type:'npc',n,a:'Ngobrol',b:n.name,x:n.pos.x,y:n.obj.position.y+3.1,z:n.pos.z,label:n.name}}}
@@ -1683,7 +1821,8 @@ function findTarget(){let best=null,bd=1e9;const px=P.pos.x,pz=P.pos.z;
  const R2=$('#ride');R2.classList.remove('steal');if(riding){R2.textContent=drive.kind==='heli'?'Keluar':'Turun';R2.classList.add('on')}else{const v=nearVeh();if(v){R2.textContent=(VT[v.kind].show?'Naik ':'Masuk ')+VT[v.kind].n;R2.classList.add('on')}else{const c=!swim&&nearTraffic();if(c){R2.textContent='Rebut '+VT[c.kind].n+'!';R2.classList.add('on','steal')}else R2.classList.remove('on')}}}
 
 /* ---------------- mulai ---------------- */
-function defOutfit(w){return w?{shirt:'#f6a5c0',pants:'#5e60ce',skirt:1,batik:0,cap:null,hijab:null}:{shirt:'#ffc233',pants:'#2b3a55',skirt:0,batik:0,cap:null,hijab:null}}
+const OD={top:'tee',bot:'jeans'};
+function defOutfit(w){return w?{shirt:'#f6a5c0',pants:'#5e60ce',skirt:1,batik:0,cap:null,hijab:null,top:'tee',bot:'rokplisket'}:{shirt:'#ffc233',pants:'#2b4a7a',skirt:0,batik:0,cap:null,hijab:null,top:'tee',bot:'jeans'}}
 function begin(fromSave,look){S=fromSave?Object.assign(fresh(),saved):fresh();if(!fromSave){S.mis=newMissions();newWeather()}
  if(look){const w=look.g==='wanita';S.look={g:look.g,hair:look.hair,hc:look.hc,skin:look.skin};
   S.outfit=defOutfit(w);
@@ -1881,10 +2020,10 @@ function renderMirror(){const tabs=$('#mirTabs');tabs.innerHTML='';for(const k o
  const list=$('#mirList');list.innerHTML='';const L=FASH.filter(f=>f.c===MIR.cat&&(!MIR.ward||S.owned.includes(f.n)));
  if(!L.length){const p=document.createElement('p');p.textContent='Belum punya barang di kategori ini. Beli dulu di Mal Fashion.';list.append(p)}
  for(const f of L){const b=document.createElement('button');b.className='mitem'+(f===MIR.sel?' on':'');const sw=document.createElement('i');const col=f.set.shirt||f.set.pants||f.set.cap||f.set.hijab||'#ffffff';sw.style.background=col;if(f.set.batik)sw.style.backgroundImage='repeating-linear-gradient(45deg,#6b3a1a 0 3px,transparent 3px 7px)';
-  const t=document.createElement('b');t.textContent=f.n;const s=document.createElement('span');const own=S.owned.includes(f.n);const worn=Object.keys(f.set).every(k=>(S.outfit[k]??null)===(f.set[k]??null));if(worn)b.classList.add('worn');s.textContent=worn?'✓ Sedang kamu pakai':own?'Sudah punya':rp(f.p);b.append(sw,t,s);b.onclick=()=>{MIR.sel=f;sfxTick();renderMirror()};list.append(b)}
+  const t=document.createElement('b');t.textContent=f.n;const s=document.createElement('span');const own=S.owned.includes(f.n);const worn=Object.keys(f.set).every(k=>(S.outfit[k]??OD[k]??null)===(f.set[k]??null));if(worn)b.classList.add('worn');s.textContent=worn?'✓ Sedang kamu pakai':own?'Sudah punya':rp(f.p);b.append(sw,t,s);b.onclick=()=>{MIR.sel=f;sfxTick();renderMirror()};list.append(b)}
  const f=MIR.sel,ok=$('#mirOk');$('#mirView').textContent=VIEWS[MIR.view][1];
- if(!f){const cur=c=>{const x=FASH.find(q=>q.c===c&&Object.keys(q.set).every(k=>(S.outfit[k]??null)===(q.set[k]??null)));return x?x.n:'Bawaan awal'};const parts=MIR.cats.filter(c=>c!=='aks'&&c!=='jepang').map(c=>CATN[c]+': '+cur(c));$('#mirName').textContent='Yang kamu pakai sekarang';$('#mirPrice').textContent=parts.join(' · ');ok.disabled=true;ok.textContent='Pilih barang'}
- else{const own=S.owned.includes(f.n),wear=Object.keys(f.set).every(k=>(S.outfit[k]??null)===(f.set[k]??null));$('#mirName').textContent=f.n;$('#mirPrice').textContent=own?(wear?'Sedang kamu pakai':'Sudah punya · pakai gratis'):rp(f.p)+(S.money<f.p?' · uangmu kurang':'');
+ if(!f){const cur=c=>{const x=FASH.find(q=>q.c===c&&Object.keys(q.set).every(k=>(S.outfit[k]??OD[k]??null)===(q.set[k]??null)));return x?x.n:'Bawaan awal'};const parts=MIR.cats.filter(c=>c!=='aks'&&c!=='jepang').map(c=>CATN[c]+': '+cur(c));$('#mirName').textContent='Yang kamu pakai sekarang';$('#mirPrice').textContent=parts.join(' · ');ok.disabled=true;ok.textContent='Pilih barang'}
+ else{const own=S.owned.includes(f.n),wear=Object.keys(f.set).every(k=>(S.outfit[k]??OD[k]??null)===(f.set[k]??null));$('#mirName').textContent=f.n;$('#mirPrice').textContent=own?(wear?'Sedang kamu pakai':'Sudah punya · pakai gratis'):rp(f.p)+(S.money<f.p?' · uangmu kurang':'');
   ok.textContent=own?(wear?'Sedang dipakai':'Pakai ini'):'Beli & pakai';ok.disabled=wear||(!own&&S.money<f.p)}
  drawMirror()}
 $('#mirOk').onclick=()=>{const f=MIR.sel;if(!f)return;const own=S.owned.includes(f.n);const go=()=>{if(!own){S.money-=f.p;S.owned.push(f.n);sfxCoin()}Object.assign(S.outfit,f.set);refreshPlayer();if(f.c==='jepang'||f.c==='aks')ev('kostum');toast((own?'Kamu memakai ':'Kamu membeli dan memakai ')+f.n+'.','gold');hud();save();renderMirror()};
@@ -2471,10 +2610,15 @@ G.traverse(o=>{if(o.material)o.material.fog=false});A.traverse(o=>{if(o.material
 
 try{
 const _dp=drawPose;
+const _rl=randLook;randLook=function(i){const L=_rl(i),f=i%2===1,h=(i*2654435761>>>0);
+ L.top=f?['tee','blouse','kardigan','hoodie','sweater','kemeja','tank','jersey','blouse'][h%9]:['tee','kemeja','polo','hoodie','jaket','flanel','jersey','denim','sweater','oversize'][h%10];
+ L.bot=f?['rokplisket','rokmini','rokpanjang','rokA','jeans','kulot','rokplisket'][(h>>>3)%7]:['jeans','slim','pendek','kargo','jogger','training'][(h>>>3)%6];
+ L.skirt=L.bot.startsWith('rok')?1:0;return L};
+for(const k in LOOKS){const L=LOOKS[k],h=k.split('').reduce((a,c)=>a*31+c.charCodeAt(0),7)>>>0;if(!L.top)L.top=(L.skirt?['blouse','kardigan','tee','sweater']:['kemeja','polo','tee','jaket','flanel','hoodie'])[h%(L.skirt?4:6)];if(!L.bot)L.bot=L.skirt?['rokplisket','rokpanjang','rokA'][h%3]:['slim','jeans','kargo'][h%3]}
 drawPose=function(g,o,view,f){_dp(g,o,view,f);if(!o.ear&&!o.watch)return;
  const bob=(f===1||f===2)?-2:0,hy=50+bob,ty=78+bob,cx=48,side=view==='side';
  g.save();g.lineWidth=1.5;g.strokeStyle='#2b2238';
- if(o.ear){g.fillStyle=o.ear;const xs=side?[cx-1]:[cx-21,cx+21];for(const x of xs){g.beginPath();g.arc(x,hy+11,2.6,0,6.3);g.fill();g.stroke()}}
+ if(o.ear){g.fillStyle=o.ear;const xs=side?[cx-1]:[cx-28,cx+28],ey=side?hy+13:hy+13;for(const x of xs){g.beginPath();g.arc(x,ey,2.2,0,6.3);g.fill();g.stroke();g.beginPath();g.moveTo(x,ey+2);g.lineTo(x,ey+5);g.stroke();g.beginPath();g.arc(x,ey+7,2.6,0,6.3);g.fill();g.stroke()}}
  if(o.watch){g.fillStyle=o.watch;const xs=side?[[cx-2,ty+21]]:[[cx-20,ty+17]];for(const [x,y] of xs){g.fillRect(x-4.5,y,9,3.5);g.strokeRect(x-4.5,y,9,3.5)}}
  g.restore()};
 FASH.push(
@@ -2691,7 +2835,7 @@ cosHead=function(g,o,view,cx,hy){const S=COS[o.cos];if(!S)return _ch.apply(this,
 const PAL=[['Ungu','#7b5ea7','#4b2e83'],['Hijau','#3fa05a','#1f6b3a'],['Pink','#ef6f9c','#c2185b'],['Hitam','#2b2b33','#111116'],['Putih','#f4f4f6','#cfd5de']];
 for(const k of Object.keys(COS))PAL.forEach(([nm,c,c2],i)=>{const B=COS[k];COS[k+'_'+i]=Object.assign({},B,{n:B.n+' '+nm,s:c,pn:B.pn===B.s?c:c2,ac:B.ac===B.s?c:B.ac,p:B.p+20000*(i%3)})});
 {const TY=['Kaos','Kemeja','Hoodie','Jaket bomber','Sweater','Kemeja flanel','Blouse','Kardigan','Jaket denim','Polo'],CO=[['putih','#f4f4f6'],['hitam','#2b2b33'],['merah','#d62839'],['biru','#2b6cb0'],['hijau','#3f9f45'],['kuning','#f2c94c'],['ungu','#7b5ea7'],['pink','#ef6f9c'],['oranye','#ff8c1a'],['abu-abu','#8a8f99']];
- TY.forEach((t,ti)=>CO.forEach(([cn,cc])=>{if(FASH.some(q=>q.n===t+' '+cn))return;FASH.push({c:'atas',n:t+' '+cn,p:70000+ti*18000,set:{shirt:cc,batik:0}})}));
+ genClothes();
  CO.forEach(([cn,cc])=>{FASH.push({c:'aks',n:'Anting '+cn,p:90000,set:{ear:cc}});FASH.push({c:'aks',n:'Jam tangan '+cn,p:300000,set:{watch:cc}})})}
 const sets=Object.keys(COS).map(k=>{const S=COS[k];return{c:'jepang',n:S.n,p:S.p,set:Object.assign({cos:k,shirt:S.s,pants:S.pn,skirt:S.sk?1:0,batik:0,cap:null,hijab:null},S.gl?{glasses:1}:{})}});
 FASH.push(...sets);
