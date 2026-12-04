@@ -256,6 +256,12 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .big,.big.alt,#casAct .big{color:#1b2433}
 #casAct .big.alt{background:#fff7e0;box-shadow:inset 0 0 0 2px #b8860b,0 4px 0 #8a6508}
 .kg{display:grid;gap:6px;margin:8px 0}.kg button{min-height:44px;border-radius:10px;border:0;background:#fff;color:#1b2433;font:800 17px "Baloo 2",system-ui,sans-serif;box-shadow:inset 0 0 0 2px rgba(27,36,51,.18)}.kg button:disabled{opacity:.75}
+/* ===== v42: tombol Tutup selalu terlihat tanpa scroll ===== */
+.sheet .close,.panel .close{position:sticky;bottom:0;z-index:3;box-shadow:0 -10px 8px -2px var(--card)}
+.sheet,.panel{overscroll-behavior:contain}
+.mirBuy{position:sticky;bottom:0;z-index:3;background:var(--card);padding-bottom:2px;box-shadow:0 -10px 8px -2px var(--card)}
+.mirBuy .mirBtns{margin-bottom:0}
+.sheet:has(.mirBtns){padding-bottom:12px}
 </style>
 </head>
 <body>
@@ -290,6 +296,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   <div id="snd" class="card p panel"><h3>Pengaturan</h3>
     <label class="sl">Musik <input type="range" id="vMus" min="0" max="100"><output id="oMus"></output></label>
     <label class="sl">Suasana kota <input type="range" id="vSfx" min="0" max="100"><output id="oSfx"></output></label>
+    <label class="chk"><input type="checkbox" id="lq2"> Mode hemat (kualitas grafis lebih ringan)</label>
     <button id="sndOff">Bisukan semua</button>
     <div class="hr">Simpanan</div>
     <small>Progresmu tersimpan otomatis di HP ini. Pakai kode simpanan untuk pindah ke HP lain atau sebagai cadangan.</small>
@@ -467,7 +474,7 @@ let S=fresh(),saved=null;
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.day&&j.n)saved=j}catch(e){}
 let LQ=false;try{LQ=localStorage.getItem(KEY+'-lq')==='1'}catch(e){}
 let VOL={mus:60,sfx:80,mute:false};try{Object.assign(VOL,JSON.parse(localStorage.getItem(KEY+'-vol')||'{}'))}catch(e){}
-$('#lq').checked=LQ;
+$('#lq').checked=LQ;$('#lq2').checked=LQ;
 let started=false,busy=false,exertion=0,riding=false,needFaint=false,walkAcc=0,playerSpeed=0;
 
 /* ---------------- renderer ---------------- */
@@ -1910,9 +1917,10 @@ function renderCreator(){chips('#cGender',[['pria','Pria'],['wanita','Wanita']],
 $('#cBack').onclick=()=>{$('#creator').classList.remove('on');if(CR.edit){CR.edit=false;busy=false;$('#cGo').textContent='Mulai main'}};
 $('#cGo').onclick=()=>{$('#creator').classList.remove('on');if(CR.edit){CR.edit=false;S.look={g:CR.g,hair:CR.hair,hc:CR.hc,skin:CR.skin};
  refreshPlayer();busy=false;toast('Penampilan baru tersimpan!','gold');save();$('#cGo').textContent='Mulai main';return}begin(false,{...CR})};
+$('#lq2').onchange=e=>{$('#lq').checked=e.target.checked;$('#lq').onchange({target:$('#lq')})};
 $('#editLook').onclick=()=>{closePanels();Object.assign(CR,{g:S.look.g,hair:S.outfit.hijab?'hijab':S.look.hair,hc:S.look.hc,skin:S.look.skin,edit:true});$('#cGo').textContent='Simpan penampilan';busy=true;renderCreator();$('#creator').classList.add('on')};
 $('#bCont').onclick=()=>begin(true);
-$('#lq').onchange=e=>{LQ=e.target.checked;try{localStorage.setItem(KEY+'-lq',LQ?'1':'0')}catch(err){}ren.shadowMap.enabled=!LQ;useOutline=!!outline&&!LQ;ren.setPixelRatio(PR());scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})};
+$('#lq').onchange=e=>{LQ=e.target.checked;$('#lq2').checked=LQ;try{localStorage.setItem(KEY+'-lq',LQ?'1':'0')}catch(err){}ren.shadowMap.enabled=!LQ;useOutline=!!outline&&!LQ;ren.setPixelRatio(PR());scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})};
 addEventListener('resize',()=>{ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=innerWidth<innerHeight?72:58;cam.updateProjectionMatrix()});
 cam.fov=innerWidth<innerHeight?72:58;cam.updateProjectionMatrix();
 
