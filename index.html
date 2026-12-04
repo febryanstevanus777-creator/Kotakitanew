@@ -224,6 +224,34 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #fade{position:fixed;inset:0;background:#0f1a33;color:#fff;display:grid;place-items:center;font-size:28px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .45s;z-index:35;text-align:center;padding:20px}
 #fade.on{opacity:1;pointer-events:auto}
 @media (max-height:420px){#tl{width:172px;padding:6px 10px 8px}#clock{font-size:26px}#lrow{top:calc(var(--st) + 156px)}#lrow button{height:36px;padding:0 13px}#mini{width:124px;height:124px}#joy{width:120px;height:120px}#act{min-width:90px;height:90px}#ride{bottom:calc(var(--sb) + 110px)}#zoom{right:calc(var(--sr) + 110px)}#zoom button{width:42px;height:42px}}
+/* ===== v41: casino muat satu layar, joystick melayang, lift langsung ===== */
+#joyZone{position:absolute;left:0;bottom:0;width:46%;height:58%;touch-action:none;pointer-events:auto;z-index:-1}
+@media (orientation:portrait){#joyZone{width:66%;height:44%}}
+#hud #joy{pointer-events:none!important}
+#joy.fl{background:rgba(255,255,255,.36)}
+#hud.ride #joyZone{display:none!important}
+#hud.ride.bump #joyZone{display:block!important}
+#scZone{position:absolute;left:0;bottom:0;width:46%;height:72%;touch-action:none;z-index:0}
+#scJoy{pointer-events:none}
+#scHud,#scBtns,#scMsg,#scEnd{z-index:2}
+.fitbox{position:fixed!important;left:50%;top:50%;transform:translate(-50%,-50%);max-height:none!important;overflow:visible!important;touch-action:manipulation;margin:0}
+#cas.modal{padding:4px}
+.casbox{padding:10px 14px 10px}
+.casbox h2{font-size:22px}
+.casbox .wheelc{width:min(230px,46vh);height:min(230px,46vh)}
+@media (orientation:landscape){
+ .casbox{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:16px;align-content:start;width:min(820px,98vw)}
+ .casbox .cashead{grid-column:1/-1;grid-row:1}
+ .casbox>.sub{grid-column:1/-1;grid-row:2;font-size:13px;line-height:1.2;margin:2px 0 6px}
+ .casbox #casArea{grid-column:1;grid-row:3/9;align-self:center;min-width:0}
+ .casbox .betlbl{grid-column:2;grid-row:3;margin-top:0}
+ .casbox #casBets{grid-column:2;grid-row:4;margin:4px 0}
+ .casbox #casRes{grid-column:2;grid-row:5}
+ .casbox #casAct{grid-column:2;grid-row:6}
+ .casbox .close{grid-column:2;grid-row:7;margin-top:6px;height:40px}
+ .casbox .note{grid-column:2;grid-row:8}
+}
+@media (orientation:portrait){.casbox{width:min(640px,98vw)}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}.need.low .bar{animation:none}}
 .big,.big.alt,#casAct .big{color:#1b2433}
 #casAct .big.alt{background:#fff7e0;box-shadow:inset 0 0 0 2px #b8860b,0 4px 0 #8a6508}
@@ -276,6 +304,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
     <div id="money" class="card"><span id="mval">Rp0</span><small id="msub">Bahan masak 0</small></div>
     <canvas id="mini" class="p" width="280" height="280" aria-label="Peta kota, ketuk untuk memperbesar"></canvas>
   </div>
+  <div id="joyZone"></div>
   <div id="joy" class="p"><div id="knob"></div></div>
   <div id="heli"><button id="hUp" class="p">Naik</button><button id="hDown" class="p">Turun</button></div>
   <div id="zoom"><button id="zIn" class="p" aria-label="Zoom in">+</button><button id="zOut" class="p" aria-label="Zoom out">−</button></div>
@@ -348,7 +377,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
  <div id="rhStage"><div id="rhTarget"></div><div id="rhRing"></div></div><div id="rhScore">Skor 0</div><button class="big" id="rhTap">Ketuk!</button></div></div>
 <div id="soccer"><canvas id="sc"></canvas>
  <div id="scHud"><span id="scScore">KAMU 0 – 0 LAWAN</span><span id="scTime">Babak 1 · 2:30</span></div>
- <div id="scJoy"><div></div></div>
+ <div id="scZone"></div><div id="scJoy"><div></div></div>
  <div id="scBtns"><button id="bTackle">Rebut</button><button id="bPass">Oper</button><button id="bShoot">Tendang</button></div>
  <div id="scMsg"></div><button id="scQuit">🏳️ Menyerah</button>
  <div id="scEnd" class="card"><h2 id="scRes"></h2><p id="scRew"></p><button class="big" id="scBack">Kembali ke kota</button></div>
@@ -924,7 +953,7 @@ let curMus='';
 function audioUpd(){if(!AU.on)return;const c=AU.ctx,t=c.currentTime,h=S.t/60,day=1-nightK,px=inRoom?outPos.x:P.pos.x,pz=inRoom?outPos.z:P.pos.z;
  const want={};const mk=h>=5&&h<15?'pagi':'malam';
  if(mk!==curMus){curMus=mk;const a=AU.els[mk]&&AU.els[mk].a;if(a){try{a.currentTime=0}catch(e){}a.play().catch(()=>{})}}
- const clubOn=!!(inRoom&&inRoom.key==='club');BEAT.on=clubOn||RH.on;for(const k of MUS)want[k]=k===mk&&!clubOn&&!RH.on&&!SHOW?0.55:0;extraSound();if(AU.sirG){AU.sirG.gain.setTargetAtTime(S.wanted>=3&&copNear<70&&!inRoom?0.05*(1-copNear/70):0,t,0.3);AU.rotG.gain.setTargetAtTime(riding&&drive.kind==='heli'?0.3:0,t,0.3)}
+ const clubOn=!!(inRoom&&inRoom.key==='club'),casOn=!!(inRoom&&inRoom.key&&inRoom.key.indexOf('casino')===0);BEAT.on=clubOn||RH.on;CASM.on=casOn&&!RH.on&&!SHOW;for(const k of MUS)want[k]=k===mk&&!clubOn&&!casOn&&!RH.on&&!SHOW?0.55:0;extraSound();if(AU.sirG){AU.sirG.gain.setTargetAtTime(S.wanted>=3&&copNear<70&&!inRoom?0.05*(1-copNear/70):0,t,0.3);AU.rotG.gain.setTargetAtTime(riding&&drive.kind==='heli'?0.3:0,t,0.3)}
  let rd=99;for(const r of ROADS){if(Math.abs(pz)<126)rd=Math.min(rd,Math.abs(px-r));if(Math.abs(px)<126)rd=Math.min(rd,Math.abs(pz-r))}
  const rush=(h>=6.5&&h<9)||(h>=16&&h<19)?1:h>=9&&h<16?0.75:(h>=5&&h<6.5)||(h>=19&&h<22)?0.45:0.15;
  const inside=inRoom?0.28:busy?0.45:1;
@@ -1022,6 +1051,10 @@ function openLot(L){busy=true;menuOpen=L.id;sfxTick();const own=S.lots[L.id];con
   for(const k in BIZ){const b=BIZ[k];el.append(opt('Bangun '+b.n,rp(b.cost)+' · +'+rp(b.inc)+' per hari'+(S.money<b.cost?' · uang kurang':''),S.money<b.cost,()=>confirmBox('Yakin mau beli?','Bangun '+b.n+' seharga '+rp(b.cost)+'? Uangmu langsung berkurang.','Ya, bangun',()=>{S.money-=b.cost;S.lots[L.id]=k;buildBiz(L,k);closeMenu();spawnExtra();ev('bangun');sfxCoin();toast(b.n+' milikmu sudah berdiri! Warga baru pindah ke Kota Kita.','gold');hud();save()})))}}
  $('#menu').classList.add('on')}
 function closeMenu(){$('#menu').classList.remove('on');menuOpen=null;busy=false}
+/* v41: panel lift, pilih lantai tujuan langsung (tanpa berhenti di lantai tengah) */
+function openLiftPanel(title,names,cur,go){busy=true;menuOpen='lift';sfxTick();$('#mTitle').textContent=title;$('#mSub').textContent='Ketuk lantai tujuan. Langsung sampai, tidak berhenti di lantai lain.';const el=$('#mOpts');el.innerHTML='';
+ for(let i=names.length-1;i>=0;i--)el.append(opt(names[i],i===cur?'Kamu di sini':(i>cur?'▲ Naik ke lantai ':'▼ Turun ke lantai ')+(i+1),i===cur,()=>{closeMenu();go(i)}));
+ $('#menu').classList.add('on')}
 function fade(text,fn){const f=$('#fade');f.querySelector('b').textContent=text;f.classList.add('on');busy=true;setTimeout(()=>{fn();setTimeout(()=>{f.classList.remove('on');busy=false},550)},650)}
 function doAct(a){
  if(a.when&&!a.when()){toast(a.whenMsg,'bad');return}
@@ -1257,6 +1290,23 @@ function beatTick(){if(!AU.on)return;const c=AU.ctx,spb=60/BEAT.bpm/4;if(!BEAT.o
   if(st===6||st===14){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=mf(ch[(st/6|0)%3]+12);g.gain.setValueAtTime(0.04,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.3);o.connect(g);g.connect(out);o.start(t);o.stop(t+0.31)}
   BEAT.next+=spb;BEAT.step++}}
 setInterval(beatTick,40);
+// --- musik casino: jazz swing lounge ala kasino (sintesis, 138 bpm, 8 bar berulang)
+const CASM={on:false,next:0,step:0,jt:0,mi:2};
+const CJ=[{r:48,v:[60,64,67,69],m:[72,76,79,81,84]},{r:45,v:[61,64,67,71],m:[73,76,79,81,85]},{r:50,v:[60,65,69,72],m:[74,77,81,84,86]},{r:43,v:[59,62,65,67],m:[71,74,77,79,83]},
+ {r:52,v:[59,62,64,67],m:[71,74,76,79,83]},{r:45,v:[61,64,67,71],m:[73,76,79,81,85]},{r:50,v:[60,65,69,72],m:[74,77,81,84,86]},{r:43,v:[59,62,65,67],m:[71,74,77,79,83]}];
+function cNote(f,t,dur,type,vol,out,at){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+(at||0.006));g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+0.02)}
+function cNoise(t,dur,vol,type,freq,out){const c=AU.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noiseBuf();f.type=type;f.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+dur+0.02)}
+function casTick(){if(!AU.on||!CASM.on)return;const c=AU.ctx,spt=60/138/3,out=AU.mus;if(CASM.next<c.currentTime)CASM.next=c.currentTime+0.06;
+ while(CASM.next<c.currentTime+0.18){const t=CASM.next,st=CASM.step%12,bar=Math.floor(CASM.step/12)%8,ch=CJ[bar],nx=CJ[(bar+1)%8];
+  if(st%3===0){const q=st/3,notes=[ch.r,ch.r+4,ch.r+7,nx.r+(nx.r>ch.r?-1:1)];cNote(mf(notes[q]),t,spt*2.7,'triangle',0.16,out,0.008);cNoise(t,0.06,0.02,'lowpass',200,out)}
+  if(st===0||st===3||st===5||st===6||st===9||st===11)cNoise(t,0.09,st%3===0?0.035:0.022,'highpass',6500,out);
+  if(st===3||st===9)cNoise(t,0.07,0.05,'bandpass',3200,out);
+  if(st===8&&Math.random()<0.5)cNoise(t,0.1,0.03,'bandpass',1800,out);
+  if(st===3||st===9||((st===5||st===11)&&Math.random()<0.4)||(st===0&&bar%2===0)){for(const n of ch.v){cNote(mf(n),t,0.42,'triangle',0.032,out,0.004);cNote(mf(n+12),t,0.3,'sine',0.012,out,0.004)}}
+  if([0,3,5,6,9,11].includes(st)&&Math.random()<0.5){CASM.mi=Math.max(0,Math.min(ch.m.length-1,CASM.mi+(Math.random()<0.5?-1:1)*(Math.random()<0.3?2:1)));const n=ch.m[CASM.mi];cNote(mf(n),t,0.55,'sine',0.055,out,0.004);cNote(mf(n+24),t,0.18,'sine',0.014,out,0.002)}
+  CASM.next+=spt;CASM.step++}
+ if(c.currentTime>CASM.jt){CASM.jt=c.currentTime+7+Math.random()*8;const t=c.currentTime+0.05;if(Math.random()<0.6){[1047,1319,1568,2093,1568,2093].forEach((f,i)=>cNote(f,t+i*0.075,0.12,'square',0.03,AU.sfx,0.004))}else{cNote(1760,t,0.25,'sine',0.05,AU.sfx,0.003);cNote(2349,t+0.09,0.35,'sine',0.045,AU.sfx,0.003)}}}
+setInterval(casTick,40);
 // --- joget irama
 const RH={on:false};
 function startRhythm(){if(!AU.on){audioInit()}busy=true;RH.on=true;RH.beats=[];const spb=60/BEAT.bpm;const now=AU.ctx?AU.ctx.currentTime:performance.now()/1000;const first=now+1.5;for(let i=0;i<16;i++)RH.beats.push({t:first+i*spb,hit:0});RH.score=0;RH.i=0;
@@ -1438,10 +1488,11 @@ function kickoff(team){for(const p of SC.ps){p.x=p.hx;p.y=p.hy;p.vx=p.vy=0}const
 function scMsg(t,d){SC.msg=d;const m=$('#scMsg');m.textContent=t;m.classList.add('on')}
 function resizeSc(){const c=$('#sc'),dpr=Math.min(2,devicePixelRatio||1);c.width=innerWidth*dpr;c.height=innerHeight*dpr;SC.dpr=dpr}
 addEventListener('resize',()=>{if(SC.on)resizeSc()});
-const sj={x:0,y:0,id:null},SJ=$('#scJoy'),SK=SJ.firstElementChild;
-SJ.addEventListener('pointerdown',e=>{sj.id=e.pointerId;try{SJ.setPointerCapture(e.pointerId)}catch(err){}sjMove(e)});SJ.addEventListener('pointermove',e=>{if(e.pointerId===sj.id)sjMove(e)});
-const sjEnd=e=>{if(e.pointerId!==sj.id)return;sj.id=null;sj.x=sj.y=0;SK.style.transform=''};SJ.addEventListener('pointerup',sjEnd);SJ.addEventListener('pointercancel',sjEnd);
-function sjMove(e){const r=SJ.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=r.width*0.38;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy);if(d>max){dx*=max/d;dy*=max/d}SK.style.transform=`translate(${dx}px,${dy}px)`;sj.x=dx/max;sj.y=dy/max}
+const sj={x:0,y:0,id:null},SJ=$('#scJoy'),SK=SJ.firstElementChild,SZ=$('#scZone');
+function sjPlace(e){const z=SZ.getBoundingClientRect(),w=SJ.offsetWidth||136,h=w/2+6,cx=Math.min(Math.max(e.clientX,z.left+h),z.right-h),cy=Math.min(Math.max(e.clientY,z.top+h),z.bottom-h);SJ.style.left=(cx-w/2)+'px';SJ.style.top=(cy-w/2)+'px';SJ.style.bottom='auto'}
+SZ.addEventListener('pointerdown',e=>{if(sj.id!==null)return;e.preventDefault();sj.id=e.pointerId;try{SZ.setPointerCapture(e.pointerId)}catch(err){}sjPlace(e);sjMove(e)});SZ.addEventListener('pointermove',e=>{if(e.pointerId===sj.id)sjMove(e)});
+const sjEnd=e=>{if(e.pointerId!==sj.id)return;sj.id=null;sj.x=sj.y=0;SK.style.transform='';SJ.style.left=SJ.style.top=SJ.style.bottom=''};SZ.addEventListener('pointerup',sjEnd);SZ.addEventListener('pointercancel',sjEnd);
+function sjMove(e){const r=SJ.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=r.width*0.46;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy);if(d>max){dx*=max/d;dy*=max/d}SK.style.transform=`translate(${dx}px,${dy}px)`;sj.x=dx/max;sj.y=dy/max}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function kickBall(p,dx,dy,sp){const b=SC.ball,l=Math.hypot(dx,dy)||1;b.owner=null;b.vx=dx/l*sp;b.vy=dy/l*sp;b.nc=0.3;b.last=p;p.cd=0.35;sfxKick()}
 function bestMate(p){let best=null,bs=-1e9;const dir=p.team?-1:1;for(const q of SC.ps){if(q===p||q.team!==p.team||q.role==='gk')continue;const d=dist(p,q);if(d<5||d>45)continue;
@@ -1568,6 +1619,12 @@ function win(total,txt){S.chips+=total;casBal();renderBets();casRes(txt+(total?'
 function actBtns(list){const a=$('#casAct');a.innerHTML='';for(const [t,fn,cls,id] of list){const b=document.createElement('button');b.className='big'+(cls?' '+cls:'');b.textContent=t;if(id)b.id=id;b.onclick=fn;a.append(b)}}
 $('#casClose').onclick=()=>{if(CAS.lock)return;$('#cas').classList.remove('on');CAS.game=null;busy=false;hud()};
 const GAMES={};
+/* v41: modal game selalu muat satu layar, tanpa scroll */
+const FITS=[['cas','.casbox'],['rhythm','.sheet']];let fitT=0;
+function fitAll(){for(const [id,sel] of FITS){const m=document.getElementById(id),b=m&&m.querySelector(sel);if(!b||!m.classList.contains('on'))continue;b.style.transform='';const r=b.getBoundingClientRect(),vv=window.visualViewport,vw=vv?vv.width:innerWidth,vh=vv?vv.height:innerHeight,k=Math.min(1,(vh-8)/r.height,(vw-8)/r.width);if(k<0.995)b.style.transform='translate(-50%,-50%) scale('+Math.max(k,0.4).toFixed(3)+')'}}
+const fitSoon=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(fitAll)};
+for(const [id,sel] of FITS){const m=document.getElementById(id),b=m&&m.querySelector(sel);if(!b)continue;b.classList.add('fitbox');new MutationObserver(fitSoon).observe(m,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']})}
+addEventListener('resize',fitSoon);addEventListener('orientationchange',fitSoon);
 // Slot
 const SYM=[['7',1,'#e63946'],['BAR',2,'#1b1b22'],['★',3,'#e9a800'],['♦',4,'#5e60ce'],['♥',5,'#ef476f'],['♣',5,'#2a9d8f']];
 const symPick=()=>{let r=Math.random()*20;for(const s of SYM){r-=s[1];if(r<0)return s}return SYM[5]};
@@ -1712,11 +1769,13 @@ $('#mzIn').onclick=()=>{mapZoom(1.4);sfxTick()};$('#mzOut').onclick=()=>{mapZoom
 
 /* ---------------- kontrol ---------------- */
 const joy={x:0,y:0,id:null},keys={};const ZMIN=4.5,ZMAX=115;let camYaw=Math.PI,camPitch=0.38,camDist=11,zoomT=11,lastDrag=0;
-const J=$('#joy'),K=$('#knob');
-function joyMove(e){const r=J.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=r.width*0.38;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy);if(d>max){dx*=max/d;dy*=max/d}K.style.transform=`translate(${dx}px,${dy}px)`;joy.x=dx/max;joy.y=dy/max}
-J.addEventListener('pointerdown',e=>{joy.id=e.pointerId;try{J.setPointerCapture(e.pointerId)}catch(err){}joyMove(e)});
-J.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e)});
-const joyEnd=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;K.style.transform=''};J.addEventListener('pointerup',joyEnd);J.addEventListener('pointercancel',joyEnd);
+const J=$('#joy'),K=$('#knob'),JZ=$('#joyZone');
+function joyMove(e){const r=J.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=r.width*0.46;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy);if(d>max){dx*=max/d;dy*=max/d}K.style.transform=`translate(${dx}px,${dy}px)`;joy.x=dx/max;joy.y=dy/max}
+/* v41: joystick melayang, muncul di titik sentuh pertama dalam area luas kiri-bawah */
+function joyPlace(e){const z=JZ.getBoundingClientRect(),w=J.offsetWidth||136,h=w/2+6,cx=clamp(e.clientX,z.left+h,z.right-h),cy=clamp(e.clientY,z.top+h,z.bottom-h);J.style.left=(cx-w/2)+'px';J.style.top=(cy-w/2)+'px';J.style.bottom='auto';J.classList.add('fl')}
+JZ.addEventListener('pointerdown',e=>{if(joy.id!==null)return;e.preventDefault();joy.id=e.pointerId;try{JZ.setPointerCapture(e.pointerId)}catch(err){}joyPlace(e);joyMove(e)});
+JZ.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e)});
+const joyEnd=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;K.style.transform='';J.style.left=J.style.top=J.style.bottom='';J.classList.remove('fl')};JZ.addEventListener('pointerup',joyEnd);JZ.addEventListener('pointercancel',joyEnd);
 const cv=ren.domElement,ptrs=new Map();let pinch0=0,pinchZ=11;
 cv.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(err){}if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);pinchZ=zoomT}});
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
@@ -2666,8 +2725,9 @@ function buildMall(){
    const f=s[2]==='f';spot(R,x,-4.4,s[0],f?'Lihat koleksi':'Beli '+rp(s[2]),null,f?()=>openMirror(s[3]):()=>{if(S.money<s[2]){toast('Uang tidak cukup.','bad');return}S.money-=s[2];addN(s[3],s[4]);if(s[5])addN(s[5],s[6]);sfxCoin();toast(s[0]+': beli '+rp(s[2])+'. '+NL[s[3]]+' naik!','gold');hud();save()})});
   for(let i=0;i<5;i++){F(R,3,.5,1,0x8a6a4a,-9+i*4.5,0.5);staff(R,randLook(n*9+i+20),-9+i*4.5+(i%2?.8:-.8),2.4)}
   F(R,2,.1,2,0xc0c8d4,-12.5,5,0.06,false);F(R,2,.1,2,0xc0c8d4,12.5,5,0.06,false);
-  if(n<3)spot(R,-12.5,5,'Lift ▲','Naik ke lantai '+(n+2),null,()=>goFloor(n+1));
-  if(n>0)spot(R,12.5,5,'Lift ▼','Turun ke lantai '+n,null,()=>goFloor(n-1));
+  const liftTo=()=>openLiftPanel('Lift Mal Besar',MF.map(f=>f.t),n,goFloor);
+  if(n<3)spot(R,-12.5,5,'Lift','Pilih lantai 1 sampai 4',null,liftTo);
+  if(n>0)spot(R,12.5,5,'Lift','Pilih lantai 1 sampai 4',null,liftTo);
   if(n===0)spot(R,12.5,5,'Pintu depan','Keluar mal',null,()=>exitRoom())});
  spot(ROOMS.mal,6.5,-3.5,'Eskalator','Ke Mal Besar (4 lantai)',null,()=>goFloor(0));
 }
@@ -3087,6 +3147,7 @@ GAMES.safe=()=>{sub('Pilih satu dari 5 brankas. Satu berisi ×3, satu ×1,5, sis
 // ---- lantai ----
 const CASK=['casino','casino1','casino2'];
 function goCas(n,from){fade('Lantai '+(n+1)+'…',()=>{const R=ROOMS[CASK[n]];for(const k in ROOMS)ROOMS[k].g.visible=ROOMS[k]===R;inRoom=R;P.fl=0;const x=n===0?15:from<n?-14.5:14.5;P.pos.set(R.ox+x,0,R.oz+11);P.yaw=Math.PI;camYaw=Math.PI;camPitch=.75;zoomT=camDist=20;toast('Grand Casino · Lantai '+(n+1)+(n===2?' (VIP)':''),'gold')})}
+function casLift(cur){openLiftPanel('Lift Grand Casino',['Lantai 1 · Lantai Casino','Lantai 2 · Kartu & Keno','Lantai 3 · VIP'],cur,i=>goCas(i,cur))}
 function tableAt(R,x,z,w,d,name,game,col){F(R,w,1,d,col||0x1f7a4d,x,z);F(R,w+.3,.2,d+.3,0x6b3f1f,x,z,.95,false);for(let i=0;i<4;i++)F(R,.4,.03,.55,0xffffff,x-1.2+i*.8,z+.3,1.06,false);
  staff(R,{hair:['bun','long','short','bob','spiky'][Math.abs(Math.round(x))%5],hc:'#2b2020',shirt:'#f4f4f6',bow:'#7a1f2b',pants:'#1b1b22',skin:SKIN[Math.abs(Math.round(x))%4]},x,z-d/2-1);
  sign(name.toUpperCase(),'#1f7a4d',R.ox+x,3.6,R.oz+z-d/2-1.8,Math.max(4.6,w),{p:R.g,fg:'#ffd166',double:true});spot(R,x,z+d/2+1.2,name,'Main '+name,null,()=>openGame(game))}
@@ -3100,10 +3161,10 @@ function buildCasinoUp(){const G=0xd4af37;
   F(R,3.6,5,.4,wc,0,R.d/2-.1,0,true);
   [[-13,-4],[-4.5,-4],[4.5,-4],[13,-4],[0,5]].forEach(([x,z],k)=>tableAt(R,x,z,5,3,gs[k][0],gs[k][1],gs[k][2]));
   for(const [x,z,s] of [[-9,4,3],[9,4,5],[-14,3,7],[14,3,9]])staff(R,randLook(s+n),x,z);
-  F(R,2.6,.1,2.6,0xb0b8c4,-17.5,11,.06,false);spot(R,-17.5,11,'Lift ▼','Turun ke lantai '+n,null,()=>goCas(n-1,n));
-  if(n===1){F(R,2.6,.1,2.6,0xb0b8c4,17.5,11,.06,false);spot(R,17.5,11,'Lift ▲','Naik ke lantai 3 (VIP)',null,()=>goCas(2,1))}
+  F(R,2.6,.1,2.6,0xb0b8c4,-17.5,11,.06,false);spot(R,-17.5,11,'Lift','Pilih lantai 1, 2, atau 3',null,()=>casLift(n));
+  if(n===1){F(R,2.6,.1,2.6,0xb0b8c4,17.5,11,.06,false);spot(R,17.5,11,'Lift','Pilih lantai 1, 2, atau 3',null,()=>casLift(1))}
   R.g.visible=false});
- const R=ROOMS.casino;F(R,2.6,.1,2.6,0xb0b8c4,17.5,11.8,.06,false);spot(R,17.5,11.8,'Lift ▲','Naik ke lantai 2 dan 3',null,()=>goCas(1,0));sign('LIFT KE LANTAI 2 & 3','#5e60ce',R.ox+17.5,3.2,R.oz+10.2,4.4,{p:R.g,fg:'#fff',double:true});
+ const R=ROOMS.casino;F(R,2.6,.1,2.6,0xb0b8c4,17.5,11.8,.06,false);spot(R,17.5,11.8,'Lift','Pilih lantai 1, 2, atau 3',null,()=>casLift(0));sign('LIFT KE LANTAI 2 & 3','#5e60ce',R.ox+17.5,3.2,R.oz+10.2,4.4,{p:R.g,fg:'#fff',double:true});
  tableAt(R,3.2,5,3.6,2.6,'Lempar Koin','coin',0x1f7a4d);tableAt(R,9,2.4,3.6,2.6,'Hi-Lo Kartu','hilo',0x1f4f8a);tableAt(R,.3,-8,2.6,2,'Kartu Gosok','scratch',0x8a1f4f)}
 const _bc2=buildCasino;buildCasino=function(){_bc2.apply(this,arguments);try{buildCasinoUp()}catch(e){console.error('casUp',e)}};
 }catch(e){console.error('v36',e)}
