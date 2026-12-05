@@ -1999,7 +1999,14 @@ cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return
  else{if(!inRoom||inRoom.home)camYaw-=dx*0.0065;camPitch=clamp(camPitch+dy*0.004,0.12,1.15);lastDrag=performance.now()}});
 const ptrEnd=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0};cv.addEventListener('pointerup',ptrEnd);cv.addEventListener('pointercancel',ptrEnd);
 cv.addEventListener('wheel',e=>{zoomT=clamp(zoomT*(1+e.deltaY*0.0012),ZMIN,ZMAX)},{passive:true});
-$('#zIn').onclick=()=>{zoomT=clamp(zoomT/1.4,ZMIN,ZMAX)};$('#zOut').onclick=()=>{zoomT=clamp(zoomT*1.4,ZMIN,ZMAX)};
+/* v80: tombol langsung bereaksi saat disentuh (pointerdown), tetap jalan walau joystick sedang dipegang jari lain */
+function tapNow(el,fn,rep){let tm=null,iv=null;const stop=()=>{clearTimeout(tm);clearInterval(iv);tm=iv=null};
+ el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();stop();fn();if(rep){tm=setTimeout(()=>{iv=setInterval(fn,110)},350)}});
+ for(const ev of ['pointerup','pointercancel','pointerleave'])el.addEventListener(ev,stop);
+ el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
+ el.addEventListener('keydown',e=>{if(e.code==='Enter'||e.code==='Space'){e.preventDefault();fn()}})}
+window.tapNow=tapNow;
+tapNow($('#zIn'),()=>{zoomT=clamp(zoomT/1.18,ZMIN,ZMAX)},true);tapNow($('#zOut'),()=>{zoomT=clamp(zoomT*1.18,ZMIN,ZMAX)},true);
 addEventListener('keydown',e=>{keys[e.code]=true;if(!started)return;
  if(e.code==='Escape'){if($('#mis').classList.contains('on')||$('#snd').classList.contains('on'))closePanels();else if($('#talk').classList.contains('on'))$('#tOk').click();else if(menuOpen)closeMenu();else if($('#mapm').classList.contains('on'))$('#mapClose').click()}
  if(e.key==='+'||e.key==='=')zoomT=clamp(zoomT/1.4,ZMIN,ZMAX);if(e.key==='-')zoomT=clamp(zoomT*1.4,ZMIN,ZMAX);
@@ -3796,7 +3803,7 @@ window.jetOff=function(){const v=drive;if(!v||!v.jet)return;const alt=v.alt||0;j
  collide(P.pos,0.55,true);P.y+=alt;jetFall=alt>1;
  sfxTransform(false);toast('Kembali ke mode Gundam.')};
 const jb=$('#jetBtn');
-jb.addEventListener('click',()=>{if(drive&&drive.jet)jetOff();else jetOn()});
+tapNow(jb,()=>{if(drive&&drive.jet)jetOff();else jetOn()});
 setInterval(()=>{try{const fl=!!(drive&&drive.jet);if(fl&&(!wearG()||inRoom)){jetOff()}
  const show=started&&!inRoom&&!RIDE&&!VIEW&&!SHOW&&!SC.on&&(fl||(!busy&&wearG()));
  jb.classList.toggle('on',!!show);jb.classList.toggle('fly',fl);jb.textContent=fl?'🧍 Mode Gundam':'✈️ Mode Pesawat'}catch(e){}},250);
