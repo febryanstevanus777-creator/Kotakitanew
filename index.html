@@ -735,7 +735,7 @@ function expand(house){
  {const d=bld({x:90,z:148,w:30,d:10,h:6,wall:0xdfe6ee,roof:0x5a6b7a,flat:true,sideWin:true,sign:'DEALER MOBIL',signBg:'#1b2433',signW:9,signY:4.6});
   for(const [x,c] of [[77,0xe63946],[103,0x1b1b22]]){const m=carMesh(c);m.position.set(x,0.33,163);m.rotation.y=0.6;AABB.push({x0:x-2.2,x1:x+2.2,z0:160,z1:166})}
   {const d=bld({x:150,z:150,w:40,d:18,h:16,floors:4,wall:0xe9c46a,roof:0x7a1f2b,trim:0x7a1f2b,flat:true,sideWin:true,sign:'GRAND CASINO',signBg:'#7a1f2b',signFg:'#ffd166',signW:14,signY:9});
-   B(4,0.04,12,0xc0392b,150,0.37,166,{flat:true});sign('18+','#e63946',156,3.4,159.2,2.2);
+   B(5,0.04,13,0xb3141f,150,0.372,166.2,{flat:true});sign('18+','#e63946',156,3.4,159.2,2.2);
    for(const x of [138,162]){B(0.4,6,0.4,0x1b1b22,x,3,164);const l=new T.Mesh(new T.ConeGeometry(1.4,3,12,1,true),noOutline(new T.MeshBasicMaterial({color:0xfff3c4,transparent:true,opacity:0.35,side:T.DoubleSide})));l.position.set(x,7.5,164);l.rotation.z=x<150?-0.4:0.4;scene.add(l);CIRC.push([x,164,0.4])}
    addPlace('casino','Grand Casino',d,[130,141,170,159],'#e9c46a',{open:[19,28],desc:'Hanya hiburan untuk usia 18+. Uang game tidak bisa ditukar uang asli.'})}
   addPlace('dealer','Dealer Mobil',d,[75,143,105,153],'#8fd0f0',{open:[8,21],desc:''})}
@@ -1163,7 +1163,7 @@ function lineFor(n){const h=S.t/60,L=[];
  if(h<10)L.push('Pagi! Sudah sarapan belum?','Selamat pagi! Semangat ya hari ini.');else if(h<15)L.push('Panas banget siang ini. Enaknya es teh manis.','Siang! Jangan lupa makan siang.');
  else if(h<19)L.push('Sore-sore enaknya main bola di lapangan.','Pasar tutup jam 5 sore, lho. Belanja sebelum itu.');else L.push('Sudah malam, istirahat sana. Besok kerja lagi.','Malam begini enaknya ngopi di Mang Ujang.');
  L.push(JOBLINE[n.job]||JOBLINE.none,JOBLINE[n.job]||JOBLINE.none);if(Object.keys(S.lots).length)L.push('Usahamu laris, lho! Aku sering mampir.');return pick(L)}
-function talk(n){busy=true;talkN=n;n.hold=true;sfxTick();$('#tName').textContent=n.name;$('#tLine').textContent=lineFor(n);
+function talk(n){busy=true;talkN=n;n.hold=true;sfxTick();$('#tName').textContent=n.name;$('#tLine').textContent=(n.say?n.say():lineFor(n));
  const fc=$('#tFace').getContext('2d');fc.clearRect(0,0,152,152);fc.drawImage(n.obj.userData.canvas,0,0,FW,FW,0,8,152,152);
  $('#talk').classList.add('on');if(!S.talked.includes(n.name)){S.talked.push(n.name);addN('senang',4);ev('sapa')}}
 $('#tOk').onclick=()=>{$('#talk').classList.remove('on');if(talkN)talkN.hold=false;talkN=null;busy=false};
@@ -1702,16 +1702,31 @@ function drawSoccer(){const c=$('#sc'),g=c.getContext('2d'),dpr=SC.dpr,W=c.width
  $('#scScore').textContent='KAMU '+SC.score[0]+' – '+SC.score[1]+' LAWAN';const t=Math.max(0,SC.time);$('#scTime').textContent='Waktu '+Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
  const own=b.owner===SC.ctrl;$('#bPass').classList.toggle('dim',!own);$('#bShoot').classList.toggle('dim',!own)}
 
+/* ===== v64: palet warna ruangan casino (10 desain; bawaan: Maroon Klasik). Coba desain lain lewat alamat ?casino=2 sampai ?casino=10 ===== */
+window.CASPALS=[
+ {n:'Maroon Klasik',f:0x5c1020,w:0x7b1a2c,c:0x4a0c18},
+ {n:'Burgundy Anggur',f:0x4a1030,w:0x6e1c48,c:0x3a0b25},
+ {n:'Hijau Zamrud',f:0x0f4d33,w:0x17694a,c:0x0b3a26},
+ {n:'Biru Royal Malam',f:0x14224d,w:0x1f3a7a,c:0x0e1838},
+ {n:'Ungu Beludru',f:0x3b1a5a,w:0x56307f,c:0x2b1244},
+ {n:'Hitam Elegan',f:0x15151b,w:0x2a2a33,c:0x0c0c10},
+ {n:'Mahoni Kayu',f:0x4a2a16,w:0x6b3f22,c:0x35200f},
+ {n:'Teal Gelap',f:0x0f3d44,w:0x17606b,c:0x0a2c32},
+ {n:'Merah Bata Tua',f:0x6b2418,w:0x8f3a28,c:0x521a10},
+ {n:'Maroon Dinding Hitam',f:0x5c1020,w:0x1f1f27,c:0x4a0c18}];
+window.CPAL=function(){let i=0;try{const q=new URLSearchParams(location.search).get('casino');if(q)i=parseInt(q,10)-1;else{const v=localStorage.getItem('kk-caspal');if(v)i=parseInt(v,10)-1}}catch(e){}
+ if(!(i>=0&&i<CASPALS.length))i=0;const P0=CASPALS[i],tint=(h,k)=>{const r=h>>16&255,g=h>>8&255,b=h&255,f=v=>Math.max(0,Math.min(255,Math.round(k>0?v+(255-v)*k:v*(1+k))));return f(r)<<16|f(g)<<8|f(b)};
+ return Object.assign({f2:tint(P0.f,.05),w2:tint(P0.w,.05),f3:tint(P0.f,-.18),w3:tint(P0.w,-.18)},P0)};
 /* ================= GRAND CASINO ================= */
-function buildCasino(){const R=mkRoom('casino',40,28,0xd8352e,0xe8574c,'Grand Casino',14);const G=0xd4af37;
+function buildCasino(){const R=mkRoom('casino',40,28,CPAL().f,CPAL().w,'Grand Casino',14);const G=0xd4af37;
  for(const x of [-15,-5,5,15])B(0.25,0.02,26,G,R.ox+x,0.07,R.oz,{flat:true,p:R.g});for(const z of [-8,0,8])B(38,0.02,0.25,G,R.ox,0.071,R.oz+z,{flat:true,p:R.g});
  B(40,0.4,0.35,G,R.ox,13.8,R.oz-14,{p:R.g,cast:false});B(40,0.3,0.35,G,R.ox,4.6,R.oz-13.9,{p:R.g,cast:false});
  for(const [x,z] of [[-12,-6],[12,-6],[-12,6],[12,6]]){const c=new T.Mesh(new T.CylinderGeometry(0.7,0.8,14,14),mat(G));c.position.set(R.ox+x,7,R.oz+z);R.g.add(c);R.box.push({x0:R.ox+x-0.8,x1:R.ox+x+0.8,z0:R.oz+z-0.8,z1:R.oz+z+0.8})}
  const chandelier=(x,z)=>{const gm=noOutline(toon({color:0xffd24a,emissive:0xffb81c}));const b=new T.Mesh(new T.SphereGeometry(1.2,12,10),gm);b.position.set(R.ox+x,11,R.oz+z);R.g.add(b);
   for(let i=0;i<10;i++){const a=i/10*Math.PI*2,d=new T.Mesh(new T.OctahedronGeometry(0.35),gm);d.position.set(R.ox+x+Math.cos(a)*2.3,10.2,R.oz+z+Math.sin(a)*2.3);R.g.add(d)}const ch=new T.Mesh(box,mat(G));ch.scale.set(0.1,2.6,0.1);ch.position.set(R.ox+x,12.7,R.oz+z);R.g.add(ch)};
  chandelier(-8,-2);chandelier(8,-2);chandelier(0,6);
- F(R,40,0.5,4.5,0xb3202f,0,-11.8,6.6,false);for(let i=0;i<20;i++)F(R,0.15,1.1,0.15,G,-19.5+i*2.05,-9.6,7.1,false);F(R,40,0.15,0.2,G,0,-9.6,8.2,false);
- for(let i=0;i<9;i++)F(R,4,0.75,1,0xb3202f,-16,-0.9-i*1.0,i*0.73,true);
+ F(R,40,0.5,4.5,CPAL().c,0,-11.8,6.6,false);for(let i=0;i<20;i++)F(R,0.15,1.1,0.15,G,-19.5+i*2.05,-9.6,7.1,false);F(R,40,0.15,0.2,G,0,-9.6,8.2,false);
+ for(let i=0;i<9;i++)F(R,4,0.75,1,CPAL().c,-16,-0.9-i*1.0,i*0.73,true);
  sign('GRAND CASINO','#7a1f2b',R.ox,11.5,R.oz-13.8,10,{p:R.g,fg:'#ffd166'});sign('HANYA HIBURAN · 18+','#1b1b22',R.ox+12,3.2,R.oz-13.8,5,{p:R.g,fg:'#ffd166'});
  // kasir
  F(R,6,1.3,2,0xb8860b,-15,9);F(R,6,1.6,0.08,0xcfefff,-15,8.1,1.3,false);staff(R,CASLOOK('twin','#ff7aa8',SKIN[0]),-15,7.6);
@@ -2097,7 +2112,7 @@ function findTarget(){let best=null,bd=1e9;const px=P.pos.x,pz=P.pos.z;
  for(const k in PL){const p=PL[k],d=Math.hypot(p.x-px,p.z-pz);if(d<3.8&&d<bd){bd=d;best={type:'place',key:k,a:p.soon?'Segera hadir':(p.verb||'Masuk'),b:p.name,x:p.x,y:4.2,z:p.z-2,label:p.name}}}
  for(const L of LOTS){const d=Math.hypot(L.door[0]-px,L.door[1]-pz);if(d<4&&d<bd){bd=d;const o=S.lots[L.id];best={type:'lot',lot:L,a:o?'Masuk / Atur':'Tanah dijual',b:o?BIZ[o].n:'Bangun usaha',x:L.door[0],y:3.5,z:L.door[1]-2,label:o?BIZ[o].n+' milikmu':'Tanah dijual'}}}
  for(const e of ENTER){const d=Math.hypot(e.door[0]-px,e.door[1]-pz);if(d<3.4&&d<bd){bd=d;best={type:'ext',e,a:'Masuk',b:e.name,x:e.door[0],y:3.6,z:e.door[1]-2,label:e.name}}}
- for(const n of npcs){if(!n.obj.visible)continue;const d=Math.hypot(n.pos.x-px,n.pos.z-pz)+0.9;if(d<3.7&&d<bd){bd=d;best={type:'npc',n,a:'Ngobrol',b:n.name,x:n.pos.x,y:n.obj.position.y+3.1,z:n.pos.z,label:n.name}}}
+ for(const n of (window.EXN&&EXN.length?npcs.concat(EXN):npcs)){if(!n.obj.visible)continue;const d=Math.hypot(n.pos.x-px,n.pos.z-pz)+0.9;if(d<3.7&&d<bd){bd=d;best={type:'npc',n,a:'Ngobrol',b:n.name,x:n.pos.x,y:n.obj.position.y+3.1,z:n.pos.z,label:n.name}}}
  target=best;const A=$('#act');if(best){A.classList.add('on');$('#actA').textContent=best.a;$('#actB').textContent=best.b;tagEl.textContent=best.label}else A.classList.remove('on');
  const R2=$('#ride');R2.classList.remove('steal');if(riding){if(drive.jet)R2.classList.remove('on');else{R2.textContent=drive.kind==='heli'?'Keluar':'Turun';R2.classList.add('on')}}else{const v=nearVeh();if(v){R2.textContent=(VT[v.kind].show?'Naik ':'Masuk ')+VT[v.kind].n;R2.classList.add('on')}else{const c=!swim&&nearTraffic();if(c){R2.textContent='Rebut '+VT[c.kind].n+'!';R2.classList.add('on','steal')}else R2.classList.remove('on')}}}
 
@@ -3418,8 +3433,8 @@ function tableAt(R,x,z,w,d,name,game,col){F(R,w,1,d,col||0x1f7a4d,x,z);F(R,w+.3,
  staff(R,CASLOOK(['bun','long','short','bob','spiky'][Math.abs(Math.round(x))%5],['#ff7aa8','#8a5fd0','#1b1b22','#d9486b','#1b1b22'][Math.abs(Math.round(x))%5],SKIN[Math.abs(Math.round(x))%4]),x,z-d/2-1);
  sign(name.toUpperCase(),'#1f7a4d',R.ox+x,3.6,R.oz+z-d/2-1.8,Math.max(4.6,w),{p:R.g,fg:'#ffd166',double:true});spot(R,x,z+d/2+1.2,name,'Main '+name,null,()=>openGame(game))}
 function buildCasinoUp(){const G=0xd4af37;
- const defs=[[0xc62d3a,0xe0505e,'GRAND CASINO · LANTAI 2',[['Baccarat','bc',0x1f4f8a],['Video Poker','vp',0x5e60ce],['Poker 3 Kartu','tcp',0x1f7a4d],['Keno','keno',0x8a1f4f],['Tebak Cangkir','cups',0x7a5a1f]]],
-  [0xb71f33,0xd94058,'GRAND CASINO · LANTAI 3 VIP',[['Mines','mines',0x3a2a5a],['Plinko','plinko',0x5a1f2b],['Crash','crash',0x1f4f4a],['Balap Kuda','horse',0x4a3a1f],['Brankas Emas','safe',0x6a5a1f]]]];
+ const defs=[[CPAL().f2,CPAL().w2,'GRAND CASINO · LANTAI 2',[['Baccarat','bc',0x1f4f8a],['Video Poker','vp',0x5e60ce],['Poker 3 Kartu','tcp',0x1f7a4d],['Keno','keno',0x8a1f4f],['Tebak Cangkir','cups',0x7a5a1f]]],
+  [CPAL().f3,CPAL().w3,'GRAND CASINO · LANTAI 3 VIP',[['Mines','mines',0x3a2a5a],['Plinko','plinko',0x5a1f2b],['Crash','crash',0x1f4f4a],['Balap Kuda','horse',0x4a3a1f],['Brankas Emas','safe',0x6a5a1f]]]];
  defs.forEach(([fc,wc,title,gs],i)=>{const n=i+1,R=mkRoom(CASK[n],40,28,fc,wc,title,14);R.items.shift();
   for(const x of [-15,-5,5,15])B(.25,.02,26,G,R.ox+x,.07,R.oz,{flat:true,p:R.g});B(40,.4,.35,G,R.ox,13.8,R.oz-14,{p:R.g,cast:false});
   sign(title,'#7a1f2b',R.ox,11.5,R.oz-13.8,13,{p:R.g,fg:'#ffd166'});
@@ -4022,6 +4037,112 @@ for(const v of [2e7,5e7,1e8])if(!BETS.includes(v))BETS.push(v);BETS.sort((a,b)=>
  const _bc63=buildCasino;buildCasino=function(){_bc63.apply(this,arguments);themeAll()};
 }
 }catch(e){console.error('v63',e)}
+
+/* ===== v64: gedung casino mewah (lampu gemerlap, red carpet), bodyguard, limusin, tamu berjas, kedatangan tamu saat casino buka ===== */
+try{
+window.EXN=window.EXN||[];
+const CASINO_FRONT=()=>{
+ const GOLD=0xd4af37,base=0.33,CX=150,FZ=159,V3=T.Vector3;
+ const look=(i,o)=>Object.assign(randLook(i),o);
+ const suitM=(i,sk)=>look(i,{hair:pick(['short','spiky','side','fringe','buzz']),hc:pick(['#1b1b1b','#3b2a20','#2b2b33']),shirt:pick(['#16161c','#1b2433','#2b2b33','#2a1f3a']),pants:'#16161c',top:'jas',bot:'slim',skin:sk||pick(SKIN),shoe:'#0d0d12',skirt:false});
+ const gownF=(i,sk)=>look(i,{hair:pick(['long','bob','pony','bun']),hc:pick(['#1b1b1b','#3b2a20','#5a3825']),shirt:pick(['#d62839','#1d3a8a','#d4af37','#111118','#6a2c91','#0f7a5a']),pants:'#111118',skirt:true,skin:sk||pick(SKIN),shoe:'#1b1b22'});
+ const OPEN=()=>{try{return isOpen(PL.casino)}catch(e){return false}};
+ const NIGHT=()=>typeof nightK!=='undefined'?nightK:0;
+
+ /* --- karpet merah lebih lebar + tiang tali + kanopi emas --- */
+ B(5.7,0.03,13.7,GOLD,CX,0.366,166.2,{flat:true});
+ for(const sx of [147.2,152.8])for(const z of [163.5,166,168.5,171]){B(.16,1.2,.16,GOLD,sx,base+.65,z);B(.34,.14,.34,GOLD,sx,base+1.3,z,{cast:false})}
+ for(const sx of [147.2,152.8])for(const z of [164.75,167.25,169.75])B(.07,.07,2.5,0x9c1424,sx,base+1.05,z,{cast:false});
+ for(const cx of [145,155]){B(.5,5.6,.5,GOLD,cx,base+2.8,165);AABB.push({x0:cx-.3,x1:cx+.3,z0:164.7,z1:165.3})}
+ B(12,.5,7,0x5c1020,CX,base+5.9,162.6,{cast:false});B(12.4,.25,.3,GOLD,CX,base+5.6,166.1,{cast:false});
+ sign('SELAMAT DATANG','#5c1020',CX,base+7.3,166.2,6.5,{fg:'#ffd166',double:true});
+
+ /* --- lampu gemerlap: satu InstancedMesh, warna berganti seperti lampu kejar --- */
+ const pts=[];
+ for(let x=131;x<=169;x+=1.4)pts.push([x,16.05,FZ+.25]);
+ for(let y=1.5;y<=15;y+=1.5){pts.push([130.4,y,FZ+.25]);pts.push([169.6,y,FZ+.25])}
+ for(let x=142.6;x<=157.4;x+=1)pts.push([x,base+7.4,FZ+.3],[x,base+11.2,FZ+.3]);
+ for(let y=base+8.4;y<=base+10.4;y+=1)pts.push([142.6,y,FZ+.3],[157.4,y,FZ+.3]);
+ for(let x=144.2;x<=155.8;x+=.8)pts.push([x,base+5.45,166.35]);
+ for(let z=160;z<=166;z+=1)pts.push([144,base+5.45,z],[156,base+5.45,z]);
+ for(const cx of [145,155])for(let y=1;y<=5.4;y+=.9)pts.push([cx,base+y,165.35]);
+ const N=pts.length,im=new T.InstancedMesh(new T.SphereGeometry(.24,8,6),noOutline(new T.MeshBasicMaterial({color:0xffffff})),N),dm=new T.Object3D(),col=new T.Color();
+ pts.forEach((p,i)=>{dm.position.set(p[0],p[1],p[2]);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);im.setColorAt(i,col.setRGB(1,.85,.3))});im.frustumCulled=false;scene.add(im);
+ let step=0,acc=0;
+ /* --- lampu sorot berputar di atap --- */
+ const beams=[];for(const [x,ph] of [[134,0],[166,Math.PI]]){const gm=new T.ConeGeometry(3.4,36,14,1,true);gm.rotateX(Math.PI);gm.translate(0,18,0);
+  const m=new T.Mesh(gm,noOutline(new T.MeshBasicMaterial({color:0xfff0b0,transparent:true,opacity:.16,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending})));
+  const pv=new T.Group();pv.position.set(x,17.2,155);m.rotation.z=.5;pv.add(m);pv.rotation.y=ph;scene.add(pv);beams.push(pv)}
+
+ /* --- obrolan: bodyguard & tamu --- */
+ const mk2=(name,lk,x,z,yaw,big,say)=>{const g=person(lk);g.position.set(x,base,z);g.userData.yaw=yaw;
+  if(big){g.userData.card.scale.set(1.5,1.22,1);g.userData.sh.scale.set(1.5,1,1.5)}
+  const e={name,job:'casino',obj:g,pos:new V3(x,0,z),yaw,hold:false,say,home:yaw,big};EXN.push(e);return e};
+ const guardLines=(n)=>OPEN()?[ 'Selamat malam. Grand Casino buka sampai jam 04.00 pagi.','Silakan masuk. Di bawah 18 tahun tidak boleh masuk ya.','Chip ditukar di kasir. Ingat, ini hiburan saja, uang game tidak bisa diuangkan.','Jaga sikap di dalam, tamu. Lantai VIP ada di lantai tiga.','Kalau lelah, ada bar dan resto di dalam. Nikmati malamnya.']
+  :['Maaf, Grand Casino baru buka jam 19.00. Kembali nanti malam ya.','Belum buka. Jam buka 19.00 sampai 04.00.','Masih tutup. Nanti malam baru ramai, banyak mobil mewah datang.','Pintu belum boleh dibuka. Datang lagi setelah matahari terbenam.'];
+ const GL=(i)=>()=>pick(guardLines(i));
+ const bg=(nm,x,i,sk)=>{const e=mk2(nm,look(i,{hair:'buzz',hc:'#0d0d12',shirt:'#101016',pants:'#101016',top:'jas',bot:'slim',skin:sk,shoe:'#0d0d12',glasses:true,skirt:false}),x,161.2,0,true,GL(i));
+  AABB.push({x0:x-.9,x1:x+.9,z0:160.6,z1:161.8});return e};
+ bg('Bodyguard Rocky',146.6,41,SKIN[3]);bg('Bodyguard Bagas',153.4,42,SKIN[2]);
+ const GST=['Malam ini aku lagi hoki, semoga roulette bersahabat.','Mobil limusin itu punya pengusaha kota, katanya.','Katanya lantai VIP mewah sekali. Ayo naik lift bareng.','Ingat ya, ini cuma hiburan. Uang game tidak bisa ditukar uang asli.','Karpet merahnya empuk, jadi merasa seperti artis.','Aku mau coba blackjack dulu, baru ke bar.','Lampunya bagus ya, kelihatan dari jauh.'];
+ const gs=[['Pak Hendra',suitM(51),141.2,164.2,.9],['Bu Sinta',gownF(52),142.9,164.9,-2.3],['Pak Rudi',suitM(53),140.4,166.5,1.0],['Bu Maya',gownF(54),142.2,167.0,-2.2],
+  ['Bu Laras',gownF(55),157.8,164.2,2.3],['Pak Darma',suitM(56),159.5,164.7,-.9],['Pak Wijaya',suitM(57),158.4,166.6,2.4],['Bu Citra',gownF(58),160.1,167.0,-.7]];
+ gs.forEach(([n,lk,x,z,y])=>mk2(n,lk,x,z,y,false,()=>pick(GST)));
+
+ /* --- limusin & mobil mewah terparkir di tepi --- */
+ const limoMesh=()=>{const g=new T.Group();
+  mk(box,0x101015,[2.3,1.15,8.8],[0,1.0,0],g,true);mk(box,0x101015,[2.2,.95,6.6],[0,2.05,-.4],g,true);mk(box,0x24323f,[2.24,.5,6.2],[0,2.1,-.4],g);
+  mk(box,0x24323f,[1.95,.5,.08],[0,2.1,2.95],g);mk(box,GOLD,[2.32,.12,8.82],[0,1.2,0],g);
+  for(const x of [-.7,.7]){mk(box,headMat,[.4,.25,.06],[x,1.05,4.41],g);mk(box,0xd62839,[.4,.2,.06],[x,1.05,-4.41],g)}
+  for(const x of [-1.12,1.12])for(const z of [-3,0,3])mk(wheelG,0x222222,[1.1,1.1,1.1],[x,.46,z],g);scene.add(g);return g};
+ window.__limoMesh=limoMesh;
+ {const l=limoMesh();l.position.set(141,.33,169.8);l.rotation.y=Math.PI/2;AABB.push({x0:136.5,x1:145.5,z0:168.5,z1:171.1});
+  const c=carMesh(0xf1e9d2);c.position.set(160.5,.33,169.7);c.rotation.y=-Math.PI/2;AABB.push({x0:158,x1:163,z0:168.5,z1:170.9})}
+
+ /* --- kedatangan tamu: hanya saat casino buka, hilang saat tutup --- */
+ const SLOTX=[141,159],LANE=177.4,sys={cars:[],pax:[],slots:[null,null],t:2.5,wasOpen:false};window.__casSys=sys;
+ const rmPerson=p=>{scene.remove(p.obj);const i=sprites.indexOf(p.obj);if(i>=0)sprites.splice(i,1);try{p.obj.userData.tex.dispose();p.obj.userData.mat.dispose()}catch(e){}const j=EXN.indexOf(p);if(j>=0)EXN.splice(j,1)};
+ const rmCar=c=>{scene.remove(c.obj);if(sys.slots[c.slot]===c)sys.slots[c.slot]=null;const i=sys.cars.indexOf(c);if(i>=0)sys.cars.splice(i,1)};
+ const purge=()=>{for(const p of [...sys.pax])rmPerson(p);sys.pax.length=0;for(const c of [...sys.cars])rmCar(c);if(window.EXN)for(const e of [...EXN])if(e.arr)rmPerson(e)};
+ const NAMES=['Pak Bambang','Bu Rina','Pak Anton','Bu Dewi','Pak Gunawan','Bu Tari','Pak Yusuf','Bu Melati','Pak Rizal','Bu Vina'];
+ const ARR=['Wah, malam ini ramai sekali.','Doakan aku menang malam ini ya.','Ssst, jangan bilang istriku aku main di sini. Hehe.','Permisi, aku mau masuk dulu ya.','Sopirku sudah menunggu, jadi aku tidak bisa lama.'];
+ const addPax=c=>{const f=Math.random()<.5,lk=f?gownF(Math.floor(rnd(0,99))):suitM(Math.floor(rnd(0,99)));const g=person(lk),x=c.x+rnd(-1.4,1.4);
+  g.position.set(x,.03,LANE-2);const tx=CX+rnd(-1,1);
+  const p={name:pick(NAMES),job:'casino',obj:g,pos:new V3(x,0,LANE-2),yaw:Math.PI,hold:false,arr:true,say:()=>pick(ARR),path:[[x,174.2],[tx,171],[tx,163.4],[CX+rnd(-.3,.3),160.4]]};
+  EXN.push(p);sys.pax.push(p)};
+ const spawnCar=()=>{let si=-1;if(!sys.slots[0]&&!sys.slots[1])si=Math.random()<.65?1:0;else if(sys.slots[1]&&!sys.slots[0])si=0;if(si<0)return;
+  const limo=Math.random()<.4,obj=limo?limoMesh():carMesh(pick([0x1b1b22,0xf1e9d2,0x1d3a8a,0x8a8f99,0x2a2a33,0x6b1a2c]));
+  obj.rotation.y=Math.PI/2;obj.position.set(86,.03,LANE);
+  const c={obj,x:86,v:6,slot:si,stopX:SLOTX[si],state:'in',t:0,q:[],paxN:limo?(Math.random()<.5?3:2):pick([1,2,2])};sys.slots[si]=c;sys.cars.push(c)};
+ ANIM.push(dt=>{
+  /* lampu kejar */
+  acc+=dt;if(acc>.16){acc=0;step=(step+1)%4;const lit=NIGHT()>.3||OPEN();
+   for(let i=0;i<N;i++){const on=((i+step)%4)<2;if(lit)col.setRGB(on?1:.5,on?.86:.4,on?.32:.1);else col.setRGB(on?.5:.32,on?.42:.26,on?.16:.1);im.setColorAt(i,col)}im.instanceColor.needsUpdate=true}
+  const bOn=NIGHT()>.3;for(const b of beams){b.visible=bOn;if(bOn)b.rotation.y+=dt*.7}
+  /* tamu & bodyguard: menghadap pemain */
+  const tl=typeof talkN!=='undefined'?talkN:null;
+  for(const e of EXN){if(e.hold&&tl!==e)e.hold=false;if(e.arr)continue;const d=Math.hypot(P.pos.x-e.pos.x,P.pos.z-e.pos.z);
+   const ty=(e.hold||d<5)?Math.atan2(P.pos.x-e.pos.x,P.pos.z-e.pos.z):e.home;e.yaw=angLerp(e.yaw,ty,Math.min(1,dt*3));e.obj.userData.yaw=e.yaw;animChar(e.obj,0,dt,false)}
+  /* kedatangan */
+  const open=OPEN();
+  if(!open){if(sys.wasOpen||sys.cars.length||sys.pax.length)purge();sys.wasOpen=false;return}
+  sys.wasOpen=true;sys.t-=dt;if(sys.t<=0){sys.t=rnd(9,20);if(sys.cars.length<4)spawnCar()}
+  for(const c of [...sys.cars]){
+   if(c.state==='in'){const dist=c.stopX-c.x;c.v=Math.max(1.4,Math.min(7,dist*1.1));c.x+=c.v*dt;if(dist<.15){c.x=c.stopX;c.v=0;c.state='drop';c.t=0;for(let i=0;i<c.paxN;i++)c.q.push(.5+i*.9)}}
+   else if(c.state==='drop'){c.t+=dt;while(c.q.length&&c.t>=c.q[0]){c.q.shift();addPax(c)}if(c.t>3+c.paxN*1.1)c.state='out'}
+   else{if(c.slot===0&&sys.slots[1]&&sys.slots[1].state!=='out'){}else{c.v=Math.min(9,c.v+4*dt);c.x+=c.v*dt;if(c.x>c.stopX+6&&sys.slots[c.slot]===c)sys.slots[c.slot]=null;if(c.x>245){rmCar(c);continue}}}
+   c.obj.position.set(c.x,.03,LANE)}
+  for(const p of [...sys.pax]){
+   if(p.hold){p.yaw=angLerp(p.yaw,Math.atan2(P.pos.x-p.pos.x,P.pos.z-p.pos.z),Math.min(1,dt*8));p.obj.userData.yaw=p.yaw;animChar(p.obj,0,dt,false);continue}
+   const t=p.path[0];let mv=0;
+   if(t){const dx=t[0]-p.pos.x,dz=t[1]-p.pos.z,d=Math.hypot(dx,dz),s=Math.min(d,1.9*dt);if(d<.12)p.path.shift();else{p.pos.x+=dx/d*s;p.pos.z+=dz/d*s;p.yaw=angLerp(p.yaw,Math.atan2(dx,dz),Math.min(1,dt*9));mv=1.9}}
+   else{sys.pax.splice(sys.pax.indexOf(p),1);rmPerson(p);continue}
+   p.obj.position.set(p.pos.x,lerp(p.obj.position.y,floorAt(p.pos.x,p.pos.z),.3),p.pos.z);p.obj.userData.yaw=p.yaw;animChar(p.obj,mv,dt,false)}
+ });
+};
+const _bw64=buildWorld;buildWorld=function(){_bw64.apply(this,arguments);try{CASINO_FRONT()}catch(e){console.error('v64 front',e)}};
+}catch(e){console.error('v64',e)}
+
 
 }
 }
