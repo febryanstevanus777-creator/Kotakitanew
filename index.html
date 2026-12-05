@@ -606,7 +606,7 @@ function bld(o){const base=0.33,fz=o.z+o.d/2,par=o.p||scene,rec=o.rec,K=m=>{if(r
   if(o.sideWin){const sc=Math.max(1,Math.floor(o.d/3.3));for(let i=0;i<sc;i++){const z=o.z-o.d/2+(i+0.5)*o.d/sc;W(o.x+o.w/2+0.06,y,z,Math.PI/2);W(o.x-o.w/2-0.06,y,z,Math.PI/2)}}}
  if(o.sign){if(o.flat)sign(o.sign,o.signBg,o.x,base+(o.signY||4.4),fz+0.14,o.signW||8,{fg:o.signFg,p:par});else sign(o.sign,o.signBg,o.x,base+o.h+0.15,fz+0.95,o.signW||Math.min(o.w-2,8),{fg:o.signFg,p:par})}
  const road=Math.floor(o.z/60)*60+60;if(road-5-fz>0.2&&!o.nopath)B(2.4,0.03,road-5-fz,0xd9cdb4,o.x,0.355,(fz+road-5)/2,{flat:true,p:par});
- const ab={x0:o.x-o.w/2,x1:o.x+o.w/2,z0:o.z-o.d/2,z1:o.z+o.d/2};AABB.push(ab);if(rec)rec.ab=ab;
+ const ab={x0:o.x-o.w/2,x1:o.x+o.w/2,z0:o.z-o.d/2,z1:o.z+o.d/2,h:base+o.h+(o.flat?0.5:(o.roofH||Math.min(o.w,o.d)*0.3)),flat:!!o.flat};AABB.push(ab);if(rec)rec.ab=ab;
  return [o.x,fz+2.2]}
 
 /* ---------------- dunia ---------------- */
@@ -1005,6 +1005,39 @@ function collide(p,r,foot){for(const b of AABB){if(b.water&&foot)continue;const 
  for(const c of cars){if(c.cx===undefined)continue;for(const k of [-1.4,0,1.4]){const cx=c.cx+c.dx*k,cz=c.cz+c.dz*k,dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz),m=1.25+r;if(d<m&&d>1e-4){p.x=cx+dx/d*m;p.z=cz+dz/d*m}}}
  p.x=clamp(p.x,-455,455);p.z=clamp(p.z,-285,foot?486:219)}
 
+/* ===== v86: gedung padat untuk kendaraan terbang, mendarat di atap, terjun, pesawat & burung padat ===== */
+const FALL={on:0,y:0,vy:0,h0:0,hosp:0};
+const BH=b=>b.h!==undefined?b.h:12;
+function roofUnder(x,z,pad){pad=pad||0;let best=null;for(const b of AABB){if(b.water||b.h===undefined)continue;if(x>=b.x0-pad&&x<=b.x1+pad&&z>=b.z0-pad&&z<=b.z1+pad&&(!best||b.h>best.h))best=b}return best}
+function roofMin(x,z){const b=roofUnder(x,z);return b?b.h+(b.flat?0:1.2):0}
+function heliLanded(v){if(v.alt<=0.6)return true;const b=roofUnder(P.pos.x,P.pos.z,-0.3);return !!(b&&b.flat&&v.alt<=b.h+0.7)}
+function landRoof(b){P.roof=b;P.y=b.h;P.pos.x=clamp(P.pos.x,b.x0+0.7,b.x1-0.7);P.pos.z=clamp(P.pos.z,b.z0+0.7,b.z1-0.7);FALL.on=0;jetFall=false}
+function safeOut(x,z){for(let k=0;k<3;k++){let hit=0;for(const b of AABB){if(b.water||b.h===undefined)continue;if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1){const e=[x-b.x0,b.x1-x,z-b.z0,b.z1-z],m=Math.min(...e);if(m===e[0])x=b.x0-1.2;else if(m===e[1])x=b.x1+1.2;else if(m===e[2])z=b.z0-1.2;else z=b.z1+1.2;hit=1}}if(!hit)break}return{x,z}}
+function airObs(r){const A=window.__air;if(!A||!drive)return;const p=P.pos,vr=drive.jet?1.4:1.8,mn=drive.jet?5:0;
+ for(const f of A.fly){const g=f.g.position,y=g.y,hx=15+r,hz=16+r,y0=y-2.4-vr,y1=y+4.8+vr,py=P.y+drive.alt,dx=p.x-g.x,dz=p.z-g.z;
+  if(Math.abs(dx)<hx&&Math.abs(dz)<hz&&py>y0&&py<y1){const ex=hx-Math.abs(dx),ez=hz-Math.abs(dz),ey=Math.min(y1-py,py-y0);
+   if(ey<ex&&ey<ez){drive.alt=Math.max(mn,(py>(y0+y1)/2?y1:y0)-P.y)}else if(ex<ez){p.x=g.x+(dx<0?-hx:hx)}else{p.z=g.z+(dz<0?-hz:hz)}}}
+ for(const b of A.birds){const g=b.g.position,dx=p.x-g.x,dy=P.y+drive.alt-g.y,dz=p.z-g.z,m=1.7+r*0.7,d=Math.hypot(dx,dy,dz);
+  if(d<m){if(d>1e-4){const k=m/d;p.x=g.x+dx*k;p.z=g.z+dz*k;drive.alt=Math.max(mn,g.y+dy*k-P.y)}else p.x+=m}}}
+function flyCollide(r){const p=P.pos,al=drive.alt;
+ for(const b of AABB){if(b.water)continue;if(al>=BH(b)-0.05)continue;const cx=clamp(p.x,b.x0,b.x1),cz=clamp(p.z,b.z0,b.z1),dx=p.x-cx,dz=p.z-cz,d2=dx*dx+dz*dz;
+  if(d2<r*r){if(d2>1e-6){const d=Math.sqrt(d2);p.x=cx+dx/d*r;p.z=cz+dz/d*r}else{const e=[p.x-b.x0,b.x1-p.x,p.z-b.z0,b.z1-p.z],m=Math.min(...e);if(m===e[0])p.x=b.x0-r;else if(m===e[1])p.x=b.x1+r;else if(m===e[2])p.z=b.z0-r;else p.z=b.z1+r}}}
+ if(al<9)for(const c of CIRC){const dx=p.x-c[0],dz=p.z-c[1],d=Math.hypot(dx,dz),m=c[2]+r;if(d<m&&d>1e-4){p.x=c[0]+dx/d*m;p.z=c[1]+dz/d*m}}
+ if(al<2.5)for(const c of cars){if(c.cx===undefined)continue;for(const k of [-1.4,0,1.4]){const cx=c.cx+c.dx*k,cz=c.cz+c.dz*k,dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz),m=1.25+r;if(d<m&&d>1e-4){p.x=cx+dx/d*m;p.z=cz+dz/d*m}}}
+ if(al<12){p.x=clamp(p.x,-455,455);p.z=clamp(p.z,-285,219)}else{p.x=clamp(p.x,-540,540);p.z=clamp(p.z,-270,520)}}
+function flyPost(){const V=drive.jet?VT.jet:VT[drive.kind],rm=roofMin(P.pos.x,P.pos.z);if(drive.alt<rm)drive.alt=rm;airObs(V.r);
+ const b=roofUnder(P.pos.x,P.pos.z,-0.3),on=!!(b&&b.flat&&drive.alt<=b.h+0.7);
+ if(on!==!!drive.onRoof){drive.onRoof=on;if(on)toast('Mendarat di atap gedung. '+(drive.jet?'Tekan Mode Gundam untuk turun ke atap.':'Tekan Keluar untuk turun ke atap.'),'gold')}}
+function roofWalk(){const b=P.roof;if(!b)return;P.pos.x=clamp(P.pos.x,b.x0+0.6,b.x1-0.6);P.pos.z=clamp(P.pos.z,b.z0+0.6,b.z1-0.6)}
+function terjun(){const b=P.roof;if(!b||FALL.on||busy)return;
+ const dl=P.pos.x-b.x0,dr=b.x1-P.pos.x,df=P.pos.z-b.z0,db=b.z1-P.pos.z,m=Math.min(dl,dr,df,db);
+ if(m===dl)P.pos.x=b.x0-1.1;else if(m===dr)P.pos.x=b.x1+1.1;else if(m===df)P.pos.z=b.z0-1.1;else P.pos.z=b.z1+1.1;
+ collide(P.pos,0.55,true);FALL.on=1;FALL.y=b.h;FALL.vy=2;FALL.h0=b.h;FALL.hosp=1;P.roof=null;toast('Kamu terjun dari atap!','bad')}
+function toHospital(h){closeAll();const k=PL.klinik;fade('Kamu menghantam tanah…',()=>{passTime(300,true);const c=Math.min(S.money,2000000+Math.round(h)*150000);S.money-=c;S.n.energi=Math.min(S.n.energi,45);S.n.senang=Math.max(0,S.n.senang-15);
+ P.roof=null;P.pos.set(k.x,0,k.z+1);P.y=0.03;P.yaw=Math.PI;camYaw=Math.PI;toast('Kamu dilarikan ke rumah sakit setelah terjun dari ketinggian '+Math.round(h)+' m. Biaya '+rp(c)+'.','bad');settle();hud();save()})}
+function fallStep(dt){FALL.vy-=32*dt;FALL.y+=FALL.vy*dt;const g=floorAt(P.pos.x,P.pos.z),inW=waterAt(P.pos.x,P.pos.z)!==null;
+ if(FALL.y<=g){const h=FALL.h0-g;FALL.on=0;P.y=g;if(FALL.hosp&&!inW&&h>4)toHospital(h);else toast('Mendarat!')}else P.y=FALL.y}
+
 /* ---------------- suara ---------------- */
 const AF={pagi:'musik-pagi.mp3',malam:'musik-malam.mp3',siang:'kota-siang.mp3',jalan:'jalan-raya.mp3',pasar:'pasar.mp3',malamjalan:'jalan-malam.mp3',jangkrik:'jangkrik.mp3',orang:'orang-ngobrol.mp3'};
 const MUS=['pagi','malam'];
@@ -1261,7 +1294,7 @@ function refreshPlayer(){const cv=drawChar(playerLook()),u=P.obj.userData;u.tex.
 function enterRoom(key,lot,ext){const R=ROOMS[key],pl=ext?{}:PL[key];
  if(!lot&&!ext&&pl.open&&!isOpen(pl)){toast(pl.name+' sedang tutup. Buka '+hhmm(pl.open[0]*60)+'–'+hhmm(pl.open[1]*60)+'.','bad');return}
  const name=ext?ext.name:lot?BIZ[S.lots[lot.id]].n+' milikmu':pl.name,door=ext?{x:ext.door[0],z:ext.door[1]}:lot?{x:lot.door[0],z:lot.door[1]}:{x:pl.x,z:pl.z};
- if(riding){if(drive.jet)jetOff();else{if(drive.kind==='heli'&&drive.alt>0.6){toast('Mendarat dulu.','bad');return}exitVeh()}}if(key==='rumah'&&S.wanted){S.wanted=0;for(const c of COPS)scene.remove(c.m);COPS.length=0;toast('Kamu bersembunyi di rumah. Polisi berhenti mencari.')}sfxTick();
+ if(riding){if(drive.jet)jetOff();else{if(drive.kind==='heli'&&!heliLanded(drive)){toast('Mendarat dulu.','bad');return}exitVeh()}}if(key==='rumah'&&S.wanted){S.wanted=0;for(const c of COPS)scene.remove(c.m);COPS.length=0;toast('Kamu bersembunyi di rumah. Polisi berhenti mencari.')}sfxTick();
  fade('Masuk '+name+'…',()=>{outPos={x:door.x,z:door.z+0.6};inRoom=R;exiting=false;R.lot=lot||null;P.fl=0;if(ext){R.title=ext.name;if(R.signMesh&&ext.sign){R.signMesh.material.map=signTex(ext.sign,'#1b2433');R.signMesh.material.needsUpdate=true}}
   if(lot){const b=BIZ[S.lots[lot.id]];R.signMesh.material.map=signTex(b.sign,'#1b2433');R.signMesh.material.needsUpdate=true;R.title=b.n}
   for(const k in ROOMS)ROOMS[k].g.visible=ROOMS[k]===R;P.pos.set(R.ox,0,R.oz+R.d/2-1.6);P.yaw=Math.PI;camYaw=Math.PI;camPitch=0.62;zoomT=camDist=12;
@@ -1299,8 +1332,9 @@ let jetFall=false;let drive=null,ownMotor=null;const PARKED=[],COPS=[],FLEE=[];l
 function vehName(v){return VT[v.kind].n}
 function enterVeh(v){drive=v;riding=true;P.pos.set(v.mesh.position.x,0,v.mesh.position.z);P.yaw=v.mesh.rotation.y;if(v.kind==='heli'){v.alt=v.alt||0;zoomT=Math.max(zoomT,26)}
  $('#heli').classList.toggle('on',v.kind==='heli');toast(v.kind==='heli'?'Tahan tombol Naik untuk terbang. Turunkan sampai mendarat untuk keluar.':'Kamu naik '+vehName(v)+'.')}
-function exitVeh(){const v=drive;if(v.jet){jetOff();return}if(v.kind==='heli'&&v.alt>0.6){toast('Turunkan helikopter sampai mendarat dulu.','bad');return}
+function exitVeh(){const v=drive;if(v.jet){jetOff();return}if(v.kind==='heli'&&!heliLanded(v)){const rb=roofUnder(P.pos.x,P.pos.z,-0.3);toast(rb&&!rb.flat?'Atap miring tidak bisa untuk mendarat. Cari atap datar.':'Turunkan helikopter sampai mendarat dulu.','bad');return}
  riding=false;drive=null;P.obj.visible=true;$('#heli').classList.remove('on');
+ const rfl=v.kind==='heli'&&v.alt>0.6?roofUnder(P.pos.x,P.pos.z,-0.3):null;if(rfl&&rfl.flat){landRoof(rfl);scene.remove(v.mesh);toast('Kamu turun di atap. Tombol Terjun untuk melompat.');return}
  const side=v.kind==='heli'?3:VT[v.kind].show?1.3:2.2;P.pos.x-=Math.cos(P.yaw)*side;P.pos.z+=Math.sin(P.yaw)*side;collide(P.pos,0.55,true);
  if(v.kind==='heli'){scene.remove(v.mesh);toast('Helikopter kembali ke helipad.');return}
  if(!PARKED.includes(v))PARKED.push(v);toast(v.own?(vehName(v)[0].toUpperCase()+vehName(v).slice(1))+' diparkir di sini.':'Kamu turun dari '+vehName(v)+'.')}
@@ -2026,14 +2060,15 @@ addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 function act(){if(busy||!target)return;const t=target;if(t.type==='item'){if(t.it.fn)t.it.fn();else{const only=t.it.acts;if(only&&only.length===1){const a=ACTS[inRoom.key].find(x=>x.l===only[0]);if(a&&!isOpen(PL[inRoom.key])){toast('Sedang tutup.','bad');return}if(a)doAct(a)}else openMenu(inRoom.key,only)}}
  else if(t.type==='place'){const pl=PL[t.key];if(pl.soon){toast(pl.name+' segera hadir.');return}if(t.key==='helipad'){openHeli();return}if(ROOMKEYS.includes(t.key))enterRoom(t.key);else openMenu(t.key)}else if(t.type==='lot'){openLot(t.lot)}else if(t.type==='npc')talk(t.n);else if(t.type==='ext')enterRoom(t.e.room,null,t.e)}
-function toggleRide(){if(busy||inRoom)return;if(riding){exitVeh();return}const v=nearVeh();if(v){enterVeh(v);return}const c=!swim&&nearTraffic();if(c)steal(c)}
+function toggleRide(){if(busy||inRoom||FALL.on)return;if(riding){exitVeh();return}if(P.roof){terjun();return}const v=nearVeh();if(v){enterVeh(v);return}const c=!swim&&nearTraffic();if(c)steal(c)}
 $('#act').onclick=act;$('#ride').onclick=toggleRide;
 for(const [id,f] of [['#hUp',v=>hUp=v],['#hDown',v=>hDown=v]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();f(true)});for(const ev2 of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev2,()=>f(false))}
 
 /* ---------------- gerak pemain & kamera ---------------- */
 const ray=new T.Raycaster(),tmpV=new T.Vector3(),look=new T.Vector3(),pv=new T.Vector3();let curPitch=0.38,shExt=48;
 function movePlayer(dt){let jx=SOAK||PLACE&&false?0:joy.x,jy=SOAK?0:joy.y;
- if(keys.KeyA||keys.ArrowLeft)jx-=1;if(keys.KeyD||keys.ArrowRight)jx+=1;if(keys.KeyW||keys.ArrowUp)jy-=1;if(keys.KeyS||keys.ArrowDown)jy+=1;if(SOAK){jx=0;jy=0}
+ if(keys.KeyA||keys.ArrowLeft)jx-=1;if(keys.KeyD||keys.ArrowRight)jx+=1;if(keys.KeyW||keys.ArrowUp)jy-=1;if(keys.KeyS||keys.ArrowDown)jy+=1;if(SOAK||FALL.on){jx=0;jy=0}
+ if(AUTO.on&&(P.roof||FALL.on))AUTO.on=false;
  if(AUTO.on){if(Math.hypot(jx,jy)>0.25)autoStop(true);else{const st=autoStep(dt);if(st){jx=st[0];jy=st[1]}}}
  const V=riding?(drive.jet?VT.jet:VT[drive.kind]):null,fly=riding&&drive.kind==='heli';
  if(fly){const J=drive.jet;if(hUp||keys.KeyQ)drive.alt=Math.min(J?140:80,drive.alt+dt*(J?22:12));if(hDown||keys.KeyZ)drive.alt=Math.max(J?5:0,drive.alt-dt*(J?22:12))}
@@ -2041,12 +2076,13 @@ function movePlayer(dt){let jx=SOAK||PLACE&&false?0:joy.x,jy=SOAK?0:joy.y;
  let sp=0;if(mag>0.08&&!(fly&&drive.alt<0.4)){const fx=Math.sin(camYaw),fz=Math.cos(camYaw),rx=-Math.cos(camYaw),rz=Math.sin(camYaw);let dx=fx*-jy+rx*jx,dz=fz*-jy+rz*jx;const l=Math.hypot(dx,dz);dx/=l;dz/=l;
   sp=riding?V.sp*mag:swim?2.8:run?7.4:AUTO.on&&mag>0.9?5.6:4.3*Math.min(1,mag*1.4);P.yaw=angLerp(P.yaw,Math.atan2(dx,dz),Math.min(1,dt*(riding?V.turn:12)));
   const mvx=riding?Math.sin(P.yaw):dx,mvz=riding?Math.cos(P.yaw):dz,ox=P.pos.x,oz=P.pos.z;P.pos.x+=mvx*sp*dt;P.pos.z+=mvz*sp*dt;
-  if(inRoom)(inRoom.home?collideHome:collideRoom)(P.pos,0.5);else if(fly&&drive.alt>12){P.pos.x=clamp(P.pos.x,-540,540);P.pos.z=clamp(P.pos.z,-270,520)}else collide(P.pos,riding?V.r:0.55,!riding);
+  if(inRoom)(inRoom.home?collideHome:collideRoom)(P.pos,0.5);else if(fly)flyCollide(V.r);else if(P.roof&&!riding)roofWalk();else collide(P.pos,riding?V.r:0.55,!riding);
   const moved=Math.hypot(P.pos.x-ox,P.pos.z-oz);if(!riding&&!inRoom){walkAcc+=moved;if(walkAcc>=10){ev('jalan',walkAcc);walkAcc=0}}
   }
+ if(fly)flyPost();if(P.roof&&(inRoom||riding||P.pos.x<P.roof.x0-1||P.pos.x>P.roof.x1+1||P.pos.z<P.roof.z0-1||P.pos.z>P.roof.z1+1))P.roof=null;
  playerSpeed=sp;
  const wy=!riding&&!inRoom?waterAt(P.pos.x,P.pos.z):null;swim=wy!==null;if(swim&&!swimWas){toast('Byur! Kamu berenang.');ev('renang');addN('senang',3)}swimWas=swim;
- const gy=inRoom?(inRoom.home?homeY():0.05):swim?wy-1.05:fly?0.03:floorAt(P.pos.x,P.pos.z);if(jetFall&&P.y<=gy+0.5)jetFall=false;P.y=lerp(P.y,gy,swim?0.15:(jetFall?0.05:0.3));const o=P.obj;o.userData.yaw=P.yaw;
+ const gy=inRoom?(inRoom.home?homeY():0.05):swim?wy-1.05:fly?0.03:(P.roof?P.roof.h:floorAt(P.pos.x,P.pos.z));if(jetFall&&P.y<=gy+0.5)jetFall=false;P.y=lerp(P.y,gy,swim?0.15:(jetFall?0.05:0.3));if(FALL.on)fallStep(dt);const o=P.obj;o.userData.yaw=P.yaw;
  ripple.visible=swim;if(swim){ripple.position.set(P.pos.x,wy+0.03,P.pos.z);const k=1+0.15*Math.sin(performance.now()/250);ripple.scale.set(k,k,k)}
  if(riding){const m=drive.mesh,vy=P.y+(fly?drive.alt:0);m.position.set(P.pos.x,vy,P.pos.z);m.rotation.y=P.yaw;
   if(fly){if(drive.jet)jetAnim(m,dt,jx,sp,drive);else{m.userData.rotor.rotation.y+=dt*(drive.alt>0.1||mag>0.1?28:8);m.rotation.z=lerp(m.rotation.z,-jx*0.12*(sp>1?1:0),Math.min(1,dt*3))}}
@@ -2078,7 +2114,7 @@ function updLight(tt){const h=tt/60,el=Math.sin((h-6)/12*Math.PI),day=clamp((el+
   roomWin.color.setHex(day>0.3?0xbfe6ff:0x1d2b5c);roomWin.emissive.setHex(day>0.3?0x6fa8d0:0x0b1230)}else scene.background=null;for(const s of sprites)s.userData.mat.color.setRGB(tint,tint,Math.min(1,tint*1.08))}
 
 /* ---------------- simpan ---------------- */
-function save(){if(!started)return;S.px=inRoom?outPos.x:P.pos.x;S.pz=inRoom?outPos.z:P.pos.z;S.yaw=P.yaw;S.mx=motor.position.x;S.mz=motor.position.z;S.ride=riding&&drive===ownMotor;for(const v of PARKED)if(v.rec){v.rec.x=v.mesh.position.x;v.rec.z=v.mesh.position.z;v.rec.yaw=v.mesh.rotation.y}if(riding&&drive.rec){drive.rec.x=P.pos.x;drive.rec.z=P.pos.z;drive.rec.yaw=P.yaw}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){if(!started)return;const sf=inRoom?null:safeOut(P.pos.x,P.pos.z);S.px=inRoom?outPos.x:sf.x;S.pz=inRoom?outPos.z:sf.z;S.yaw=P.yaw;S.mx=motor.position.x;S.mz=motor.position.z;S.ride=riding&&drive===ownMotor;for(const v of PARKED)if(v.rec){v.rec.x=v.mesh.position.x;v.rec.z=v.mesh.position.z;v.rec.yaw=v.mesh.rotation.y}if(riding&&drive.rec){drive.rec.x=P.pos.x;drive.rec.z=P.pos.z;drive.rec.yaw=P.yaw}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 addEventListener('visibilitychange',()=>{if(document.hidden){save();audioPause(true)}else if(started)audioPause(false)});
 addEventListener('pagehide',save);
 
@@ -2112,6 +2148,7 @@ function frame(now){requestAnimationFrame(frame);if(FPSL&&now-last<FPSL-4)return
 function findTarget(){let best=null,bd=1e9;const px=P.pos.x,pz=P.pos.z;
  if(inRoom){for(const it of inRoom.items){if(it.fl!==undefined&&it.fl!==(P.fl||0))continue;const d=Math.hypot(it.x-px,it.z-pz);if(d<2.3&&d<bd){bd=d;best={type:'item',it,a:it.sub,b:it.label,x:it.x,y:2.8+(it.fl||0)*HH,z:it.z-0.6,label:it.label}}}
   target=best;const A=$('#act');if(best){A.classList.add('on');$('#actA').textContent=best.a;$('#actB').textContent=best.b;tagEl.textContent=best.label}else A.classList.remove('on');$('#ride').classList.remove('on');return}
+ if((P.roof||FALL.on)&&!riding){target=null;$('#act').classList.remove('on');const R3=$('#ride');R3.classList.remove('steal');if(FALL.on)R3.classList.remove('on');else{R3.textContent='Terjun';R3.classList.add('on')}return}
  if(riding&&drive&&drive.jet&&drive.alt>14){target=null;$('#act').classList.remove('on');$('#ride').classList.remove('on');return}
  for(const k in PL){const p=PL[k],d=Math.hypot(p.x-px,p.z-pz);if(d<3.8&&d<bd){bd=d;best={type:'place',key:k,a:p.soon?'Segera hadir':(p.verb||'Masuk'),b:p.name,x:p.x,y:4.2,z:p.z-2,label:p.name}}}
  for(const L of LOTS){const d=Math.hypot(L.door[0]-px,L.door[1]-pz);if(d<4&&d<bd){bd=d;const o=S.lots[L.id];best={type:'lot',lot:L,a:o?'Masuk / Atur':'Tanah dijual',b:o?BIZ[o].n:'Bangun usaha',x:L.door[0],y:3.5,z:L.door[1]-2,label:o?BIZ[o].n+' milikmu':'Tanah dijual'}}}
@@ -2888,6 +2925,7 @@ for(let i=0;i<22;i++){const g=new T.Group();const wl=part(g,bx,0x2b2238,-.6,0,0,
 /* ---- pesawat ---- */
 function plane(c){const g=new T.Group();part(g,cyl,c,0,0,0,3,18,3,{rx:Math.PI/2});part(g,cone,c,0,0,-10.5,3,3.5,3,{rx:-Math.PI/2});part(g,bx,0xd8dde6,0,-.2,0,26,.4,4);part(g,bx,0xd8dde6,0,.1,8,9,.3,2.2);part(g,bx,0xe63946,0,2,8.2,.4,3.6,2.2);for(const s of[-6,6])part(g,cyl,0x555b66,s,-1,-1.5,1.6,3,1.6,{rx:Math.PI/2});for(let i=0;i<8;i++)part(g,sph,0x3a6ea5,0,.6,-6+i*1.6,.4,.5,.5,{});return g}
 const fly=[];for(let i=0;i<3;i++){const g=plane(pick([0xffffff,0xfff1c2,0xcfe8ff]));g.scale.setScalar(1.2);G.add(g);fly.push({g,u:i/3,z:-120+i*120,h:70+i*12,sp:34+i*6,dir:i%2?1:-1})}
+window.__air={birds,fly};
 /* ---- bandara (pelat sendiri di utara-barat) ---- */
 const AX=-300,AZ=-270,A=new T.Group();A.position.set(AX,0,AZ);scene.add(A);
 part(A,bx,0x4a4f5a,0,.05,0,240,.1,80);part(A,bx,0xf5f5f5,0,.12,-18,230,.02,1.2);for(let i=-10;i<=10;i++)part(A,bx,0xffffff,i*10,.12,-18,4,.02,.5);
@@ -3798,7 +3836,7 @@ window.jetAnim=function(m,dt,jx,sp,d){const u=m.userData,t=u.tilt;u.age=(u.age||
  t.rotation.z=lerp(t.rotation.z,jx*0.5*(sp>1?1:0),Math.min(1,dt*4));
  t.rotation.x=lerp(t.rotation.x,-0.32*climb+0.05-v*0.06,Math.min(1,dt*4));
  const fs=0.45+v*1.1;for(const f of u.flames){f.scale.set(1,fs*(0.9+Math.random()*0.25),1);f.material.opacity=0.55+v*0.4}
- const sd=u.shadow;if(sd){sd.position.set(m.position.x,0.08,m.position.z);const a=clamp(1-d.alt/90,0.08,1);sd.material.opacity=0.32*a;sd.scale.set(1.2*(0.7+0.3*a),1.6*(0.7+0.3*a),1)}
+ const sd=u.shadow;if(sd){const ru=roofUnder(m.position.x,m.position.z,-0.3),gb=ru?ru.h:0;sd.position.set(m.position.x,gb+0.08,m.position.z);const a=clamp(1-(d.alt-gb)/90,0.08,1);sd.material.opacity=0.32*a;sd.scale.set(1.2*(0.7+0.3*a),1.6*(0.7+0.3*a),1)}
  jetSndUpd(v,climb)};
 window.jetKill=function(v){try{scene.remove(v.mesh);if(v.mesh.userData.shadow)scene.remove(v.mesh.userData.shadow)}catch(e){}v.stolen=1;jetSndStop()};
 function jetOn(){
@@ -3806,12 +3844,13 @@ function jetOn(){
  if(!wearG()){toast('Pakai Kostum Gundam dulu untuk berubah ke mode pesawat.','bad');return}
  if(riding&&drive&&drive.jet)return;
  if(riding){exitVeh();if(riding)return}
- const m=jetMesh();m.position.set(P.pos.x,P.y+5,P.pos.z);m.rotation.y=P.yaw;
- drive={kind:'heli',jet:1,mesh:m,alt:3,climbTo:16};riding=true;AUTO.on=false;
+ const m=jetMesh();const baseY=(P.roof||FALL.on)?Math.max(0,P.y-0.03):0;m.position.set(P.pos.x,P.y+5,P.pos.z);m.rotation.y=P.yaw;
+ drive={kind:'heli',jet:1,mesh:m,alt:3+baseY,climbTo:16+baseY};P.roof=null;FALL.on=0;P.y=0.03;riding=true;AUTO.on=false;
  $('#heli').classList.add('on');zoomT=Math.max(zoomT,24);
  sfxTransform(true);jetSndStart();toast('Transformasi! Mode Pesawat aktif. Joystick untuk terbang, Naik/Turun untuk ketinggian.','gold')}
 window.jetOff=function(){const v=drive;if(!v||!v.jet)return;const alt=v.alt||0;jetKill(v);
  riding=false;drive=null;P.obj.visible=true;$('#heli').classList.remove('on');
+ const rf=roofUnder(P.pos.x,P.pos.z,-0.3);if(rf&&rf.flat&&alt<=rf.h+0.8){landRoof(rf);sfxTransform(false);toast('Kamu mendarat di atap. Tekan Terjun untuk melompat turun.');return}
  collide(P.pos,0.55,true);P.y+=alt;jetFall=alt>1;
  sfxTransform(false);toast('Kembali ke mode Gundam.')};
 const jb=$('#jetBtn');
