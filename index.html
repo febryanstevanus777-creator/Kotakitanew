@@ -1911,7 +1911,7 @@ function centerMe(){const m=mePos();MV.cx=m.x;MV.cz=m.z;clampMV()}
  c.addEventListener('dblclick',e=>mapZoom(1.6,e.clientX,e.clientY))}
 /* v51: jalan otomatis ke tujuan */
 const AUTO={on:false,path:null,i:0,mode:'',st:0,lx:0,lz:0,stuck:0};let AGRID=null;
-const AGC=2,AGX0=-460,AGZ0=-290,AGW=460,AGH=315;
+const AGC=2,AGX0=-460,AGZ0=-290,AGW=460,AGH=390;
 function autoVeh(){return !!(riding&&drive&&drive.kind!=='heli')}
 function autoGrid(){const veh=autoVeh(),k=(veh?'v':'f')+AABB.length+'_'+CIRC.length;if(AGRID&&AGRID.k===k)return AGRID;
  const r=(veh?VT[drive.kind].r:0.55)+0.45,bl=new Uint8Array(AGW*AGH),cost=new Uint8Array(AGW*AGH).fill(1),cl=(v,m)=>v<0?0:v>m?m:v;
@@ -1919,7 +1919,8 @@ function autoGrid(){const veh=autoVeh(),k=(veh?'v':'f')+AABB.length+'_'+CIRC.len
  for(const b of AABB){if(b.water&&!veh)continue;mark(b.x0,b.x1,b.z0,b.z1)}
  for(const c of CIRC){const rad=c[2]+r,i0=cl(Math.floor((c[0]-rad-AGX0)/AGC),AGW-1),i1=cl(Math.floor((c[0]+rad-AGX0)/AGC),AGW-1),j0=cl(Math.floor((c[1]-rad-AGZ0)/AGC),AGH-1),j1=cl(Math.floor((c[1]+rad-AGZ0)/AGC),AGH-1);
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=AGX0+(i+.5)*AGC,z=AGZ0+(j+.5)*AGC;if(Math.hypot(x-c[0],z-c[1])<rad)bl[j*AGW+i]=1}}
- const zmax=veh?219:320;
+ const zmax=veh?219:486;
+ if(!veh)for(let j=0;j<AGH;j++){const z=AGZ0+(j+.5)*AGC;if(z<219||z>388)continue;for(let i=0;i<AGW;i++){const x=AGX0+(i+.5)*AGC;if(Math.abs(x-60)<=1.5)bl[j*AGW+i]=0}}/* lorong dermaga sempit: buka agar jalan otomatis bisa lewat */
  for(let j=0;j<AGH;j++){const z=AGZ0+(j+.5)*AGC;for(let i=0;i<AGW;i++){const x=AGX0+(i+.5)*AGC;if(x<-455+r||x>455-r||z<-285+r||z>zmax-r)bl[j*AGW+i]=1;else if(!veh){try{if(waterAt(x,z)!=null)cost[j*AGW+i]=5}catch(e){}}}}
  return AGRID={k,bl,cost}}
 function autoFind(sx,sz,tx,tz){const G=autoGrid(),W=AGW,H=AGH,bl=G.bl,cost=G.cost;
