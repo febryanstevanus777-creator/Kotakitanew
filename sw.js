@@ -1,5 +1,5 @@
-const CACHE='kotakita-v88';
-const FILES=['./','index.html','manifest.webmanifest','three.min.js','OutlineEffect.js','icon-192.png','icon-512.png','maskable-512.png','apple-touch-icon.png',
+const CACHE='kotakita-v90';
+const FILES=['./','index.html','manifest.webmanifest','three.min.js','OutlineEffect.js','icon-192.png','icon-512.png','kota-kita-show.mp3','maskable-512.png','apple-touch-icon.png',
 'musik-pagi.mp3','musik-malam.mp3','kota-siang.mp3','jalan-raya.mp3','pasar.mp3','jalan-malam.mp3','jangkrik.mp3','orang-ngobrol.mp3','motor-lewat.mp3'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

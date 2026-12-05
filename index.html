@@ -90,6 +90,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .shTop{position:absolute;left:50%;top:calc(var(--st) + 6px);transform:translateX(-50%);display:flex;gap:8px;align-items:center}.shTop b,.shTop span{background:rgba(27,21,48,.85);color:#fff;font-weight:800;padding:6px 14px;border-radius:14px;font-size:15px;white-space:nowrap}.shTop span{background:#e63946}
 #shLane{position:absolute;left:calc(var(--sl) + 10px);bottom:calc(var(--sb) + 22px);height:74px;width:calc(100vw - var(--sl) - var(--sr) - 160px);pointer-events:auto;touch-action:none}
 #oiBtn{position:absolute;right:calc(var(--sr) + 12px);bottom:calc(var(--sb) + 10px);width:116px;height:116px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8fab,#e63946);color:#fff;font:800 34px "Baloo 2",system-ui,sans-serif;box-shadow:0 6px 0 #9b1d2a,0 0 0 4px #fff;pointer-events:auto;touch-action:none}
+#shSkip{pointer-events:auto;background:rgba(255,255,255,.92);color:#1b1530;font-weight:800;font-size:14px;padding:6px 14px;border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 #oiBtn.pop{animation:oip .18s}@keyframes oip{50%{transform:scale(1.12)}}
 #shRes{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,90vw);padding:16px 18px;text-align:center;display:none;pointer-events:auto}#shRes.on{display:block}#shRes h2{margin:0 0 6px;font-size:22px}#shRes p{margin:0 0 10px;font-size:14px}#shRes .big{width:100%}
 .hsbox{width:min(640px,96vw)}#hsPick,#hsTalk{display:none}#hsPick.on{display:block}#hsTalk.on{display:flex;gap:14px;align-items:center}
@@ -415,7 +416,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 
 <div id="toasts"></div>
 
-<div id="showUI"><div class="shTop"><b id="shSong"></b><span id="shScore"></span></div><canvas id="shLane"></canvas><button id="oiBtn">OI!</button>
+<div id="showUI"><div class="shTop"><b id="shSong"></b><span id="shScore"></span><button id="shSkip">Lewati</button></div><canvas id="shLane"></canvas><button id="oiBtn">OI!</button>
  <div id="shRes" class="card"><h2 id="shResT"></h2><p id="shResM"></p><button class="big" id="shDone">Selesai</button></div></div>
 <div id="hs" class="modal"><div class="sheet card hsbox"><div id="hsPick"><h2>Jabat tangan KK48</h2><div class="sub">Pilih member yang mau kamu ajak jabat tangan.</div><div id="hsGrid"></div></div>
  <div id="hsTalk"><canvas id="hsBig" width="192" height="288"></canvas><div class="hsR"><b id="hsName"></b><p id="hsLine"></p><small>Senang +14 · Kenangan yang manis!</small></div></div>
@@ -2721,35 +2722,29 @@ function buyStick(){if(S.ls){toast('Kamu sudah punya lightstick. Nanti menyala s
  confirmBox('Beli lightstick?','Harga Rp40.000. Lightstick merah-putih yang menyala saat kamu ikut teriak "Oi!".','Ya, beli',()=>{S.money-=40000;S.ls=1;sfxCoin();toast('Lightstick merah-putih siap dipakai!','gold');hud();save()})}
 
 /* ---------- show KK48 ---------- */
-const SONG={bpm:140,bars:20,calls:[[3,6],[9,12],[15,18]],prog:[[60,64,67],[55,59,62],[57,60,64],[53,57,60]],mel:[72,74,76,79,76,74,72,74, 76,79,81,79,76,74,76,72]};
+const SONG={bpm:141,off:0,lat:0.05,dur:35,calls:[8,12,16],file:'kota-kita-show.mp3'};
 const mf2=n=>440*Math.pow(2,(n-69)/12);
 function startShow(){if(SHOW)return;const h=S.t/60;if(S.tiket!==S.day){toast('Beli tiket dulu di loket (Rp75.000).','bad');return}
- audioInit();busy=true;const R=inRoom,spb=60/SONG.bpm,t0=rhNow()+1.5,notes=[];for(const [a,b] of SONG.calls)for(let bar=a;bar<=b;bar++)for(let k=0;k<3;k++)notes.push({t:t0+(bar*4+k)*spb,hit:0});
- SHOW={R,t0,spb,notes,step:0,next:t0,score:0,perfect:0,end:t0+SONG.bars*4*spb+0.4,done:false,msg:'',msgT:0};S.tiket=0;
+ audioInit();busy=true;const R=inRoom,spb=60/SONG.bpm,t0=SONG.off,notes=[];for(const a of SONG.calls)for(let bar=a;bar<a+3;bar++)for(let k=0;k<3;k++)notes.push({t:t0+(bar*4+k)*spb,hit:0});
+ let au=null;try{if(AU.ctx){if(!AU.showEl){const a2=new Audio(SONG.file);a2.crossOrigin='anonymous';a2.preload='auto';const sr2=AU.ctx.createMediaElementSource(a2);sr2.connect(AU.mus);AU.showEl=a2}au=AU.showEl}else{au=new Audio(SONG.file)}au.currentTime=0;au.loop=false;au.play().catch(()=>{})}catch(e){au=null}
+ SHOW={R,t0,spb,notes,step:0,next:t0,score:0,perfect:0,au,start:performance.now(),lc:0,lp:0,end:SONG.dur+0.4,done:false,msg:'',msgT:0};S.tiket=0;
  P.pos.set(R.ox,0,R.oz+3.4);P.yaw=Math.PI;P.obj.userData.yaw=Math.PI;$('#hud').classList.remove('on');$('#showUI').classList.add('on');$('#shRes').classList.remove('on');$('#shScore').textContent='Oi! 0/'+notes.length;
- $('#shSong').textContent='KK48 · "Bintang Kota Kita"';toast('Show dimulai! Ketuk OI! saat lingkaran sampai di tengah.','gold')}
+ $('#shSong').textContent='KK48 · "Kota Kita"';toast('Show dimulai! Ketuk OI! saat lingkaran sampai di tengah. Tombol Lewati untuk keluar.','gold')}
 function oiSound(t,loud){const c=AU.ctx;if(!c||!AU.on)return;const n=loud?1:5,out=AU.sfx;for(let v=0;v<n;v++){const o=c.createOscillator();o.type='sawtooth';o.frequency.value=(loud?170:120+Math.random()*90);o.detune.value=Math.random()*30-15;
   const f1=c.createBiquadFilter(),f2=c.createBiquadFilter(),g=c.createGain(),m=c.createGain();f1.type=f2.type='bandpass';f1.Q.value=f2.Q.value=6;
   f1.frequency.setValueAtTime(520,t);f1.frequency.linearRampToValueAtTime(320,t+0.14);f2.frequency.setValueAtTime(900,t);f2.frequency.linearRampToValueAtTime(2200,t+0.14);
   const vol=(loud?0.5:0.16);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.02);g.gain.exponentialRampToValueAtTime(0.001,t+0.24);
   o.connect(f1);o.connect(f2);f1.connect(m);f2.connect(m);m.gain.value=1.4;m.connect(g);g.connect(out);o.start(t);o.stop(t+0.26)}}
-function showAudio(){const c=AU.ctx;if(!c||!AU.on)return;const Sh=SHOW,spb=Sh.spb/4,toA=x=>x-rhNow()+c.currentTime;
- while(Sh.next<rhNow()+0.2&&Sh.step<SONG.bars*16){const t=toA(Sh.next),st=Sh.step%16,bar=Math.floor(Sh.step/16),ch=SONG.prog[bar%4],out=AU.mus;
-  if(st%4===0&&bar>=1){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(45,t+0.12);g.gain.setValueAtTime(0.35,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.22);o.connect(g);g.connect(out);o.start(t);o.stop(t+0.23)}
-  if((st===4||st===12)&&bar>=1){const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noiseBuf();f.type='bandpass';f.frequency.value=2000;g.gain.setValueAtTime(0.14,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.14);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+0.15)}
-  if(st%2===0&&bar>=1){const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noiseBuf();f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(0.05,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.04);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+0.05)}
-  if(st%2===0)beep(mf2(ch[0]-24),t,spb*1.8,'triangle',0.12,out);
-  if(st===0||st===6||st===10)for(const nn of ch)beep(mf2(nn),t,spb*2.6,'square',0.025,out);
-  if(st%2===0&&bar>=2&&bar<SONG.bars-1)beep(mf2(SONG.mel[(st/2+(bar%2)*8)%16]),t,spb*1.7,'triangle',0.06,out);
-  Sh.next+=Sh.spb/4;Sh.step++}
- for(const n of Sh.notes)if(!n.sched&&n.t<rhNow()+0.25){n.sched=1;oiSound(toA(n.t),false)}}
-function oiTap(){const Sh=SHOW;if(!Sh||Sh.done)return;const t=rhNow();let best=null;for(const n of Sh.notes)if(!n.hit&&(!best||Math.abs(n.t-t)<Math.abs(best.t-t)))best=n;
+function shT(){const Sh=SHOW,au=Sh.au;if(au&&!au.paused&&!au.ended&&au.currentTime>0){const p=performance.now();if(au.currentTime!==Sh.lc){Sh.lc=au.currentTime;Sh.lp=p}return Sh.lc+(p-Sh.lp)/1000-SONG.lat}return (performance.now()-Sh.start)/1000}
+function showAudio(){const c=AU.ctx;if(!c||!AU.on)return;const Sh=SHOW,toA=x=>x-shT()+c.currentTime;
+ for(const n of Sh.notes)if(!n.sched&&n.t<shT()+0.25){n.sched=1;oiSound(toA(n.t),false)}}
+function oiTap(){const Sh=SHOW;if(!Sh||Sh.done)return;const t=shT();let best=null;for(const n of Sh.notes)if(!n.hit&&(!best||Math.abs(n.t-t)<Math.abs(best.t-t)))best=n;
  if(AU.ctx&&AU.on)oiSound(AU.ctx.currentTime,true);if(!best)return;const d=Math.abs(best.t-t);
  if(d<0.11){best.hit=2;Sh.score++;Sh.perfect++;Sh.msg='PERFECT! Oi!';Sh.mc='#ffc233'}else if(d<0.22){best.hit=1;Sh.score++;Sh.msg='Bagus! Oi!';Sh.mc='#4fe3ff'}else{Sh.msg='Kecepetan…';Sh.mc='#9aa0aa'}Sh.msgT=0.6;
  $('#shScore').textContent='Oi! '+Sh.score+'/'+Sh.notes.length;$('#oiBtn').classList.remove('pop');void $('#oiBtn').offsetWidth;$('#oiBtn').classList.add('pop')}
 $('#oiBtn').addEventListener('pointerdown',e=>{e.preventDefault();oiTap()});$('#shLane').addEventListener('pointerdown',e=>{e.preventDefault();oiTap()});
 addEventListener('keydown',e=>{if(SHOW&&!SHOW.done&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();oiTap()}});
-function updShow(dt){const Sh=SHOW,R=Sh.R,t=rhNow(),beat=(t-Sh.t0)/Sh.spb,bp=beat-Math.floor(beat),now=performance.now()/1000;showAudio();
+function updShow(dt){const Sh=SHOW,R=Sh.R,t=shT(),beat=(t-Sh.t0)/Sh.spb,bp=beat-Math.floor(beat),now=performance.now()/1000;showAudio();
  for(const n of Sh.notes)if(!n.hit&&t>n.t+0.22){n.hit=-1;Sh.msg='Lewat';Sh.mc='#9aa0aa';Sh.msgT=0.4}
  const inCall=Sh.notes.some(n=>Math.abs(n.t-t)<Sh.spb*0.5);
  R.members.forEach((g,i)=>{const u=g.userData,k=Math.sin((beat+u.ph)*Math.PI);g.position.y=1.45+Math.abs(k)*0.22;g.position.x=u.bx+Math.sin(beat*Math.PI/2+u.ph)*0.45;u.yaw=Math.sin(beat*Math.PI/4+i)*0.5;animChar(g,beat>0?3:0,dt,false)});
@@ -2766,7 +2761,11 @@ function updShow(dt){const Sh=SHOW,R=Sh.R,t=rhNow(),beat=(t-Sh.t0)/Sh.spb,bp=bea
  if(Sh.msgT>0){Sh.msgT-=dt;g.fillStyle=Sh.mc;g.font=`800 ${Math.round(H*0.3)}px "Baloo 2",sans-serif`;g.textAlign='right';g.fillText(Sh.msg,W-H*0.4,H/2)}
  if(!Sh.done&&t>Sh.end){Sh.done=true;const tot=Sh.notes.length,pct=Math.round(Sh.score/tot*100);$('#shResT').textContent=pct>=80?'Luar biasa! Teriakanmu paling kompak!':pct>=50?'Seru! Kamu ikut meramaikan show.':'Show selesai! Lain kali coba lebih kompak.';
   $('#shResM').textContent='"Oi!" tepat: '+Sh.score+' dari '+tot+' ('+pct+'%) · Perfect '+Sh.perfect+'. Sekarang kamu bisa jabat tangan dengan member di depan panggung.';$('#shRes').classList.add('on');sfxCrowd()}}
-$('#shDone').onclick=()=>{const Sh=SHOW;if(!Sh)return;const pct=Sh.score/Sh.notes.length;$('#showUI').classList.remove('on');$('#hud').classList.add('on');if(P.obj.userData.st)P.obj.userData.st.visible=false;
+$('#shSkip').onclick=()=>{const Sh=SHOW;if(!Sh)return;if(Sh.done){$('#shDone').click();return}
+ try{if(Sh.au){Sh.au.pause();Sh.au.currentTime=0}}catch(e){}S.tiket=S.day;$('#showUI').classList.remove('on');$('#hud').classList.add('on');if(P.obj.userData.st)P.obj.userData.st.visible=false;
+ for(const g of Sh.R.members){g.position.y=1.45;g.position.x=g.userData.bx;g.userData.yaw=0}for(const g of Sh.R.crowd){g.position.y=0.05}SHOW=null;busy=false;toast('Show dilewati. Tiketmu dikembalikan, bisa nonton lagi kapan saja hari ini.');hud();save();camYaw=Math.PI};
+addEventListener('keydown',e=>{if(SHOW&&e.code==='Escape'){e.preventDefault();$('#shSkip').click()}});
+$('#shDone').onclick=()=>{const Sh=SHOW;if(!Sh)return;try{if(Sh.au){Sh.au.pause();Sh.au.currentTime=0}}catch(e){}const pct=Sh.score/Sh.notes.length;$('#showUI').classList.remove('on');$('#hud').classList.add('on');if(P.obj.userData.st)P.obj.userData.st.visible=false;
  for(const g of Sh.R.members){g.position.y=1.45;g.position.x=g.userData.bx;g.userData.yaw=0}for(const g of Sh.R.crowd){g.position.y=0.05}SHOW=null;busy=false;S.showDay=S.day;
  passTime(60,false);addN('senang',Math.round(15+pct*20));addN('energi',-6);ev('idol');if(pct>=0.5)ev('call');hud();save();camYaw=Math.PI}
 /* jabat tangan */
