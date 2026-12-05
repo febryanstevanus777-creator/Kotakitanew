@@ -1704,7 +1704,7 @@ function drawSoccer(){const c=$('#sc'),g=c.getContext('2d'),dpr=SC.dpr,W=c.width
 
 /* ===== v64: palet warna ruangan casino (10 desain; bawaan: Maroon Klasik). Coba desain lain lewat alamat ?casino=2 sampai ?casino=10 ===== */
 window.CASPALS=[
- {n:'Maroon Klasik',f:0x5c1020,w:0x7b1a2c,c:0x4a0c18},
+ {n:'Maroon Klasik',f:0x430d18,w:0x5a1422,c:0x35090f},
  {n:'Burgundy Anggur',f:0x4a1030,w:0x6e1c48,c:0x3a0b25},
  {n:'Hijau Zamrud',f:0x0f4d33,w:0x17694a,c:0x0b3a26},
  {n:'Biru Royal Malam',f:0x14224d,w:0x1f3a7a,c:0x0e1838},
@@ -1719,10 +1719,10 @@ window.CPAL=function(){let i=0;try{const q=new URLSearchParams(location.search).
  return Object.assign({f2:tint(P0.f,.05),w2:tint(P0.w,.05),f3:tint(P0.f,-.18),w3:tint(P0.w,-.18)},P0)};
 /* ================= GRAND CASINO ================= */
 function buildCasino(){const R=mkRoom('casino',40,28,CPAL().f,CPAL().w,'Grand Casino',14);const G=0xd4af37;
- for(const x of [-15,-5,5,15])B(0.25,0.02,26,G,R.ox+x,0.07,R.oz,{flat:true,p:R.g});for(const z of [-8,0,8])B(38,0.02,0.25,G,R.ox,0.071,R.oz+z,{flat:true,p:R.g});
+ for(const x of [-15,-5,5,15])B(0.25,0.02,26,0x6e5516,R.ox+x,0.07,R.oz,{flat:true,p:R.g});for(const z of [-8,0,8])B(38,0.02,0.25,0x6e5516,R.ox,0.071,R.oz+z,{flat:true,p:R.g});
  B(40,0.4,0.35,G,R.ox,13.8,R.oz-14,{p:R.g,cast:false});B(40,0.3,0.35,G,R.ox,4.6,R.oz-13.9,{p:R.g,cast:false});
- for(const [x,z] of [[-12,-6],[12,-6],[-12,6],[12,6]]){const c=new T.Mesh(new T.CylinderGeometry(0.7,0.8,14,14),mat(G));c.position.set(R.ox+x,7,R.oz+z);R.g.add(c);R.box.push({x0:R.ox+x-0.8,x1:R.ox+x+0.8,z0:R.oz+z-0.8,z1:R.oz+z+0.8})}
- const chandelier=(x,z)=>{const gm=noOutline(toon({color:0xffd24a,emissive:0xffb81c}));const b=new T.Mesh(new T.SphereGeometry(1.2,12,10),gm);b.position.set(R.ox+x,11,R.oz+z);R.g.add(b);
+ for(const [x,z] of [[-12,-6],[12,-6],[-12,6],[12,6]]){const c=new T.Mesh(new T.CylinderGeometry(0.7,0.8,14,14),mat(0x8f7226));c.position.set(R.ox+x,7,R.oz+z);R.g.add(c);R.box.push({x0:R.ox+x-0.8,x1:R.ox+x+0.8,z0:R.oz+z-0.8,z1:R.oz+z+0.8})}
+ const chandelier=(x,z)=>{const gm=noOutline(toon({color:0xc99a34,emissive:0x7a5410}));const b=new T.Mesh(new T.SphereGeometry(1.2,12,10),gm);b.position.set(R.ox+x,11,R.oz+z);R.g.add(b);
   for(let i=0;i<10;i++){const a=i/10*Math.PI*2,d=new T.Mesh(new T.OctahedronGeometry(0.35),gm);d.position.set(R.ox+x+Math.cos(a)*2.3,10.2,R.oz+z+Math.sin(a)*2.3);R.g.add(d)}const ch=new T.Mesh(box,mat(G));ch.scale.set(0.1,2.6,0.1);ch.position.set(R.ox+x,12.7,R.oz+z);R.g.add(ch)};
  chandelier(-8,-2);chandelier(8,-2);chandelier(0,6);
  F(R,40,0.5,4.5,CPAL().c,0,-11.8,6.6,false);for(let i=0;i<20;i++)F(R,0.15,1.1,0.15,G,-19.5+i*2.05,-9.6,7.1,false);F(R,40,0.15,0.2,G,0,-9.6,8.2,false);
@@ -3436,9 +3436,9 @@ function buildCasinoUp(){const G=0xd4af37;
  const defs=[[CPAL().f2,CPAL().w2,'GRAND CASINO · LANTAI 2',[['Baccarat','bc',0x1f4f8a],['Video Poker','vp',0x5e60ce],['Poker 3 Kartu','tcp',0x1f7a4d],['Keno','keno',0x8a1f4f],['Tebak Cangkir','cups',0x7a5a1f]]],
   [CPAL().f3,CPAL().w3,'GRAND CASINO · LANTAI 3 VIP',[['Mines','mines',0x3a2a5a],['Plinko','plinko',0x5a1f2b],['Crash','crash',0x1f4f4a],['Balap Kuda','horse',0x4a3a1f],['Brankas Emas','safe',0x6a5a1f]]]];
  defs.forEach(([fc,wc,title,gs],i)=>{const n=i+1,R=mkRoom(CASK[n],40,28,fc,wc,title,14);R.items.shift();
-  for(const x of [-15,-5,5,15])B(.25,.02,26,G,R.ox+x,.07,R.oz,{flat:true,p:R.g});B(40,.4,.35,G,R.ox,13.8,R.oz-14,{p:R.g,cast:false});
+  for(const x of [-15,-5,5,15])B(.25,.02,26,0x6e5516,R.ox+x,.07,R.oz,{flat:true,p:R.g});B(40,.4,.35,G,R.ox,13.8,R.oz-14,{p:R.g,cast:false});
   sign(title,'#7a1f2b',R.ox,11.5,R.oz-13.8,13,{p:R.g,fg:'#ffd166'});
-  for(const cx of [-9,9]){const b=new T.Mesh(new T.SphereGeometry(1.1,12,10),noOutline(toon({color:0xffd24a,emissive:0xffb81c})));b.position.set(R.ox+cx,11,R.oz);R.g.add(b)}
+  for(const cx of [-9,9]){const b=new T.Mesh(new T.SphereGeometry(1.1,12,10),noOutline(toon({color:0xc99a34,emissive:0x7a5410})));b.position.set(R.ox+cx,11,R.oz);R.g.add(b)}
   F(R,3.6,5,.4,wc,0,R.d/2-.1,0,true);
   [[-13,-4],[-4.5,-4],[4.5,-4],[13,-4],[0,5]].forEach(([x,z],k)=>tableAt(R,x,z,5,3,gs[k][0],gs[k][1],gs[k][2]));
   for(const [x,z,s] of [[-9,4,3],[9,4,5],[-14,3,7],[14,3,9]])staff(R,randLook(s+n),x,z);
@@ -3909,17 +3909,17 @@ for(const v of [2e7,5e7,1e8])if(!BETS.includes(v))BETS.push(v);BETS.sort((a,b)=>
  for(const f of FD)if(!ACTS.casino.some(a=>a.l===f.l))ACTS.casino.push(f)}
 
 /* ---------- ruangan casino merah cerah + lampu emas megah ---------- */
-{const GOLD=0xd4af37,bulbMat=noOutline(toon({color:0xffe27a,emissive:0xffd54a,emissiveIntensity:1})),glowMat=noOutline(toon({color:0xffd24a,emissive:0xffb81c,emissiveIntensity:1}));
+{const GOLD=0xd4af37,bulbMat=noOutline(toon({color:0xcfae52,emissive:0xb88a22,emissiveIntensity:.35})),glowMat=noOutline(toon({color:0xc99a34,emissive:0x8f6414,emissiveIntensity:.35}));
  const sG=new T.SphereGeometry(.2,8,6),sB=new T.SphereGeometry(.38,12,10),tor=(r)=>new T.TorusGeometry(r,.12,6,30).rotateX(Math.PI/2);
  const bulb=(R,x,y,z,big)=>{const m=new T.Mesh(big?sB:sG,big?glowMat:bulbMat);m.position.set(R.ox+x,y,R.oz+z);R.g.add(m);return m};
  const lamp=(R,x,z,k)=>{const y=10.6;B(.14,3,.14,GOLD,R.ox+x,12.4,R.oz+z,{p:R.g,cast:false});
-  for(const [r,dy,n] of [[2.8*k,0,18],[1.7*k,-.9,12]]){const t=new T.Mesh(tor(r),mat(GOLD));t.position.set(R.ox+x,y+dy,R.oz+z);R.g.add(t);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;bulb(R,x+Math.cos(a)*r,y+dy+.3,z+Math.sin(a)*r)}}
-  bulb(R,x,y-.9,z,true);for(let i=0;i<8;i++){const a=i/8*Math.PI*2,c=new T.Mesh(new T.OctahedronGeometry(.28),glowMat);c.position.set(R.ox+x+Math.cos(a)*2.2*k,y-1.6,R.oz+z+Math.sin(a)*2.2*k);R.g.add(c)}};
+  for(const [r,dy,n] of [[2.8*k,0,8],[1.7*k,-.9,5]]){const t=new T.Mesh(tor(r),mat(GOLD));t.position.set(R.ox+x,y+dy,R.oz+z);R.g.add(t);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;bulb(R,x+Math.cos(a)*r,y+dy+.3,z+Math.sin(a)*r)}}
+  bulb(R,x,y-.9,z,true);};
  const sconce=(R,x,z)=>{B(.5,.9,.5,GOLD,R.ox+x,5.6,R.oz+z,{p:R.g,cast:false});bulb(R,x,6.5,z,true)};
  const decorate=R=>{
   for(const [x,z,k] of [[-12,-6,1],[12,-6,1],[-12,6,1],[12,6,1],[0,0,1.25]])lamp(R,x,z,k);
-  for(let x=-19;x<=19;x+=1.6){bulb(R,x,12.6,-13.6);bulb(R,x,4.2,-13.6)}
-  for(let z=-12;z<=12;z+=1.6){bulb(R,-19.6,12.6,z);bulb(R,19.6,12.6,z)}
+  for(let x=-19;x<=19;x+=4.8){bulb(R,x,12.6,-13.6)}
+  for(let z=-12;z<=12;z+=4.8){bulb(R,-19.6,12.6,z);bulb(R,19.6,12.6,z)}
   for(const z of [-9,-3,3,9]){sconce(R,-19.5,z);sconce(R,19.5,z)}
   B(40,.3,.3,GOLD,R.ox,12.3,R.oz-13.7,{p:R.g,cast:false});B(.3,.3,28,GOLD,R.ox-19.7,12.3,R.oz,{p:R.g,cast:false});B(.3,.3,28,GOLD,R.ox+19.7,12.3,R.oz,{p:R.g,cast:false})};
  /* tema meja sesuai game */
