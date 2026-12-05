@@ -740,7 +740,7 @@ function expand(house){
   B(430,0.05,1.4,0xffffff,0,0.06,223,{flat:true});
   const palm=(x,z)=>{for(let i=0;i<5;i++){B(0.5-i*0.05,1.6,0.5-i*0.05,0x9c6b3e,x+i*0.25,0.8+i*1.5,z,{})}for(let i=0;i<6;i++){const l=B(3.4,0.12,0.8,0x3f9f45,x+1.2,7.9,z,{});l.rotation.y=i/6*Math.PI*2;l.rotation.z=-0.35;l.position.x+=Math.cos(i/6*Math.PI*2)*0;}CIRC.push([x,z,0.5])};
   for(const x of [-170,-120,-60,-20,40,85,130,175])palm(x,Rr(188,196));
-  for(const x of [-140,-90,-40,20,60,110,150]){const u=new T.Mesh(new T.ConeGeometry(2.2,1,10),mat(Rp([0xe63946,0xffc233,0x4fb3e8,0x6bbf59])));u.position.set(x,3,208);scene.add(u);B(0.12,3,0.12,0xffffff,x,1.5,208,{cast:false});B(1.4,0.05,2.6,Rp([0xff6b9d,0x8ecae6,0xffd166]),x+1.8,0.09,209,{flat:true})}}
+  for(const x of [-140,-90,-40,20,110,150]){const u=new T.Mesh(new T.ConeGeometry(2.2,1,10),mat(Rp([0xe63946,0xffc233,0x4fb3e8,0x6bbf59])));u.position.set(x,3,208);scene.add(u);B(0.12,3,0.12,0xffffff,x,1.5,208,{cast:false});B(1.4,0.05,2.6,Rp([0xff6b9d,0x8ecae6,0xffd166]),x+1.8,0.09,209,{flat:true})}}
 }
 
 function lot(x,cz){const id='L'+LOTS.length,z=cz+2,g=new T.Group();scene.add(g);
@@ -1897,7 +1897,7 @@ function mapLoop(){if(!$('#mapm').classList.contains('on')){MV.raf=0;return}draw
 function mapZoom(f,ax,ay){const c=$('#bigmap'),r=c.getBoundingClientRect(),span=WS/MV.z,sc=r.width/span;
  let wx=MV.cx,wz=MV.cz;if(ax!=null){wx=MV.cx+(ax-r.left-r.width/2)/sc;wz=MV.cz+(ay-r.top-r.height/2)/sc}
  const nz=Math.max(1,Math.min(12,MV.z*f)),nsc=r.width/(WS/nz);if(ax!=null){MV.cx=wx-(ax-r.left-r.width/2)/nsc;MV.cz=wz-(ay-r.top-r.height/2)/nsc}MV.z=nz;clampMV()}
-function clampMV(){const sp=WS/MV.z,hx=Math.max(0,470-sp/2),hz=Math.max(0,340-sp/2);MV.cx=Math.max(-hx,Math.min(hx,MV.cx));MV.cz=Math.max(-hz,Math.min(hz,MV.cz))}
+function clampMV(){const sp=WS/MV.z,hx=Math.max(0,470-sp/2);MV.cx=Math.max(-hx,Math.min(hx,MV.cx));const lo=-340+sp/2,hi=490-sp/2;MV.cz=lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,MV.cz))}
 function centerMe(){const m=mePos();MV.cx=m.x;MV.cz=m.z;clampMV()}
 {const c=$('#bigmap'),pts=new Map();let pd=0;
  c.style.touchAction='none';
@@ -3011,7 +3011,14 @@ ENTER.push({door:[-300,-228],name:'Bandara Kota Kita',sign:'BANDARA KITA',room:'
 AABB.push({x0:-335,x1:-265,z0:-247,z1:-229},{x0:-304,x1:-296,z0:-246,z1:-234});
 }catch(e){console.error('v15',e)}
 
+try{/* layar penuh otomatis saat mulai main / lanjutkan */
+const goFS=()=>{try{const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}};
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('#bCont,#cGo');if(!t)return;if(t.id==='cGo'&&t.textContent.trim()!=='Mulai main')return;goFS()},true)}catch(e){console.error('fs',e)}
 try{
+/* buka jalan masuk dermaga: buang penghalang pantai di koridor x 52..68, z 190..219 */
+{let ck=0;ANIM.push(dt=>{ck-=dt;if(ck>0)return;ck=0.5;
+ for(let i=AABB.length-1;i>=0;i--){const q=AABB[i];if(q.x1>52&&q.x0<68&&q.z1>190&&q.z0<219&&q.z1<=219)AABB.splice(i,1)}
+ for(let i=CIRC.length-1;i>=0;i--){const c=CIRC[i];if(Math.abs(c[0]-60)<8&&c[1]>190&&c[1]<219)CIRC.splice(i,1)}})}
 window.__pk=(x,z)=>{
  if(Math.abs(x-60)<=3.2&&z>=219&&z<=386)return 1.1;
  if(x>=50.5&&x<=69.5&&z>=386&&z<=404)return 1.1;
