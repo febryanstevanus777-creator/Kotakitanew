@@ -130,7 +130,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #act.on{display:block}
 #ride{position:absolute;right:calc(var(--sr) + 10px);bottom:calc(var(--sb) + 124px);height:48px;padding:0 20px;border-radius:24px;background:#fff;font-weight:800;font-size:15px;box-shadow:0 4px 0 rgba(27,36,51,.25);display:none}
 #ride.on{display:block}
-#jetBtn{position:absolute;right:calc(var(--sr) + 262px);bottom:calc(var(--sb) + 16px);height:46px;padding:0 18px;border-radius:24px;background:linear-gradient(180deg,#fff,#d9e6ff);color:#1f4488;font-weight:800;font-size:14px;box-shadow:0 4px 0 #2b5fb5,inset 0 0 0 2px #b3122f;display:none;z-index:3}#jetBtn.on{display:block}#jetBtn.fly{background:linear-gradient(180deg,#ffe9a8,#f2c230);color:#5a1a00;box-shadow:0 4px 0 #b3122f,inset 0 0 0 2px #1f4488}#jetBtn:active{transform:translateY(3px)}@media (orientation:portrait){#jetBtn{right:calc(var(--sr) + 10px);bottom:calc(var(--sb) + 182px)}}
+#jetBtn{position:absolute;right:calc(var(--sr) + 262px);bottom:calc(var(--sb) + 16px);height:46px;padding:0 18px;border-radius:24px;background:linear-gradient(180deg,#fff,#d9e6ff);color:#1f4488;font-weight:800;font-size:14px;box-shadow:0 4px 0 #2b5fb5,inset 0 0 0 2px #b3122f;display:none;z-index:3}#jetBtn.on{display:block}#jetBtn.fly{background:linear-gradient(180deg,#ffe9a8,#f2c230);color:#5a1a00;box-shadow:0 4px 0 #b3122f,inset 0 0 0 2px #1f4488}#jetBtn:active{transform:translateY(3px)}/* v83: saat tombol Berendam/Keluar dari air tampil, naikkan tombol pesawat agar tidak bertabrakan */@media (orientation:landscape){body:has(#swimBox.on) #jetBtn{bottom:calc(var(--sb) + 76px)}}@media (orientation:portrait){#jetBtn{right:calc(var(--sr) + 10px);bottom:calc(var(--sb) + 182px)}}
 #zoom{position:absolute;right:calc(var(--sr) + 122px);bottom:calc(var(--sb) + 12px);display:flex;flex-direction:column;gap:8px}
 #zoom button{width:46px;height:46px;border-radius:50%;background:#fff;font-weight:800;font-size:28px;line-height:1;box-shadow:0 3px 0 rgba(27,36,51,.25);display:grid;place-items:center;padding-bottom:3px}
 #act:active,#ride:active,.opt:not(:disabled):active,#lrow button:active,#zoom button:active{transform:translateY(3px)}
@@ -1993,10 +1993,12 @@ JZ.addEventListener('pointerdown',e=>{if(joy.id!==null)return;e.preventDefault()
 JZ.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e)});
 const joyEnd=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;K.style.transform='';J.style.left=J.style.top=J.style.bottom='';J.classList.remove('fl')};JZ.addEventListener('pointerup',joyEnd);JZ.addEventListener('pointercancel',joyEnd);
 const cv=ren.domElement,ptrs=new Map();let pinch0=0,pinchZ=11;
-cv.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(err){}if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);pinchZ=zoomT}});
+cv.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,r:e.clientX>innerWidth*0.5});try{cv.setPointerCapture(e.pointerId)}catch(err){}if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);pinchZ=zoomT}});
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
  if(ptrs.size>=2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0>0&&d>0)zoomT=clamp(pinchZ*pinch0/d,ZMIN,ZMAX)}
- else{if(!inRoom||inRoom.home)camYaw-=dx*0.0065;camPitch=clamp(camPitch+dy*0.004,0.12,1.15);lastDrag=performance.now()}});
+ else{if(!inRoom||inRoom.home)camYaw-=dx*0.0065;
+  /* v82: geser di layar kanan: ke atas = zoom besar (dekat), ke bawah = zoom kecil (jauh); layar kiri tetap mengatur sudut kamera */
+  if(p.r)zoomT=clamp(zoomT*Math.exp(dy*0.007),ZMIN,ZMAX);else camPitch=clamp(camPitch+dy*0.004,0.12,1.15);lastDrag=performance.now()}});
 const ptrEnd=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0};cv.addEventListener('pointerup',ptrEnd);cv.addEventListener('pointercancel',ptrEnd);
 cv.addEventListener('wheel',e=>{zoomT=clamp(zoomT*(1+e.deltaY*0.0012),ZMIN,ZMAX)},{passive:true});
 /* v80: tombol langsung bereaksi saat disentuh (pointerdown), tetap jalan walau joystick sedang dipegang jari lain */
