@@ -4159,6 +4159,20 @@ try{
  const _bc66=buildCasino;buildCasino=function(){_bc66.apply(this,arguments);try{casPalBoard()}catch(e){console.error('v66 board',e)}};
 }catch(e){console.error('v66',e)}
 
+/* ===== v68: multi-touch: tombol HUD bereaksi saat ditekan (pointerdown), tetap peka walau joystick sedang ditahan ===== */
+try{
+ const SEL='#act,#ride,#jetBtn,#zIn,#zOut,#bSoak,#bOut,#rideEnd,#viewBack,#tlTg,#misBtn,#sndBtn,#furnBtn,#penBtn';
+ let fastEl=null,fastT=0,self=false,rep=null,repT=null;
+ const stopRep=()=>{clearTimeout(repT);clearInterval(rep);repT=rep=null};
+ const fire=b=>{self=true;try{b.click()}finally{self=false}};
+ document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const b=e.target.closest&&e.target.closest(SEL);if(!b||b.disabled)return;
+  e.preventDefault();fastEl=b;fastT=performance.now();fire(b);
+  if(b.id==='zIn'||b.id==='zOut'){stopRep();repT=setTimeout(()=>{rep=setInterval(()=>fire(b),90)},350)}},true);
+ for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,stopRep,true);
+ addEventListener('blur',stopRep);
+ document.addEventListener('click',e=>{if(self)return;const b=e.target.closest&&e.target.closest(SEL);if(b&&b===fastEl&&performance.now()-fastT<900){e.stopPropagation();e.preventDefault();fastEl=null}},true);
+}catch(e){console.error('v68 fast',e)}
+
 
 }
 }
