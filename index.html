@@ -99,7 +99,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media (orientation:portrait){#hsTalk.on{flex-direction:column}#shLane{width:calc(100vw - var(--sl) - var(--sr) - 20px);bottom:calc(var(--sb) + 140px)}}
 .panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,92vw);max-height:90vh;overflow:auto;padding:14px 18px;display:none;z-index:25;box-shadow:0 0 0 100vmax rgba(15,26,51,.45),0 8px 22px rgba(27,36,51,.2);touch-action:pan-y}
 .pbtn{margin-top:8px;width:100%;height:42px;border-radius:12px;background:#fff;font-weight:700;box-shadow:inset 0 0 0 2px rgba(27,36,51,.15)}
-.prow{display:flex;gap:8px}.prow .pbtn{flex:1}
+.prow{display:flex;gap:8px}.prow .pbtn{flex:1}.pbtn.on{background:var(--ink);color:#fff}
 #codeBox{width:100%;height:58px;margin-top:8px;border-radius:10px;border:2px solid rgba(27,36,51,.15);font:13px/1.3 monospace;padding:6px;user-select:text;-webkit-user-select:text;resize:none}
 .hr{border-top:1px solid rgba(27,36,51,.12);margin:12px 0 4px;font-size:13px;font-weight:700;padding-top:8px}
 #splash{position:fixed;inset:0;z-index:60;background:#14213d;color:#fff;display:grid;place-items:center;text-align:center;transition:opacity .6s}
@@ -363,6 +363,9 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
     <label class="sl">Suasana kota <input type="range" id="vSfx" min="0" max="100"><output id="oSfx"></output></label>
     <label class="chk"><input type="checkbox" id="lq2"> Mode hemat (kualitas grafis lebih ringan)</label>
     <label class="chk"><input type="checkbox" id="fps30"> Batasi 30 FPS (HP lebih adem, baterai awet)</label>
+    <div class="hr">Tulisan nama tempat</div>
+    <div class="prow" id="lblRow"><button class="pbtn" data-m="0">Semua</button><button class="pbtn" data-m="1">Penting saja</button><button class="pbtn" data-m="2">Mati</button></div>
+    <small>Rumah Kamu dan lahan yang sudah dibangun selalu tampil. "Penting saja" hanya menampilkan tempat di dekatmu.</small>
     <button id="sndOff">Bisukan semua</button>
     <div class="hr">Simpanan</div>
     <small>Progresmu tersimpan otomatis di HP ini. Pakai kode simpanan untuk pindah ke HP lain atau sebagai cadangan.</small>
@@ -539,6 +542,7 @@ const KEY='kotakita-v1';
 const fresh=()=>({home:{floors:1,furn:[]},wanted:0,cars:[],heli:false,day:1,t:390,money:150000,n:{kenyang:70,energi:90,bersih:60,senang:75},bahan:0,kursus:false,lots:{},extra:0,talked:[],st:{},mis:[],rain:null,warn:{},px:-42,pz:-18,yaw:Math.PI,mx:-35,mz:-18.5,ride:false,look:{g:'pria',hair:'spiky',hc:'#1b1b22',skin:'#e8b892'},outfit:{shirt:'#ffc233',pants:'#2b3a55',skirt:0,batik:0,cap:'#e63946',hijab:null},owned:['Kaos kuning','Topi merah','Tanpa penutup kepala']});
 let S=fresh(),saved=null;
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.day&&j.n)saved=j}catch(e){}
+let LBLM=0;try{LBLM=+(localStorage.getItem(KEY+'-lbl')||0)||0}catch(e){}
 let LQ=false;try{LQ=localStorage.getItem(KEY+'-lq')==='1'}catch(e){}
 let FPSL=0;try{FPSL=localStorage.getItem(KEY+'-fps30')==='1'?1000/30:0}catch(e){}
 let VOL={mus:60,sfx:80,mute:false};try{Object.assign(VOL,JSON.parse(localStorage.getItem(KEY+'-vol')||'{}'))}catch(e){}
@@ -1878,9 +1882,11 @@ function toast(t,cls){const el=document.createElement('div');el.className='toast
 
 /* label tempat saat zoom jauh */
 const labelEls=[];
-function makeLabels(){const L=$('#labels');for(const k in PL){const s=document.createElement('span');s.textContent=PL[k].name;L.append(s);labelEls.push({el:s,x:PL[k].x,z:PL[k].z-12,y:8})}
+function makeLabels(){const L=$('#labels');for(const k in PL){const s=document.createElement('span');s.textContent=PL[k].name;L.append(s);labelEls.push({el:s,x:PL[k].x,z:PL[k].z-12,y:8,key:k})}
  for(const l of LOTS){const s=document.createElement('span');L.append(s);labelEls.push({el:s,x:l.x,z:l.z,y:7,lot:l})}}
-function updLabels(){const show=camDist>26;for(const o of labelEls){if(!show){o.el.style.display='none';continue}if(o.lot){const w=S.lots[o.lot.id];o.el.textContent=w?BIZ[w].n:'Tanah dijual'}
+function updLabels(){const show=camDist>26;for(const o of labelEls){if(!show){o.el.style.display='none';continue}let keep=o.key==='rumah';if(o.lot){const w=S.lots[o.lot.id];o.el.textContent=w?BIZ[w].n:'Tanah dijual';keep=!!w}
+ if(!keep&&LBLM===2){o.el.style.display='none';continue}
+ if(!keep&&LBLM===1){const me=mePos();if(Math.hypot(o.x-me.x,o.z-me.z)>70){o.el.style.display='none';continue}}
  pv.set(o.x,o.y,o.z).project(cam);if(pv.z>1||Math.abs(pv.x)>1.1||Math.abs(pv.y)>1.1){o.el.style.display='none';continue}o.el.style.display='block';o.el.style.transform=`translate(${(pv.x+1)/2*innerWidth}px,${(1-pv.y)/2*innerHeight}px) translate(-50%,-50%)`}}
 
 /* peta */
@@ -2184,6 +2190,7 @@ function renderCreator(){chips('#cGender',[['pria','Pria'],['wanita','Wanita']],
 $('#cBack').onclick=()=>{$('#creator').classList.remove('on');if(CR.edit){CR.edit=false;busy=false;$('#cGo').textContent='Mulai main'}};
 $('#cGo').onclick=()=>{$('#creator').classList.remove('on');if(CR.edit){CR.edit=false;S.look={g:CR.g,hair:CR.hair,hc:CR.hc,skin:CR.skin};
  refreshPlayer();busy=false;toast('Penampilan baru tersimpan!','gold');save();$('#cGo').textContent='Mulai main';return}begin(false,{...CR})};
+(function(){const row=$('#lblRow'),upd=()=>[...row.children].forEach(b=>b.classList.toggle('on',+b.dataset.m===LBLM));upd();row.onclick=e=>{const b=e.target.closest('button');if(!b)return;LBLM=+b.dataset.m;try{localStorage.setItem(KEY+'-lbl',String(LBLM))}catch(err){}upd();toast(['Semua tulisan tempat ditampilkan.','Hanya tulisan penting dan tempat di dekatmu.','Tulisan tempat disembunyikan, kecuali rumah dan lahan bangunanmu.'][LBLM])}})();
 $('#fps30').checked=FPSL>0;$('#fps30').onchange=e=>{FPSL=e.target.checked?1000/30:0;try{localStorage.setItem(KEY+'-fps30',e.target.checked?'1':'0')}catch(err){}toast(e.target.checked?'Batas 30 FPS aktif. HP jadi lebih adem.':'Batas 30 FPS dimatikan.')};
 $('#lq2').onchange=e=>{$('#lq').checked=e.target.checked;$('#lq').onchange({target:$('#lq')})};
 $('#editLook').onclick=()=>{closePanels();Object.assign(CR,{g:S.look.g,hair:S.outfit.hijab?'hijab':S.look.hair,hc:S.look.hc,skin:S.look.skin,edit:true});$('#cGo').textContent='Simpan penampilan';busy=true;renderCreator();$('#creator').classList.add('on')};
