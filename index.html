@@ -2005,6 +2005,15 @@ function tapNow(el,fn,rep){let tm=null,iv=null;const stop=()=>{clearTimeout(tm);
  for(const ev of ['pointerup','pointercancel','pointerleave'])el.addEventListener(ev,stop);
  el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
  el.addEventListener('keydown',e=>{if(e.code==='Enter'||e.code==='Space'){e.preventDefault();fn()}})}
+/* v80b: tombol ketuk-sekali (pesawat): bereaksi saat jari diangkat, dibatalkan kalau sedang mencubit/menggeser kamera atau jari bergeser */
+function tapOnce(el,fn){let d=null;
+ el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();d={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),ok:ptrs.size===0}});
+ el.addEventListener('pointermove',e=>{if(d&&e.pointerId===d.id&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>12)d.ok=false});
+ el.addEventListener('pointerup',e=>{if(!d||e.pointerId!==d.id)return;const g=d;d=null;if(g.ok&&ptrs.size===0&&performance.now()-g.t<700)fn()});
+ el.addEventListener('pointercancel',()=>{d=null});
+ el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
+ el.addEventListener('keydown',e=>{if(e.code==='Enter'||e.code==='Space'){e.preventDefault();fn()}})}
+window.tapOnce=tapOnce;
 window.tapNow=tapNow;
 tapNow($('#zIn'),()=>{zoomT=clamp(zoomT/1.18,ZMIN,ZMAX)},true);tapNow($('#zOut'),()=>{zoomT=clamp(zoomT*1.18,ZMIN,ZMAX)},true);
 addEventListener('keydown',e=>{keys[e.code]=true;if(!started)return;
@@ -3803,7 +3812,7 @@ window.jetOff=function(){const v=drive;if(!v||!v.jet)return;const alt=v.alt||0;j
  collide(P.pos,0.55,true);P.y+=alt;jetFall=alt>1;
  sfxTransform(false);toast('Kembali ke mode Gundam.')};
 const jb=$('#jetBtn');
-tapNow(jb,()=>{if(drive&&drive.jet)jetOff();else jetOn()});
+tapOnce(jb,()=>{if(drive&&drive.jet)jetOff();else jetOn()});
 setInterval(()=>{try{const fl=!!(drive&&drive.jet);if(fl&&(!wearG()||inRoom)){jetOff()}
  const show=started&&!inRoom&&!RIDE&&!VIEW&&!SHOW&&!SC.on&&(fl||(!busy&&wearG()));
  jb.classList.toggle('on',!!show);jb.classList.toggle('fly',fl);jb.textContent=fl?'🧍 Mode Gundam':'✈️ Mode Pesawat'}catch(e){}},250);
