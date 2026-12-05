@@ -999,7 +999,7 @@ function collide(p,r,foot){for(const b of AABB){if(b.water&&foot)continue;const 
   if(d2<r*r){if(d2>1e-6){const d=Math.sqrt(d2);p.x=cx+dx/d*r;p.z=cz+dz/d*r}else{const e=[p.x-b.x0,b.x1-p.x,p.z-b.z0,b.z1-p.z],m=Math.min(...e);if(m===e[0])p.x=b.x0-r;else if(m===e[1])p.x=b.x1+r;else if(m===e[2])p.z=b.z0-r;else p.z=b.z1+r}}}
  for(const c of CIRC){const dx=p.x-c[0],dz=p.z-c[1],d=Math.hypot(dx,dz),m=c[2]+r;if(d<m&&d>1e-4){p.x=c[0]+dx/d*m;p.z=c[1]+dz/d*m}}
  for(const c of cars){if(c.cx===undefined)continue;for(const k of [-1.4,0,1.4]){const cx=c.cx+c.dx*k,cz=c.cz+c.dz*k,dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz),m=1.25+r;if(d<m&&d>1e-4){p.x=cx+dx/d*m;p.z=cz+dz/d*m}}}
- p.x=clamp(p.x,-455,455);p.z=clamp(p.z,-285,foot?320:219)}
+ p.x=clamp(p.x,-455,455);p.z=clamp(p.z,-285,foot?486:219)}
 
 /* ---------------- suara ---------------- */
 const AF={pagi:'musik-pagi.mp3',malam:'musik-malam.mp3',siang:'kota-siang.mp3',jalan:'jalan-raya.mp3',pasar:'pasar.mp3',malamjalan:'jalan-malam.mp3',jangkrik:'jangkrik.mp3',orang:'orang-ngobrol.mp3'};
@@ -2018,7 +2018,7 @@ function movePlayer(dt){let jx=SOAK||PLACE&&false?0:joy.x,jy=SOAK?0:joy.y;
  let sp=0;if(mag>0.08&&!(fly&&drive.alt<0.4)){const fx=Math.sin(camYaw),fz=Math.cos(camYaw),rx=-Math.cos(camYaw),rz=Math.sin(camYaw);let dx=fx*-jy+rx*jx,dz=fz*-jy+rz*jx;const l=Math.hypot(dx,dz);dx/=l;dz/=l;
   sp=riding?V.sp*mag:swim?2.8:run?7.4:AUTO.on&&mag>0.9?5.6:4.3*Math.min(1,mag*1.4);P.yaw=angLerp(P.yaw,Math.atan2(dx,dz),Math.min(1,dt*(riding?V.turn:12)));
   const mvx=riding?Math.sin(P.yaw):dx,mvz=riding?Math.cos(P.yaw):dz,ox=P.pos.x,oz=P.pos.z;P.pos.x+=mvx*sp*dt;P.pos.z+=mvz*sp*dt;
-  if(inRoom)(inRoom.home?collideHome:collideRoom)(P.pos,0.5);else if(fly&&drive.alt>12){P.pos.x=clamp(P.pos.x,-540,540);P.pos.z=clamp(P.pos.z,-270,330)}else collide(P.pos,riding?V.r:0.55,!riding);
+  if(inRoom)(inRoom.home?collideHome:collideRoom)(P.pos,0.5);else if(fly&&drive.alt>12){P.pos.x=clamp(P.pos.x,-540,540);P.pos.z=clamp(P.pos.z,-270,520)}else collide(P.pos,riding?V.r:0.55,!riding);
   const moved=Math.hypot(P.pos.x-ox,P.pos.z-oz);if(!riding&&!inRoom){walkAcc+=moved;if(walkAcc>=10){ev('jalan',walkAcc);walkAcc=0}}
   }
  playerSpeed=sp;
@@ -2889,8 +2889,8 @@ for(let i=0;i<70;i++)human(R(-200,200),R(190,218),.05);
 for(let i=0;i<9;i++){const x=-170+i*42,g=new T.Group(),c=pick(CL);part(g,bx,0x8a5a2b,0,1,0,5,2,2.4);part(g,cone,c,0,3.6,0,7.5,1.8,7.5,{});part(g,cyl,0x5a3a1a,-2.4,1.8,-1.1,.2,3.6,.2);part(g,cyl,0x5a3a1a,2.4,1.8,-1.1,.2,3.6,.2);part(g,bx,0xfff1c2,0,2.15,1.25,4.6,.25,.7,{e:1});g.position.set(x,.03,194);G.add(g);human(x,191.5,.03,0xffffff);for(let k=0;k<3;k++)human(x+R(-3,3),R(196,200),.03)}
 for(let i=0;i<12;i++){const x=-190+i*34,g=new T.Group();part(g,cyl,0x5a3a1a,0,2,0,.2,4,.2);part(g,cone,pick([0xe63946,0x4fb3e8,0xffc233]),0,4.1,0,5,1.2,5);g.position.set(x+R(-5,5),0,R(205,215));G.add(g)}
 /* ---- dermaga / jembatan pemandangan + pulau terpencil ---- */
-part(G,bx,0x9a6b3a,60,.9,300,6,.4,160);for(let i=0;i<30;i++){part(G,cyl,0x5a3a1a,57,-.2,226+i*5.4,.5,2.8,.5);part(G,cyl,0x5a3a1a,63,-.2,226+i*5.4,.5,2.8,.5)}
-for(let i=0;i<14;i++){part(G,bx,0x6b4a2a,57,1.7,222+i*11,.2,1.2,.2);part(G,bx,0x6b4a2a,63,1.7,222+i*11,.2,1.2,.2)}
+part(G,bx,0x9a6b3a,60,.9,303,6,.4,166);for(let i=0;i<31;i++){part(G,cyl,0x5a3a1a,57,-.2,226+i*5.4,.5,2.8,.5);part(G,cyl,0x5a3a1a,63,-.2,226+i*5.4,.5,2.8,.5)}
+for(let i=0;i<15;i++){part(G,bx,0x6b4a2a,57,1.7,222+i*11,.2,1.2,.2);part(G,bx,0x6b4a2a,63,1.7,222+i*11,.2,1.2,.2)}
 part(G,bx,0x9a6b3a,60,.9,395,18,.4,18);
 const isl=new T.Group();isl.position.set(60,0,430);part(isl,cyl,0xf2dca0,0,.2,0,70,1.2,70);part(isl,cyl,0x5aa84a,0,1.2,0,50,1,50);part(isl,cone,0x6b6f78,-8,6,4,20,12,16);
 for(let i=0;i<12;i++){const a=i*.9,r=R(10,24),t=new T.Group();part(t,cyl,0x7a5230,0,3,0,.7,6,.7);for(let k=0;k<5;k++)part(t,cone,0x2f8f3f,Math.cos(k*1.25)*1.6,6.2,Math.sin(k*1.25)*1.6,3.6,.5,.9,{ry:-k*1.25,rz:1.2});t.position.set(Math.cos(a)*r,1,Math.sin(a)*r);CIRC.push([60+Math.cos(a)*r,430+Math.sin(a)*r,0.9]);isl.add(t)}
@@ -2930,10 +2930,14 @@ bc.rotation.y+=dt*2});
  const place=()=>{try{const on=!!(S&&P.obj),r=document.getElementById('lrow').getBoundingClientRect(),sb=document.getElementById('sndBtn').getBoundingClientRect();fs.style.display=on?'':'none';const tr=document.getElementById('tl').getBoundingClientRect();fs.style.left=Math.max(8,Math.min(Math.round(tr.right+10),innerWidth-fs.offsetWidth-8))+'px';fs.style.top=Math.round(tr.top)+'px'}catch(e){}};
  setInterval(place,700);addEventListener('resize',place);
  const updFs=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);fs.innerHTML='\u26F6 Layar Penuh: <b style="color:'+(on?'#2a9d8f':'#e63946')+'">'+(on?'HIDUP':'MATI')+'</b>'};updFs();document.addEventListener('fullscreenchange',updFs);document.addEventListener('webkitfullscreenchange',updFs)}
-G.traverse(o=>{if(o.material)o.material.fog=false});A.traverse(o=>{if(o.material)o.material.fog=false});
-{const bm=new T.Mesh(new T.CylinderGeometry(1.2,1.2,70,12,1,true),new T.MeshBasicMaterial({color:0x6fe0ff,transparent:true,opacity:.35,fog:false,depthWrite:false}));bm.position.set(-300,35,-226);scene.add(bm);
+/* kabut tebal untuk distrik jauh (bandara, mal, perumahan): dari jauh tertutup seperti awan */
+const SFM=new Map();
+const SF=window.__strongFog=(root,keep,cx,cz,rad)=>{const mats=[];root.traverse(o=>{if(!o.isMesh||!o.material||(keep&&!keep(o)))return;const m0=o.material;let m=SFM.get(m0);if(!m){m=m0.clone();m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>','#ifdef USE_FOG\nfloat fogFactor=smoothstep(fogNear*0.5,fogFar*0.62,fogDepth);\ngl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);\n#endif');};m.customProgramCacheKey=()=>'sfog1';m.fog=true;SFM.set(m0,m);mats.push(m)}o.material=m});
+ if(cx!==undefined&&mats.length)ANIM.push(()=>{const far=Math.hypot(cam.position.x-cx,cam.position.z-cz)-rad>scene.fog.far*0.45;for(const m of mats){if(far!==m.__far){m.__far=far;m.userData.outlineParameters=far?NOL:undefined}}})};
+SF(A);
+{const bm=new T.Mesh(new T.CylinderGeometry(1.2,1.2,70,12,1,true),new T.MeshBasicMaterial({color:0x6fe0ff,transparent:true,opacity:.35,depthWrite:false}));bm.position.set(-300,35,-226);scene.add(bm);
  const cv=document.createElement('canvas');cv.width=512;cv.height=128;const c=cv.getContext('2d');c.fillStyle='#1f3b73';c.fillRect(0,0,512,128);c.fillStyle='#fff';c.font='800 70px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('✈ BANDARA',256,68);
- const sg=new T.Mesh(new T.PlaneGeometry(48,12),new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),fog:false}));sg.position.set(-300,78,-226);scene.add(sg)}
+ const sg=new T.Mesh(new T.PlaneGeometry(48,12),new T.MeshBasicMaterial({map:new T.CanvasTexture(cv)}));sg.position.set(-300,78,-226);scene.add(sg);SF(bm);SF(sg)}
 })();
 }catch(e){console.error('v11',e)}
 
@@ -3054,7 +3058,7 @@ const _d2=drawMap;
 drawMap=function(c,big){_d2(c,big);const g=c.getContext('2d'),W=c.width,H=c.height,me=mePos();let cx,cz,span;if(big){span=WS/MV.z;cx=MV.cx;cz=MV.cz}else{span=120;cx=me.x;cz=me.z}
  const sc=Math.min(W,H)/span,X=x=>(x-cx)*sc+W/2,Y=z=>(z-cz)*sc+H/2;g.save();g.fillStyle='#8d939c';g.fillRect(X(MX-50),Y(MZ-36),100*sc,64*sc);g.fillStyle='#f9c6d6';g.fillRect(X(MX-28),Y(MZ-22),56*sc,44*sc);g.strokeStyle='rgba(27,36,51,.5)';g.strokeRect(X(MX-28),Y(MZ-22),56*sc,44*sc);
  if(big){const fs=Math.max(11,Math.min(W,H)/38);g.font='bold '+fs+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=fs*.3;g.strokeStyle='#fff';g.strokeText('Mal Besar',X(MX),Y(MZ));g.fillStyle='#1b2433';g.fillText('Mal Besar',X(MX),Y(MZ))}g.restore()};
-mg.traverse(o=>{if(o.material)o.material.fog=false});}catch(e){console.error('v18',e)}
+window.__strongFog(mg,null,MX,MZ,60);}catch(e){console.error('v18',e)}
 
 try{
 const CX=300,CZ=-340,dg=new T.Group();scene.add(dg);
@@ -3095,7 +3099,7 @@ drawMap=function(c,big){_d3(c,big);const g=c.getContext('2d'),W=c.width,H=c.heig
  g.fillStyle='#e8a98f';for(let i=0;i<8;i++){g.fillRect(X(CX-90+i*24),Y(CZ-39),12*sc,10*sc);g.fillRect(X(CX-90+i*24),Y(CZ+13),12*sc,10*sc)}
  g.fillStyle='#3fa9e0';g.beginPath();g.ellipse(X(CX),Y(CZ+52),36*sc,17*sc,0,0,6.3);g.fill();
  if(big){const fs=Math.max(11,Math.min(W,H)/38);g.font='bold '+fs+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=fs*.3;g.strokeStyle='#fff';g.strokeText('Perumahan Asri & Danau',X(CX),Y(CZ+4));g.fillStyle='#1b2433';g.fillText('Perumahan Asri & Danau',X(CX),Y(CZ+4))}g.restore()};
-dg.traverse(o=>{if(o.material)o.material.fog=false});lnk.material.fog=false;}catch(e){console.error('v20',e)}
+window.__strongFog(dg,null,CX,CZ,130);window.__strongFog(lnk);}catch(e){console.error('v20',e)}
 
 try{
 const COS={
