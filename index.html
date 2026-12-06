@@ -486,7 +486,7 @@ body.pinching #heli,body.pinching #zoom,body.pinching #act,body.pinching #ride,b
     <div class="how" id="iosHint" style="display:none">Di iPhone: ketuk tombol Bagikan lalu pilih "Tambahkan ke Layar Utama".</div>
     <label class="chk"><input type="checkbox" id="lq"> Mode hemat (tanpa bayangan dan garis tepi, lebih ringan di HP lama)</label>
     <div class="how" id="startMsg">Joystick kiri untuk jalan (dorong penuh untuk lari). Geser layar untuk memutar kamera, cubit dua jari atau tombol + / − untuk zoom. Tombol kuning untuk masuk tempat atau ngobrol. Nyalakan suara HP. Di laptop: WASD, Shift lari, E aksi, F motor, M peta, scroll untuk zoom.</div>
-    <div class="credit">© Febryan Games · v128</div>
+    <div class="credit">© Febryan Games · v129</div>
   </div>
 </div>
 
@@ -4490,7 +4490,7 @@ function g3Sync(on){const u=P.obj.userData;if(on&&!u.g3){u.g3=g3Build();u.g3.rot
 const GNO=3.8/2.3,GIN=3.4/2.3,GGI=20/2.3,G3B=GGI;
 function gThump(){if(!AU||!AU.on)return;try{const c=AU.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(34,t+0.28);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.3,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+0.36);o.connect(g);g.connect(AU.sfx);o.start(t);o.stop(t+0.4)}catch(e){}}
 window.__g3wade=()=>{try{const q=P.obj&&P.obj.userData.g3;if(!q||!q.visible||inRoom||!S||S.gmode!=='giant'||!g3On())return false;return q.userData.rs>(GNO+GGI)/2}catch(e){return false}};
-/* v128: cipratan air saat Gundam giant melangkah di laut/kolam */
+/* v129: cipratan air saat Gundam giant melangkah di laut/kolam */
 const SPN=220,spGeo=new T.SphereGeometry(1,6,4),spMat=new T.MeshBasicMaterial({color:0xd6f3ff,transparent:true,opacity:0.9}),spIM=new T.InstancedMesh(spGeo,spMat,SPN);spIM.frustumCulled=false;spIM.count=SPN;scene.add(spIM);
 const spP=[];for(let i=0;i<SPN;i++)spP.push({x:0,y:-99,z:0,vx:0,vy:0,vz:0,l:0,s:1});
 const spD=new T.Object3D();let spI=0;
@@ -4604,18 +4604,16 @@ const _ul=updLight;updLight=function(tt){_ul.apply(this,arguments);try{const g=c
 })()}catch(e){console.error('v109 lampu',e)}
 
 
-}
-}
 
 
-/* ===== v128: Godzilla muncul tiap Senin 20.00-21.00 di laut sekitar Pulau Terpencil ===== */
+/* ===== v129: Godzilla muncul setiap hari pukul 17.00-24.00 (jam game) di laut sekitar Pulau Terpencil ===== */
 try{
 const GZS=62,GZY=-1.4,GZPATH=[[-5,408],[-14,446],[12,484],[60,502],[108,484],[134,446],[125,408]];
 const gz={st:'hidden',g:null,mx:null,A:{},cur:null,load:0,t:0,x:60,z:506,y:-82,yaw:Math.PI,wp:3,dir:1,rt:16,fin:null,sn:0,snd:false,clk:0,roarT:0,wd:2.4};
 const gzWant=()=>!!S&&S.t>=1020&&S.t<1440;
 const gzSoon=()=>!!S&&S.t>=960&&S.t<1440;
 const ease=k=>k*k*(3-2*k),wrapA=a=>{while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a};
-/* v128: pembaca GLB Godzilla (tanpa GLTFLoader): rangka, bobot kulit, animasi */
+/* v129: pembaca GLB Godzilla (tanpa GLTFLoader): rangka, bobot kulit, animasi */
 function gzBuild(buf,tex,noOL){
  const dv=new DataView(buf),jl=dv.getUint32(12,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl))),BS=20+jl+8;
  const CT={5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array},NC={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
@@ -4711,11 +4709,11 @@ ANIM.push(dt=>{try{
  g.position.set(gz.x,gz.y,gz.z);g.rotation.y=gz.yaw;
  g.visible=!inRoom;
  if(g.visible){gz.mx.update(dt);const f=0.95+0.3*Math.sin(gz.clk*3.2)+1.1*roarBump;gz.fin.color.setRGB(f,f,f)}
-}catch(e){console.error('v128 gz',e)}});
+}catch(e){console.error('v129 gz',e)}});
 window.__gz=gz;window.__gzWant=gzWant;
-}catch(e){console.error('v128',e)}
+}catch(e){console.error('v129',e)}
 
-/* ===== v128: indikator jam HP + baterai (kapsul gelap di sebelah uang) ===== */
+/* ===== v129: indikator jam HP + baterai (kapsul gelap di sebelah uang) ===== */
 try{
 const rtT=$('#rtT'),rtP=$('#rtP'),rtF=$('#rtF'),rtZ=$('#rtZ'),rtBat=$('#rtBat'),rtSep=$('#rtSep');
 const two=n=>String(n).padStart(2,'0');
@@ -4730,9 +4728,9 @@ if(navigator.getBattery){
    rtZ.style.display=b.charging?'':'none'};
   upd();b.addEventListener('levelchange',upd);b.addEventListener('chargingchange',upd)}).catch(noBat)
 }else noBat();
-}catch(e){console.error('v128 rt',e)}
+}catch(e){console.error('v129 rt',e)}
 
-/* ===== v128: penanda Godzilla di peta kecil dan peta besar ===== */
+/* ===== v129: penanda Godzilla di peta kecil dan peta besar ===== */
 try{
 const _dm3=drawMap;
 drawMap=function(c,big){_dm3(c,big);try{
@@ -4757,10 +4755,10 @@ drawMap=function(c,big){_dm3(c,big);try{
   const want=window.__gzWant&&window.__gzWant();
   const t=on?'Godzilla sedang muncul di laut dekat Pulau Terpencil':(gz.load===-1?'Godzilla gagal dimuat · cek file godzilla.glb':(want?'Godzilla sedang dimuat…':'Godzilla muncul setiap jam 17.00–24.00'));
   const fs=Math.max(11,Math.min(W,H)/42);g.font='bold '+fs+'px sans-serif';g.textAlign='left';g.textBaseline='bottom';g.lineJoin='round';g.lineWidth=fs*.3;g.strokeStyle='#fff';g.fillStyle='#1b2433';g.strokeText(t,10,H-8);g.fillText(t,10,H-8)}
- g.restore()}catch(e){console.error('v128 map',e)}};
-}catch(e){console.error('v128 map',e)}
+ g.restore()}catch(e){console.error('v129 map',e)}};
+}catch(e){console.error('v129 map',e)}
 
-/* ===== v128: peringatan "makhluk buas terdeteksi" saat Godzilla dekat pemain ===== */
+/* ===== v129: peringatan "makhluk buas terdeteksi" saat Godzilla dekat pemain ===== */
 try{
 const GZR=250,GZR_OUT=310;
 const st=document.createElement('style');st.textContent='#gzWarn{position:absolute;left:50%;top:calc(var(--st,8px) + 56px);transform:translateX(-50%);z-index:60;pointer-events:none;display:none;align-items:center;gap:8px;background:#d93636;color:#fff;font-weight:800;font-size:15px;padding:7px 16px;border-radius:99px;box-shadow:0 3px 0 rgba(80,10,10,.45),0 0 0 3px rgba(255,255,255,.85);white-space:nowrap;animation:gzw 0.9s ease-in-out infinite}#gzWarn small{font-weight:700;font-size:12px;opacity:.9}@keyframes gzw{0%,100%{background:#d93636}50%{background:#a81f1f}}';document.head.append(st);
@@ -4775,9 +4773,10 @@ ANIM.push(dt=>{try{
  if(!near&&d<GZR){near=true;el.style.display='flex';toast('⚠ Makhluk buas terdeteksi di dekatmu!','bad');beep()}
  else if(near&&d>GZR_OUT){near=false;el.style.display='none'}
  if(near){upd-=dt;if(upd<=0){upd=0.25;wd.textContent='· '+Math.round(d)+' m'}}
-}catch(e){console.error('v128 warn',e)}});
-}catch(e){console.error('v128 warn',e)}
-
+}catch(e){console.error('v129 warn',e)}});
+}catch(e){console.error('v129 warn',e)}
+}
+}
 </script>
 <script>if('serviceWorker' in navigator){let reloaded=false;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||!had)return;reloaded=true;try{if(typeof save==='function')save()}catch(e){}location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{r.update();setInterval(()=>r.update(),30*60*1000)}).catch(()=>{}))}</script>
 <script>(function(){var tl=document.getElementById('tl'),tg=document.getElementById('tlTg');if(!tl||!tg)return;
