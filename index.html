@@ -375,6 +375,16 @@ body.mapon #mapm .sheet{pointer-events:auto}
 body.mapon #hud *{pointer-events:none!important}
 body.mapon #hud #joyZone{pointer-events:auto!important}
 body.mapon canvas:not(#bigmap){pointer-events:none}
+/* ===== v107: tombol bulat besar + kunci saat cubit ===== */
+#heli{right:calc(var(--sr) + 184px);bottom:calc(var(--sb) + 12px);gap:12px}
+#heli button{width:68px;height:68px;border-radius:50%;padding:0;font-size:14px;line-height:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none}
+#heli button#hUp::before{content:'↑';display:block;font-size:22px;line-height:1}
+#heli button#hDown::before{content:'↓';display:block;font-size:22px;line-height:1}
+#zoom{right:calc(var(--sr) + 120px);bottom:calc(var(--sb) + 12px);width:auto;gap:12px;background:none;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible}
+#zoom button{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.26);border:1px solid rgba(255,255,255,.5);box-shadow:0 2px 8px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:30px;padding-bottom:3px;touch-action:none}
+#zoom button+button{border-top:1px solid rgba(255,255,255,.5)}
+body.pinching #heli,body.pinching #zoom,body.pinching #act,body.pinching #ride,body.pinching #jetBtn,body.pinching #gmBtn{opacity:.35;transition:opacity .12s}
+@media (max-height:420px){#heli button{width:62px;height:62px}#zoom{right:calc(var(--sr) + 108px);width:auto}#zoom button{width:50px;height:50px}}
 </style>
 </head>
 <body>
@@ -2132,6 +2142,16 @@ cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return
   camPitch=clamp(camPitch+dy*0.005,inRoom?0.45:LOOKMIN,1.15);lastDrag=performance.now()}});
 const ptrEnd=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0};cv.addEventListener('pointerup',ptrEnd);cv.addEventListener('pointercancel',ptrEnd);
 cv.addEventListener('wheel',e=>{zoomT=clamp(zoomT*(1+e.deltaY*0.0012),ZMIN,ZMAX)},{passive:true});
+/* v107: saat cubit, tombol kanan terkunci; jari kedua yang mendarat di tombol ikut jadi cubit, bukan menekan tombol */
+{const GUARD='#heli,#zoom,#act,#ride,#jetBtn,#gmBtn',upd=()=>document.body.classList.toggle('pinching',ptrs.size>=2);
+ window.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const t=e.target&&e.target.closest?e.target.closest(GUARD):null;
+  if(!t||ptrs.size<1||ptrs.has(e.pointerId))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,r:e.clientX>innerWidth*0.5});try{cv.setPointerCapture(e.pointerId)}catch(err){}
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);pinchZ=zoomT}upd()},true);
+ cv.addEventListener('pointerdown',upd);
+ for(const ev of ['pointerup','pointercancel'])window.addEventListener(ev,e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;upd()},true);
+ window.addEventListener('touchend',e=>{if(!e.touches.length){ptrs.clear();pinch0=0;upd()}},true)}
 /* v80: tombol langsung bereaksi saat disentuh (pointerdown), tetap jalan walau joystick sedang dipegang jari lain */
 function tapNow(el,fn,rep){let tm=null,iv=null;const stop=()=>{clearTimeout(tm);clearInterval(iv);tm=iv=null};
  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();stop();fn();if(rep){tm=setTimeout(()=>{iv=setInterval(fn,110)},350)}});
