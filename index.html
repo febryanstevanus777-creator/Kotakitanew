@@ -2006,7 +2006,7 @@ GAMES.roda=()=>{CAS.rv=CAS.rv||1;$('#casSub').textContent='Tebak angka yang berh
 $('#needs').innerHTML=NEEDS.map(n=>`<div class="need" id="nd-${n[0]}"><span>${n[1]}</span><div class="bar"><i style="background:${n[2]}"></i></div></div>`).join('');
 function wxTxt(){const h=S.t/60;if(raining())return'Hujan deras';return h<5?'Dini hari':h<10?'Pagi cerah':h<15?'Siang terik':h<18.3?'Sore cerah':'Malam'}
 function hud(){$('#dayn').textContent='Hari '+S.day+' · '+DAYS[(S.day-1)%7];$('#clock').textContent=hhmm(S.t);$('#wx').textContent=wxTxt()+' · '+npcs.length+' warga';$('#stars').textContent=S.wanted?'★'.repeat(S.wanted)+'☆'.repeat(5-S.wanted)+' DICARI POLISI':'';
- for(const [k] of NEEDS){const el=$('#nd-'+k);el.querySelector('i').style.width=S.n[k]+'%';el.classList.toggle('low',S.n[k]<20)}
+ for(const [k] of NEEDS){const el=$('#nd-'+k);el.querySelector('i').style.width=S.n[k]+'%';el.classList.toggle('low',S.n[k]<20);{const v=Math.max(0,Math.min(100,Math.round(S.n[k]))),mb=document.querySelector('#tdots b[data-k="'+k+'"]');if(mb){mb.querySelector('.g i').style.width=v+'%';const em=mb.querySelector('em'),tx=v+'%';if(em.textContent!==tx)em.textContent=tx}}}
  $('#mval').textContent=rp(S.money);$('#msub').textContent=(S.chips>0?'Chip '+rp(S.chips)+' · ':'')+'Bahan masak '+S.bahan+(Object.keys(S.lots).length?' · '+Object.keys(S.lots).length+' usaha':'');
  $('#misBtn').textContent=S.mis.filter(m=>m.ok).length+'/'+S.mis.length}
 function renderMis(){$('#misList').innerHTML='';storyLi();for(const m of S.mis){const li=document.createElement('li');if(m.ok)li.className='ok';const b=document.createElement('b');b.textContent=m.ok?'✓':'';
@@ -4333,8 +4333,7 @@ const _ul=updLight;updLight=function(tt){_ul.apply(this,arguments);try{const g=c
 function set(m){tl.classList.toggle('min',m);tg.setAttribute('aria-expanded',!m);try{localStorage.setItem('kk-hudmin',m?'1':'0')}catch(e){}}
 try{if(localStorage.getItem('kk-hudmin')==='1')set(true)}catch(e){}
 tg.addEventListener('click',function(){set(!tl.classList.contains('min'))});
-function upd(){if(!tl.classList.contains('min'))return;try{var n=S.n;[].forEach.call(document.querySelectorAll('#tdots b'),function(b){var v=Math.max(0,Math.min(100,Math.round(n[b.dataset.k])));b.querySelector('.g i').style.width=v+'%';var e=b.querySelector('em'),t=v+'%';if(e.textContent!==t)e.textContent=t})}catch(e){}}
-tg.addEventListener('click',function(){setTimeout(upd,0)});upd();setInterval(upd,500)})();</script>
+})();</script>
 <script>
 /* v97: tombol X kecil di pojok kanan atas + peta tidak memblokir joystick */
 (function(){
