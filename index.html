@@ -486,7 +486,7 @@ body.pinching #heli,body.pinching #zoom,body.pinching #act,body.pinching #ride,b
     <div class="how" id="iosHint" style="display:none">Di iPhone: ketuk tombol Bagikan lalu pilih "Tambahkan ke Layar Utama".</div>
     <label class="chk"><input type="checkbox" id="lq"> Mode hemat (tanpa bayangan dan garis tepi, lebih ringan di HP lama)</label>
     <div class="how" id="startMsg">Joystick kiri untuk jalan (dorong penuh untuk lari). Geser layar untuk memutar kamera, cubit dua jari atau tombol + / − untuk zoom. Tombol kuning untuk masuk tempat atau ngobrol. Nyalakan suara HP. Di laptop: WASD, Shift lari, E aksi, F motor, M peta, scroll untuk zoom.</div>
-    <div class="credit">© Febryan Games · v126</div>
+    <div class="credit">© Febryan Games · v128</div>
   </div>
 </div>
 
@@ -4490,7 +4490,7 @@ function g3Sync(on){const u=P.obj.userData;if(on&&!u.g3){u.g3=g3Build();u.g3.rot
 const GNO=3.8/2.3,GIN=3.4/2.3,GGI=20/2.3,G3B=GGI;
 function gThump(){if(!AU||!AU.on)return;try{const c=AU.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(34,t+0.28);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.3,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+0.36);o.connect(g);g.connect(AU.sfx);o.start(t);o.stop(t+0.4)}catch(e){}}
 window.__g3wade=()=>{try{const q=P.obj&&P.obj.userData.g3;if(!q||!q.visible||inRoom||!S||S.gmode!=='giant'||!g3On())return false;return q.userData.rs>(GNO+GGI)/2}catch(e){return false}};
-/* v126: cipratan air saat Gundam giant melangkah di laut/kolam */
+/* v128: cipratan air saat Gundam giant melangkah di laut/kolam */
 const SPN=220,spGeo=new T.SphereGeometry(1,6,4),spMat=new T.MeshBasicMaterial({color:0xd6f3ff,transparent:true,opacity:0.9}),spIM=new T.InstancedMesh(spGeo,spMat,SPN);spIM.frustumCulled=false;spIM.count=SPN;scene.add(spIM);
 const spP=[];for(let i=0;i<SPN;i++)spP.push({x:0,y:-99,z:0,vx:0,vy:0,vz:0,l:0,s:1});
 const spD=new T.Object3D();let spI=0;
@@ -4608,14 +4608,14 @@ const _ul=updLight;updLight=function(tt){_ul.apply(this,arguments);try{const g=c
 }
 
 
-/* ===== v126: Godzilla muncul tiap Senin 20.00-21.00 di laut sekitar Pulau Terpencil ===== */
+/* ===== v128: Godzilla muncul tiap Senin 20.00-21.00 di laut sekitar Pulau Terpencil ===== */
 try{
 const GZS=62,GZY=-1.4,GZPATH=[[-5,408],[-14,446],[12,484],[60,502],[108,484],[134,446],[125,408]];
 const gz={st:'hidden',g:null,mx:null,A:{},cur:null,load:0,t:0,x:60,z:506,y:-82,yaw:Math.PI,wp:3,dir:1,rt:16,fin:null,sn:0,snd:false,clk:0,roarT:0,wd:2.4};
 const gzWant=()=>!!S&&S.t>=1020&&S.t<1440;
 const gzSoon=()=>!!S&&S.t>=960&&S.t<1440;
 const ease=k=>k*k*(3-2*k),wrapA=a=>{while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a};
-/* v126: pembaca GLB Godzilla (tanpa GLTFLoader): rangka, bobot kulit, animasi */
+/* v128: pembaca GLB Godzilla (tanpa GLTFLoader): rangka, bobot kulit, animasi */
 function gzBuild(buf,tex,noOL){
  const dv=new DataView(buf),jl=dv.getUint32(12,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl))),BS=20+jl+8;
  const CT={5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array},NC={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
@@ -4711,11 +4711,11 @@ ANIM.push(dt=>{try{
  g.position.set(gz.x,gz.y,gz.z);g.rotation.y=gz.yaw;
  g.visible=!inRoom;
  if(g.visible){gz.mx.update(dt);const f=0.95+0.3*Math.sin(gz.clk*3.2)+1.1*roarBump;gz.fin.color.setRGB(f,f,f)}
-}catch(e){console.error('v126 gz',e)}});
-window.__gz=gz;
-}catch(e){console.error('v126',e)}
+}catch(e){console.error('v128 gz',e)}});
+window.__gz=gz;window.__gzWant=gzWant;
+}catch(e){console.error('v128',e)}
 
-/* ===== v126: indikator jam HP + baterai (kapsul gelap di sebelah uang) ===== */
+/* ===== v128: indikator jam HP + baterai (kapsul gelap di sebelah uang) ===== */
 try{
 const rtT=$('#rtT'),rtP=$('#rtP'),rtF=$('#rtF'),rtZ=$('#rtZ'),rtBat=$('#rtBat'),rtSep=$('#rtSep');
 const two=n=>String(n).padStart(2,'0');
@@ -4730,7 +4730,53 @@ if(navigator.getBattery){
    rtZ.style.display=b.charging?'':'none'};
   upd();b.addEventListener('levelchange',upd);b.addEventListener('chargingchange',upd)}).catch(noBat)
 }else noBat();
-}catch(e){console.error('v126 rt',e)}
+}catch(e){console.error('v128 rt',e)}
+
+/* ===== v128: penanda Godzilla di peta kecil dan peta besar ===== */
+try{
+const _dm3=drawMap;
+drawMap=function(c,big){_dm3(c,big);try{
+ const gz=window.__gz;if(!gz)return;
+ const g=c.getContext('2d'),W=c.width,H=c.height,me=mePos();let cx,cz,span;
+ if(big){span=WS/MV.z;cx=MV.cx;cz=MV.cz}else{span=120;cx=me.x;cz=me.z}
+ const sc=Math.min(W,H)/span,X=x=>(x-cx)*sc+W/2,Y=z=>(z-cz)*sc+H/2;
+ const on=gz.st!=='hidden';
+ g.save();
+ if(on){
+  const r=big?Math.max(9,Math.min(W,H)/45):Math.max(7,W/24);let px=X(gz.x),py=Y(gz.z),out=false;
+  const m=r+5;if(px<m||px>W-m||py<m||py>H-m){out=true;const ax=px-W/2,ay=py-H/2,k=Math.min((W/2-m)/Math.abs(ax||1e-6),(H/2-m)/Math.abs(ay||1e-6));px=W/2+ax*k;py=H/2+ay*k}
+  const pulse=0.55+0.45*Math.sin(Date.now()/260);
+  g.lineJoin='round';g.lineWidth=3;
+  g.strokeStyle='rgba(55,162,255,'+(0.35+0.5*pulse).toFixed(2)+')';g.beginPath();g.arc(px,py,r+4,0,6.3);g.stroke();
+  g.fillStyle='#1d6b48';g.strokeStyle='#fff';g.beginPath();g.arc(px,py,r,0,6.3);g.fill();g.stroke();
+  g.fillStyle='#fff';g.font='bold '+Math.round(r*1.35)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('G',px,py+1);
+  if(out){const a=Math.atan2(py-H/2,px-W/2);g.fillStyle='#1d6b48';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(px+Math.cos(a)*(r+10),py+Math.sin(a)*(r+10));g.lineTo(px+Math.cos(a+2.4)*(r+2),py+Math.sin(a+2.4)*(r+2));g.lineTo(px+Math.cos(a-2.4)*(r+2),py+Math.sin(a-2.4)*(r+2));g.closePath();g.fill();g.stroke()}
+  if(big){const fs=Math.max(11,Math.min(W,H)/38);g.font='bold '+fs+'px sans-serif';g.lineWidth=fs*.3;g.strokeStyle='#fff';g.fillStyle='#0d3b26';g.strokeText('Godzilla',px,py+r+fs);g.fillText('Godzilla',px,py+r+fs)}
+ }
+ if(big){
+  const want=window.__gzWant&&window.__gzWant();
+  const t=on?'Godzilla sedang muncul di laut dekat Pulau Terpencil':(gz.load===-1?'Godzilla gagal dimuat · cek file godzilla.glb':(want?'Godzilla sedang dimuat…':'Godzilla muncul setiap jam 17.00–24.00'));
+  const fs=Math.max(11,Math.min(W,H)/42);g.font='bold '+fs+'px sans-serif';g.textAlign='left';g.textBaseline='bottom';g.lineJoin='round';g.lineWidth=fs*.3;g.strokeStyle='#fff';g.fillStyle='#1b2433';g.strokeText(t,10,H-8);g.fillText(t,10,H-8)}
+ g.restore()}catch(e){console.error('v128 map',e)}};
+}catch(e){console.error('v128 map',e)}
+
+/* ===== v128: peringatan "makhluk buas terdeteksi" saat Godzilla dekat pemain ===== */
+try{
+const GZR=250,GZR_OUT=310;
+const st=document.createElement('style');st.textContent='#gzWarn{position:absolute;left:50%;top:calc(var(--st,8px) + 56px);transform:translateX(-50%);z-index:60;pointer-events:none;display:none;align-items:center;gap:8px;background:#d93636;color:#fff;font-weight:800;font-size:15px;padding:7px 16px;border-radius:99px;box-shadow:0 3px 0 rgba(80,10,10,.45),0 0 0 3px rgba(255,255,255,.85);white-space:nowrap;animation:gzw 0.9s ease-in-out infinite}#gzWarn small{font-weight:700;font-size:12px;opacity:.9}@keyframes gzw{0%,100%{background:#d93636}50%{background:#a81f1f}}';document.head.append(st);
+const el=document.createElement('div');el.id='gzWarn';el.innerHTML='<span>⚠ Makhluk buas terdeteksi</span><small id="gzWd"></small>';
+(document.getElementById('app')||document.body).append(el);
+const wd=el.querySelector('#gzWd');let near=false,upd=0;
+function beep(){if(!AU||!AU.on||!AU.ctx)return;try{const c=AU.ctx;for(let i=0;i<3;i++){const t=c.currentTime+i*0.22,o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.setValueAtTime(i%2?660:880,t);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.12,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.18);o.connect(g);g.connect(AU.sfx);o.start(t);o.stop(t+0.2)}}catch(e){}}
+ANIM.push(dt=>{try{
+ const gz=window.__gz;const act=!!gz&&gz.st!=='hidden'&&!inRoom&&typeof started!=='undefined'&&started;
+ if(!act){if(near||el.style.display==='flex'){near=false;el.style.display='none'}return}
+ const d=Math.hypot(P.pos.x-gz.x,P.pos.z-gz.z);
+ if(!near&&d<GZR){near=true;el.style.display='flex';toast('⚠ Makhluk buas terdeteksi di dekatmu!','bad');beep()}
+ else if(near&&d>GZR_OUT){near=false;el.style.display='none'}
+ if(near){upd-=dt;if(upd<=0){upd=0.25;wd.textContent='· '+Math.round(d)+' m'}}
+}catch(e){console.error('v128 warn',e)}});
+}catch(e){console.error('v128 warn',e)}
 
 </script>
 <script>if('serviceWorker' in navigator){let reloaded=false;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||!had)return;reloaded=true;try{if(typeof save==='function')save()}catch(e){}location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{r.update();setInterval(()=>r.update(),30*60*1000)}).catch(()=>{}))}</script>
