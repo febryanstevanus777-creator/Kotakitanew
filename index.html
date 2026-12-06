@@ -362,6 +362,19 @@ body:has(#showUI.on) #toasts{top:auto;bottom:calc(var(--sb) + 18px)}
 #kkvInfo{margin-top:8px;font-size:14px}#kkvInfo b{font-size:18px}
 #ksInfo{font-size:13px;margin:2px 0 8px}#ksBuy{display:flex;gap:8px;flex-wrap:wrap}#ksBuy .big{flex:1;min-width:140px}
 #ksRes{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}#ksRes .kc{width:86px}
+
+/* ===== v97 ===== */
+button.close:not(#casClose){background:linear-gradient(180deg,#ef5350,#c62828)!important;color:#fff!important;box-shadow:0 3px 0 #8e1b1b!important}
+#cas #casClose{background:#e63946!important;color:#fff!important;box-shadow:0 0 16px rgba(255,70,80,.75),0 3px 0 #8e1b1b!important}
+#cas.lk #casClose{background:#2b2230!important;color:#7d7385!important;box-shadow:inset 0 0 0 2px #4a3d54!important;opacity:.75;pointer-events:none}
+.xbtn{position:absolute;top:6px;right:6px;width:34px;height:34px;padding:0;border-radius:50%;background:#d64545;color:#fff;font-size:17px;font-weight:900;line-height:1;z-index:8;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.28)}
+#cas.lk .xbtn{background:#2b2230;color:#7d7385;opacity:.75;pointer-events:none}
+.sheet>h2,.panel>h3,.panel>h2,.cashead,.mirHead,.mapside>h2{padding-right:42px}
+body.mapon #mapm{pointer-events:none;background:rgba(15,26,51,.12)}
+body.mapon #mapm .sheet{pointer-events:auto}
+body.mapon #hud *{pointer-events:none!important}
+body.mapon #hud #joyZone{pointer-events:auto!important}
+body.mapon canvas:not(#bigmap){pointer-events:none}
 </style>
 </head>
 <body>
@@ -502,7 +515,7 @@ body:has(#showUI.on) #toasts{top:auto;bottom:calc(var(--sb) + 18px)}
 <div id="cas" class="modal"><div class="sheet card casbox"><div class="cashead"><h2 id="casT">Casino</h2><div id="casBal"></div></div>
  <div class="sub" id="casSub"></div><div id="casArea"></div><div class="betlbl">Taruhan</div><div class="chips2" id="casBets"></div><div id="casRes"></div><div class="btns" id="casAct"></div>
  <button class="close" id="casClose">✔ Selesai</button><small class="note">Hanya hiburan untuk usia 18+. Uang game tidak bisa ditukar uang asli.</small>
- <div id="casStart"><h3 id="casStartT"></h3><p>Siap bermain? Tekan tombol di bawah untuk mulai.</p><button id="casPlay" type="button">▶ BERMAIN</button><button id="casDone" type="button">Selesai</button></div></div></div>
+ </div></div>
 <div id="talk" class="card"><canvas id="tFace" width="152" height="152"></canvas><div><b id="tName">Warga</b><p id="tLine"></p><button id="tOk">Oke</button></div></div>
 <div id="fade"><b>Zzz…</b></div>
 
@@ -1865,7 +1878,7 @@ function openCashier(){busy=true;menuOpen='kasir';sfxTick();$('#mTitle').textCon
  el.append(opt('Beli chip pakai semua uang',rp(S.money),S.money<10000,()=>confirmBox('Pakai SEMUA uang?','Seluruh uangmu '+rp(S.money)+' akan jadi chip. Yakin?','Ya, semua',()=>{S.chips=(S.chips||0)+S.money;S.money=0;sfxCoin();openCashier();hud();save()})));
  el.append(opt('Tukar semua chip jadi uang',chipTxt(),!(S.chips>0),()=>confirmBox('Tukar chip jadi uang?','Yakin menukar semua chip ('+rp(S.chips)+') kembali jadi uang?','Ya, tukar',()=>{S.money+=S.chips;S.chips=0;sfxCoin();openCashier();hud();save()})));$('#menu').classList.add('on')}
 /* --- permainan --- */
-const CAS={game:null,bet:50000,lock:false};const BETS=[10000,50000,100000,500000,1000000,5000000];
+const CAS={game:null,bet:50000,_l:false,get lock(){return this._l},set lock(v){this._l=!!v;casLockUi()}};function casLockUi(){const c=document.getElementById('cas'),b=document.getElementById('casClose');if(c)c.classList.toggle('lk',CAS._l);if(b)b.disabled=CAS._l}const BETS=[10000,50000,100000,500000,1000000,5000000];
 const GN={slot:'Mesin slot',roulette:'Roulette',bj:'Blackjack',dadu:'Dadu Besar–Kecil',roda:'Roda keberuntungan'};
 function openGame(g){if(!(S.chips>0)){toast('Beli chip dulu di kasir dekat pintu masuk.','bad');return}busy=true;CAS.game=g;CAS.lock=false;S.jackpot=S.jackpot||5000000;$('#casT').textContent=GN[g];$('#casRes').textContent='';$('#casRes').className='';renderBets();GAMES[g]();casBal();$('#cas').classList.add('on');casStartShow(g)}
 function casBal(){$('#casBal').textContent=chipTxt()}
@@ -1874,10 +1887,8 @@ function takeBet(){if(CAS.lock)return false;if((S.chips||0)<CAS.bet){casRes('Chi
 function casRes(t,c){const r=$('#casRes');r.textContent=t;r.className=c||''}
 function win(total,txt){S.chips+=total;casBal();renderBets();casRes(txt+(total?' +'+rp(total):''),total>0?'win':'lose');if(total>0)sfxCoin();save();hud()}
 function actBtns(list){const a=$('#casAct');a.innerHTML='';for(const [t,fn,cls,id] of list){const b=document.createElement('button');b.className='big'+(cls?' '+cls:'');b.textContent=t;if(id)b.id=id;b.onclick=fn;a.append(b)}}
-function casStartShow(g){$('#casStartT').textContent=GN[g]||'Permainan';$('#casStart').classList.add('on')}
-$('#casPlay').onclick=()=>{$('#casStart').classList.remove('on');sfxTick()};
-$('#casDone').onclick=()=>{$('#casStart').classList.remove('on');$('#casClose').click()};
-$('#casClose').onclick=()=>{if(CAS.lock)return;$('#casStart').classList.remove('on');$('#cas').classList.remove('on');CAS.game=null;busy=false;hud()};
+function casStartShow(g){}
+$('#casClose').onclick=()=>{if(CAS.lock)return;$('#cas').classList.remove('on');CAS.game=null;busy=false;hud()};
 const GAMES={};
 /* v41: modal game selalu muat satu layar, tanpa scroll */
 const FITS=[['cas','.casbox'],['rhythm','.sheet']];let fitT=0;
@@ -4144,5 +4155,20 @@ function set(m){tl.classList.toggle('min',m);tg.setAttribute('aria-expanded',!m)
 try{if(localStorage.getItem('kk-hudmin')==='1')set(true)}catch(e){}
 tg.addEventListener('click',function(){set(!tl.classList.contains('min'))});
 setInterval(function(){if(!tl.classList.contains('min'))return;try{var n=S.n;[].forEach.call(document.querySelectorAll('#tdots b'),function(b){b.firstChild.style.width=Math.max(0,Math.min(100,n[b.dataset.k]))+'%'})}catch(e){}},500)})();</script>
+<script>
+/* v97: tombol X kecil di pojok kanan atas + peta tidak memblokir joystick */
+(function(){
+ const sel='button.close,#mapClose,#mirNo';
+ document.querySelectorAll('.sheet,.panel').forEach(c=>{
+  const cb=c.querySelector(sel);if(!cb||c.querySelector('.xbtn'))return;
+  const x=document.createElement('button');x.type='button';x.className='xbtn';x.textContent='\u2715';x.setAttribute('aria-label','Tutup');
+  x.addEventListener('click',e=>{e.stopPropagation();cb.click()});
+  if(getComputedStyle(c).position==='static')c.style.position='relative';
+  c.appendChild(x)});
+ const m=document.getElementById('mapm');
+ if(m)new MutationObserver(()=>document.body.classList.toggle('mapon',m.classList.contains('on'))).observe(m,{attributes:true,attributeFilter:['class']});
+ try{casLockUi()}catch(e){}
+})();
+</script>
 </body>
 </html>
