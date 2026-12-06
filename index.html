@@ -413,7 +413,7 @@ body.pinching #heli,body.pinching #zoom,body.pinching #act,body.pinching #ride,b
     <div class="how" id="iosHint" style="display:none">Di iPhone: ketuk tombol Bagikan lalu pilih "Tambahkan ke Layar Utama".</div>
     <label class="chk"><input type="checkbox" id="lq"> Mode hemat (tanpa bayangan dan garis tepi, lebih ringan di HP lama)</label>
     <div class="how" id="startMsg">Joystick kiri untuk jalan (dorong penuh untuk lari). Geser layar untuk memutar kamera, cubit dua jari atau tombol + / − untuk zoom. Tombol kuning untuk masuk tempat atau ngobrol. Nyalakan suara HP. Di laptop: WASD, Shift lari, E aksi, F motor, M peta, scroll untuk zoom.</div>
-    <div class="credit">© Febryan Games · v118</div>
+    <div class="credit">© Febryan Games · v119</div>
   </div>
 </div>
 
@@ -4349,5 +4349,16 @@ tg.addEventListener('click',function(){set(!tl.classList.contains('min'))});
  try{casLockUi()}catch(e){}
 })();
 </script>
+<script>(function(){
+/* v119: tombol peta bereaksi langsung saat disentuh, walau analog kiri sedang dipegang */
+function fast(el){if(!el||el.__fast)return;el.__fast=1;let t0=0;
+ el.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse')return;e.preventDefault();e.stopPropagation();t0=Date.now();el.__fc=1;try{el.click()}finally{el.__fc=0}},true);
+ el.addEventListener('click',function(e){if(el.__fc)return;if(Date.now()-t0<900){e.stopImmediatePropagation();e.preventDefault()}},true)}
+function wire(){fast(document.getElementById('mini'));
+ var m=document.getElementById('mapm');if(!m)return;
+ ['mapClose','mzIn','mzOut','mzMe','mzMis','mzWp'].forEach(function(id){fast(document.getElementById(id))});
+ m.querySelectorAll('.xbtn').forEach(fast)}
+wire();setTimeout(wire,1500);
+})();</script>
 </body>
 </html>
