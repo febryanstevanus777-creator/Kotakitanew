@@ -413,7 +413,7 @@ body.pinching #heli,body.pinching #zoom,body.pinching #act,body.pinching #ride,b
     <div class="how" id="iosHint" style="display:none">Di iPhone: ketuk tombol Bagikan lalu pilih "Tambahkan ke Layar Utama".</div>
     <label class="chk"><input type="checkbox" id="lq"> Mode hemat (tanpa bayangan dan garis tepi, lebih ringan di HP lama)</label>
     <div class="how" id="startMsg">Joystick kiri untuk jalan (dorong penuh untuk lari). Geser layar untuk memutar kamera, cubit dua jari atau tombol + / − untuk zoom. Tombol kuning untuk masuk tempat atau ngobrol. Nyalakan suara HP. Di laptop: WASD, Shift lari, E aksi, F motor, M peta, scroll untuk zoom.</div>
-    <div class="credit">© Febryan Games · v117</div>
+    <div class="credit">© Febryan Games · v118</div>
   </div>
 </div>
 
@@ -4164,11 +4164,11 @@ function jetSndStart(){if(!AU.on||JS.n)return;try{const c=AU.ctx,t=c.currentTime
  const gW2=c.createGain();gW2.gain.value=0;o1.connect(wf);o2.connect(wf);wf.connect(gW2);
  const out=c.createGain();out.gain.value=1;gN.connect(out);gR.connect(out);gW2.connect(out);out.connect(AU.sfx);
  ns.start();o1.start();o2.start();
- gN.gain.setTargetAtTime(0.2,t,0.3);gR.gain.setTargetAtTime(0.55,t,0.3);gW2.gain.setTargetAtTime(0.03,t,0.3);
+ gN.gain.setTargetAtTime(0.14,t,0.3);gR.gain.setTargetAtTime(0.36,t,0.3);gW2.gain.setTargetAtTime(0.022,t,0.3);
  JS.n={ns,o1,o2,bp,gN,gR,gW2,out}}catch(e){JS.n=null}}
 function jetSndUpd(v,climb){const n=JS.n;if(!n||!AU.on)return;const t=AU.ctx.currentTime,k=clamp(v+Math.max(0,climb)*0.25,0,1.2);
- n.bp.frequency.setTargetAtTime(650+k*1700,t,0.12);n.gN.gain.setTargetAtTime(0.16+k*0.3,t,0.12);n.gR.gain.setTargetAtTime(0.45+k*0.4,t,0.12);
- n.o1.frequency.setTargetAtTime(170+k*260,t,0.15);n.o2.frequency.setTargetAtTime(342+k*520,t,0.15);n.gW2.gain.setTargetAtTime(0.025+k*0.045,t,0.15)}
+ n.bp.frequency.setTargetAtTime(650+k*1700,t,0.12);n.gN.gain.setTargetAtTime(0.12+k*0.1,t,0.12);n.gR.gain.setTargetAtTime(0.3+k*0.1,t,0.12);
+ n.o1.frequency.setTargetAtTime(170+k*260,t,0.15);n.o2.frequency.setTargetAtTime(342+k*520,t,0.15);n.gW2.gain.setTargetAtTime(0.02+k*0.015,t,0.15)}
 function jetSndStop(){const n=JS.n;if(!n)return;JS.n=null;try{const t=AU.ctx.currentTime;n.out.gain.setTargetAtTime(0,t,0.12);setTimeout(()=>{try{n.ns.stop();n.o1.stop();n.o2.stop();n.out.disconnect()}catch(e){}},700)}catch(e){}}
 function sfxTransform(up){if(!AU.on)return;try{const c=AU.ctx,t=c.currentTime;
  const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='sawtooth';f.type='lowpass';f.frequency.value=2600;
