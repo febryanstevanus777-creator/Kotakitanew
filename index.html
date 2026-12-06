@@ -148,7 +148,7 @@ body:has(#showUI.on) #toasts{top:auto;bottom:calc(var(--sb) + 18px)}
 #act.on{display:block}
 #ride{position:absolute;right:calc(var(--sr) + 10px);bottom:calc(var(--sb) + 124px);height:48px;padding:0 20px;border-radius:24px;background:#fff;font-weight:800;font-size:15px;box-shadow:0 4px 0 rgba(27,36,51,.25);display:none}
 #ride.on{display:block}
-#jetBtn{position:absolute;right:calc(var(--sr) + 262px);bottom:calc(var(--sb) + 16px);height:46px;padding:0 18px;border-radius:24px;background:linear-gradient(180deg,#fff,#d9e6ff);color:#1f4488;font-weight:800;font-size:14px;box-shadow:0 4px 0 #2b5fb5,inset 0 0 0 2px #b3122f;display:none;z-index:3}#jetBtn.on{display:block}#jetBtn.fly{background:linear-gradient(180deg,#ffe9a8,#f2c230);color:#5a1a00;box-shadow:0 4px 0 #b3122f,inset 0 0 0 2px #1f4488}#jetBtn:active{transform:translateY(3px)}/* v83: saat tombol Berendam/Keluar dari air tampil, naikkan tombol pesawat agar tidak bertabrakan */@media (orientation:landscape){body:has(#swimBox.on) #jetBtn{bottom:calc(var(--sb) + 76px)}}@media (orientation:portrait){#jetBtn{right:calc(var(--sr) + 10px);bottom:calc(var(--sb) + 182px)}}
+#jetBtn{position:absolute;right:calc(var(--sr) + 262px);bottom:calc(var(--sb) + 16px);height:46px;padding:0 18px;border-radius:24px;background:linear-gradient(180deg,#fff,#d9e6ff);color:#1f4488;font-weight:800;font-size:14px;box-shadow:0 4px 0 #2b5fb5,inset 0 0 0 2px #b3122f;display:none;z-index:3}#jetBtn.on{display:block}#gmBtn{position:absolute;right:calc(var(--sr) + 262px);bottom:calc(var(--sb) + 70px);height:42px;padding:0 18px;border:0;border-radius:24px;font-weight:800;font-size:14px;display:none;z-index:3;background:linear-gradient(180deg,#ff9a8a,#e0392f);color:#fff;box-shadow:0 4px 0 #9c1f18,inset 0 0 0 2px #fff3}#gmBtn.on{display:block}#gmBtn.toN{background:linear-gradient(180deg,#8fe6a2,#2fa84f);color:#0b3d1a;box-shadow:0 4px 0 #1d7a37,inset 0 0 0 2px #fff6}#jetBtn.fly{background:linear-gradient(180deg,#ffe9a8,#f2c230);color:#5a1a00;box-shadow:0 4px 0 #b3122f,inset 0 0 0 2px #1f4488}#jetBtn:active{transform:translateY(3px)}/* v83: saat tombol Berendam/Keluar dari air tampil, naikkan tombol pesawat agar tidak bertabrakan */@media (orientation:landscape){body:has(#swimBox.on) #jetBtn{bottom:calc(var(--sb) + 76px)}}@media (orientation:portrait){#jetBtn{right:calc(var(--sr) + 10px);bottom:calc(var(--sb) + 182px)}}
 #zoom{position:absolute;right:calc(var(--sr) + 122px);bottom:calc(var(--sb) + 12px);display:flex;flex-direction:column;gap:8px}
 #zoom button{width:46px;height:46px;border-radius:50%;background:#fff;font-weight:800;font-size:28px;line-height:1;box-shadow:0 3px 0 rgba(27,36,51,.25);display:grid;place-items:center;padding-bottom:3px}
 #act:active,#ride:active,.opt:not(:disabled):active,#lrow button:active,#zoom button:active{transform:translateY(3px)}
@@ -433,6 +433,7 @@ body.mapon canvas:not(#bigmap){pointer-events:none}
   <div id="joy" class="p"><div id="knob"></div></div>
   <div id="heli"><button id="hUp" class="p">Naik</button><button id="hDown" class="p">Turun</button></div>
   <button id="jetBtn" class="p" type="button">✈️ Mode Pesawat</button>
+  <button id="gmBtn" class="p" type="button">🗻 Mode Giant</button>
   <div id="zoom"><button id="zIn" class="p" aria-label="Zoom in">+</button><button id="zOut" class="p" aria-label="Zoom out">−</button></div>
   <button id="ride" class="p">Naik motor</button>
   <div id="swimBox"><button id="bSoak" class="p">Berendam</button><button id="bOut" class="p">Keluar dari air</button></div>
@@ -1115,7 +1116,7 @@ function flyCollide(r){const p=P.pos,al=drive.alt;
  if(al<12){p.x=clamp(p.x,-455,455);p.z=clamp(p.z,-285,219)}else{p.x=clamp(p.x,-540,540);p.z=clamp(p.z,-270,520)}}
 function flyPost(){const V=drive.jet?VT.jet:VT[drive.kind],rm=roofMin(P.pos.x,P.pos.z);if(drive.alt<rm)drive.alt=rm;airObs(V.r);
  const b=roofUnder(P.pos.x,P.pos.z,-0.3),on=!!(b&&b.flat&&drive.alt<=b.h+0.7);
- if(on!==!!drive.onRoof){drive.onRoof=on;if(on)toast('Mendarat di atap gedung. '+(drive.jet?'Tekan Mode Gundam untuk turun ke atap.':'Tekan Keluar untuk turun ke atap.'),'gold')}}
+ if(on!==!!drive.onRoof){drive.onRoof=on;if(on)toast('Mendarat di atap gedung. '+(drive.jet?'Tekan Mode Normal untuk turun ke atap.':'Tekan Keluar untuk turun ke atap.'),'gold')}}
 function roofWalk(){const b=P.roof;if(!b)return;P.pos.x=clamp(P.pos.x,b.x0+0.6,b.x1-0.6);P.pos.z=clamp(P.pos.z,b.z0+0.6,b.z1-0.6)}
 function terjun(){const b=P.roof;if(!b||FALL.on||busy)return;
  const dl=P.pos.x-b.x0,dr=b.x1-P.pos.x,df=P.pos.z-b.z0,db=b.z1-P.pos.z,m=Math.min(dl,dr,df,db);
@@ -2170,7 +2171,7 @@ function movePlayer(dt){let jx=SOAK||PLACE&&false?0:joy.x,jy=SOAK?0:joy.y;
  if(fly){const J=drive.jet;if(hUp||keys.KeyQ)drive.alt=Math.min(J?140:80,drive.alt+dt*(J?22:12));if(hDown||keys.KeyZ)drive.alt=Math.max(J?5:0,drive.alt-dt*(J?22:12))}
  const mag=Math.min(1,Math.hypot(jx,jy)),run=!riding&&!swim&&(keys.ShiftLeft||keys.ShiftRight||(joy.id!==null&&mag>0.93));exertion=run?1:swim&&!SOAK?1.3:0;
  let sp=0;if(mag>0.08&&!(fly&&drive.alt<0.4)){const fx=Math.sin(camYaw),fz=Math.cos(camYaw),rx=-Math.cos(camYaw),rz=Math.sin(camYaw);let dx=fx*-jy+rx*jx,dz=fz*-jy+rz*jx;const l=Math.hypot(dx,dz);dx/=l;dz/=l;
-  sp=riding?V.sp*mag:swim?2.8:run?7.4:AUTO.on&&mag>0.9?5.6:4.3*Math.min(1,mag*1.4);P.yaw=angLerp(P.yaw,Math.atan2(dx,dz),Math.min(1,dt*(riding?V.turn:12)));
+  sp=riding?V.sp*mag:swim?2.8:run?7.4:AUTO.on&&mag>0.9?5.6:4.3*Math.min(1,mag*1.4);if(!riding&&!swim&&window.__g3spd)sp*=window.__g3spd();P.yaw=angLerp(P.yaw,Math.atan2(dx,dz),Math.min(1,dt*(riding?V.turn:12)));
   const mvx=riding?Math.sin(P.yaw):dx,mvz=riding?Math.cos(P.yaw):dz,ox=P.pos.x,oz=P.pos.z;P.pos.x+=mvx*sp*dt;P.pos.z+=mvz*sp*dt;
   if(inRoom)(inRoom.home?collideHome:collideRoom)(P.pos,0.5);else if(fly)flyCollide(V.r);else if(P.roof&&!riding)roofWalk();else collide(P.pos,riding?V.r:0.55,!riding);
   const moved=Math.hypot(P.pos.x-ox,P.pos.z-oz);if(!riding&&!inRoom){walkAcc+=moved;if(walkAcc>=10){ev('jalan',walkAcc);walkAcc=0}}
@@ -4136,12 +4137,12 @@ window.jetOff=function(){const v=drive;if(!v||!v.jet)return;const alt=v.alt||0;j
  riding=false;drive=null;P.obj.visible=true;$('#heli').classList.remove('on');
  const rf=roofUnder(P.pos.x,P.pos.z,-0.3);if(rf&&rf.flat&&alt<=rf.h+0.8){landRoof(rf);sfxTransform(false);toast('Kamu mendarat di atap. Tekan Terjun untuk melompat turun.');return}
  collide(P.pos,0.55,true);P.y+=alt;jetFall=alt>1;
- sfxTransform(false);toast('Kembali ke mode Gundam.')};
+ sfxTransform(false);S.gmode='normal';toast('Kembali ke Mode Normal.')};
 const jb=$('#jetBtn');
 tapOnce(jb,()=>{if(drive&&drive.jet)jetOff();else jetOn()});
 setInterval(()=>{try{const fl=!!(drive&&drive.jet);if(fl&&(!wearG()||inRoom)){jetOff()}
  const show=started&&!inRoom&&!RIDE&&!VIEW&&!SHOW&&!SC.on&&(fl||(!busy&&wearG()));
- jb.classList.toggle('on',!!show);jb.classList.toggle('fly',fl);jb.textContent=fl?'🧍 Mode Gundam':'✈️ Mode Pesawat'}catch(e){}},250);
+ jb.classList.toggle('on',!!show);jb.classList.toggle('fly',fl);jb.textContent=fl?'🧍 Mode Normal':'✈️ Mode Pesawat'}catch(e){}},250);
 document.addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&jb.classList.contains('on')){if(drive&&drive.jet)jetOff();else jetOn()}});
 }catch(e){console.error('v62 jet',e)}
 
@@ -4160,18 +4161,20 @@ function g3Build(){const sc=G3.s,root=new T.Group(),body=new T.Group(),J={};root
  root.userData={body,J,ph:0,t:0,mv:0,rs:0,k:0};return root}
 function g3Sync(on){const u=P.obj.userData;if(on&&!u.g3){u.g3=g3Build();u.g3.rotation.y=u.yaw||0;P.obj.add(u.g3)}
  if(u.g3){u.g3.visible=on;u.card.visible=!on;if(!on&&u.sh)u.sh.scale.setScalar(1)}}
-const G3B=6.5/2.3;
+const GNO=3.8/2.3,GIN=3.4/2.3,GGI=9/2.3,G3B=GGI;
+function gThump(){if(!AU||!AU.on)return;try{const c=AU.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(34,t+0.28);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.3,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+0.36);o.connect(g);g.connect(AU.sfx);o.start(t);o.stop(t+0.4)}catch(e){}}
+window.__g3spd=()=>{try{const q=P.obj&&P.obj.userData.g3;if(!q||!q.visible||inRoom)return 1;return 1+clamp((q.userData.rs-GNO)/(GGI-GNO),0,1)*1.0}catch(e){return 1}};
 window.__g3k=()=>{try{const q=P.obj&&P.obj.userData.g3;return q&&q.visible&&P.obj.visible&&!inRoom?(q.userData.k||0):0}catch(e){return 0}};
 function g3Anim(u,speed,dt,sit){const q=u.g3,A=q.userData,J=A.J;dt=Math.min(dt,0.05);A.t+=dt;
- const tgt=(inRoom||sit)?1:G3B;if(!A.rs)A.rs=tgt;A.rs=lerp(A.rs,tgt,Math.min(1,dt*6));q.scale.setScalar(A.rs);A.k=clamp((A.rs-1)/(G3B-1),0,1);if(u.sh)u.sh.scale.setScalar(A.rs);
+ const gm=(S&&S.gmode==='giant')?'giant':'normal',gi=gm==='giant'&&!inRoom&&!sit,tgt=sit?1:(inRoom?GIN:(gm==='giant'?GGI:GNO));if(!A.rs)A.rs=tgt;A.rs=lerp(A.rs,tgt,Math.min(1,dt*6));q.scale.setScalar(A.rs);A.k=clamp((A.rs-1)/(GGI-1),0,1);if(u.sh)u.sh.scale.setScalar(A.rs);
  q.rotation.y=angLerp(q.rotation.y,u.yaw,Math.min(1,dt*14));
- const mov=!sit&&speed>0.3,amp=mov?Math.min(0.85,0.35+speed*0.07):0;
- A.mv=lerp(A.mv,amp,Math.min(1,dt*10));if(mov)A.ph+=dt*(4.5+speed*0.9)/Math.sqrt(A.rs);
+ const mov=!sit&&speed>0.3,amp=mov?(gi?Math.min(1.05,0.65+speed*0.05):Math.min(0.85,0.35+speed*0.07)):0;
+ A.mv=lerp(A.mv,amp,Math.min(1,dt*10));if(mov){const pb=A.ph;A.ph+=gi?dt*(1.7+speed*0.06):dt*(4.5+speed*0.9)/Math.sqrt(A.rs);if(gi&&A.mv>0.5&&Math.cos(pb)*Math.cos(A.ph)<0){A.sq=1;gThump()}}A.sq=Math.max(0,(A.sq||0)-dt*4);
  const sw=Math.sin(A.ph)*A.mv,k=Math.min(1,dt*12);
  const tL=sit?-1.3:sw,tR=sit?-1.3:-sw,aL=sit?-0.7:-sw*0.8,aR=sit?-0.7:sw*0.8;
  J.legL.rotation.x=lerp(J.legL.rotation.x,tL,k);J.legR.rotation.x=lerp(J.legR.rotation.x,tR,k);
  J.armL.rotation.x=lerp(J.armL.rotation.x,aL,k);J.armR.rotation.x=lerp(J.armR.rotation.x,aR,k);
- const by=sit?-0.55:(mov?Math.abs(Math.sin(A.ph))*0.05*(A.mv/0.5):Math.sin(A.t*2)*0.015);
+ const by=sit?-0.55:(mov?(gi?Math.abs(Math.sin(A.ph))*0.07*A.mv-A.sq*0.07:Math.abs(Math.sin(A.ph))*0.05*(A.mv/0.5)):Math.sin(A.t*2)*0.015);
  A.body.position.y=lerp(A.body.position.y,by,Math.min(1,dt*10))}
 const _ac98=animChar;
 animChar=function(g,speed,dt,sit){const u=g.userData;
@@ -4180,6 +4183,10 @@ animChar=function(g,speed,dt,sit){const u=g.userData;
  return _ac98.apply(this,arguments)};
 const _rp98=refreshPlayer;
 refreshPlayer=function(){_rp98.apply(this,arguments);try{const on=g3On();P.obj.userData.g3v=on;g3Sync(on)}catch(e){console.error('g3',e)}};
+const gmb=$('#gmBtn');
+function setGM(m){if(!g3On()||S.gmode===m||(S.gmode===undefined&&m==='normal'))return;if(drive&&drive.jet){toast('Kembali ke mode normal dulu.','bad');return}S.gmode=m;if(m==='giant'){gThump();toast('Mode Giant aktif: langkah panjang dan berat.','gold')}else toast('Mode Normal aktif.')}
+tapOnce(gmb,()=>setGM(S&&S.gmode==='giant'?'normal':'giant'));
+setInterval(()=>{try{const fl=!!(drive&&drive.jet),show=started&&!inRoom&&!RIDE&&!VIEW&&!SHOW&&!SC.on&&!busy&&!fl&&g3On(),gg=S&&S.gmode==='giant';gmb.classList.toggle('on',!!show);gmb.classList.toggle('toN',!!gg);gmb.textContent=gg?'🧍 Mode Normal':'🗻 Mode Giant'}catch(e){}},250);
 }catch(e){console.error('v98 gundam3d',e)}
 
 
