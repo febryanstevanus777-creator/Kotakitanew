@@ -482,7 +482,7 @@ body.pinching #heli,body.pinching #zoom,body.pinching #act,body.pinching #ride,b
     <div class="how" id="iosHint" style="display:none">Di iPhone: ketuk tombol Bagikan lalu pilih "Tambahkan ke Layar Utama".</div>
     <label class="chk"><input type="checkbox" id="lq"> Mode hemat (tanpa bayangan dan garis tepi, lebih ringan di HP lama)</label>
     <div class="how" id="startMsg">Joystick kiri untuk jalan (dorong penuh untuk lari). Geser layar untuk memutar kamera, cubit dua jari atau tombol + / − untuk zoom. Tombol kuning untuk masuk tempat atau ngobrol. Nyalakan suara HP. Di laptop: WASD, Shift lari, E aksi, F motor, M peta, scroll untuk zoom.</div>
-    <div class="credit">© Febryan Games · v123</div>
+    <div class="credit">© Febryan Games · v124</div>
   </div>
 </div>
 
@@ -4486,7 +4486,7 @@ function g3Sync(on){const u=P.obj.userData;if(on&&!u.g3){u.g3=g3Build();u.g3.rot
 const GNO=3.8/2.3,GIN=3.4/2.3,GGI=20/2.3,G3B=GGI;
 function gThump(){if(!AU||!AU.on)return;try{const c=AU.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(34,t+0.28);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.3,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+0.36);o.connect(g);g.connect(AU.sfx);o.start(t);o.stop(t+0.4)}catch(e){}}
 window.__g3wade=()=>{try{const q=P.obj&&P.obj.userData.g3;if(!q||!q.visible||inRoom||!S||S.gmode!=='giant'||!g3On())return false;return q.userData.rs>(GNO+GGI)/2}catch(e){return false}};
-/* v123: cipratan air saat Gundam giant melangkah di laut/kolam */
+/* v124: cipratan air saat Gundam giant melangkah di laut/kolam */
 const SPN=220,spGeo=new T.SphereGeometry(1,6,4),spMat=new T.MeshBasicMaterial({color:0xd6f3ff,transparent:true,opacity:0.9}),spIM=new T.InstancedMesh(spGeo,spMat,SPN);spIM.frustumCulled=false;spIM.count=SPN;scene.add(spIM);
 const spP=[];for(let i=0;i<SPN;i++)spP.push({x:0,y:-99,z:0,vx:0,vy:0,vz:0,l:0,s:1});
 const spD=new T.Object3D();let spI=0;
@@ -4603,6 +4603,113 @@ const _ul=updLight;updLight=function(tt){_ul.apply(this,arguments);try{const g=c
 }
 }
 
+
+/* ===== v124: Godzilla muncul tiap Senin 20.00-21.00 di laut sekitar Pulau Terpencil ===== */
+try{
+const GZS=62,GZY=-1.4,GZPATH=[[-5,408],[-14,446],[12,484],[60,502],[108,484],[134,446],[125,408]];
+const gz={st:'hidden',g:null,mx:null,A:{},cur:null,load:0,t:0,x:60,z:506,y:-82,yaw:Math.PI,wp:3,dir:1,rt:16,fin:null,sn:0,snd:false,clk:0,roarT:0,wd:2.4};
+const gzWant=()=>!!S&&(S.day-1)%7===0&&S.t>=1200&&S.t<1260;
+const gzSoon=()=>!!S&&(S.day-1)%7===0&&S.t>=1140&&S.t<1260;
+const ease=k=>k*k*(3-2*k),wrapA=a=>{while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a};
+/* v124: pembaca GLB Godzilla (tanpa GLTFLoader): rangka, bobot kulit, animasi */
+function gzBuild(buf,tex,noOL){
+ const dv=new DataView(buf),jl=dv.getUint32(12,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl))),BS=20+jl+8;
+ const CT={5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array},NC={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
+ const A=i=>{const a=J.accessors[i],bv=J.bufferViews[a.bufferView],C=CT[a.componentType];return new C(buf,BS+(bv.byteOffset||0)+(a.byteOffset||0),a.count*NC[a.type])};
+ const sk=J.skins[0],nodes=J.nodes,idx={};sk.joints.forEach((ni,k)=>idx[ni]=k);
+ const bones=sk.joints.map(ni=>{const b=new T.Bone(),n=nodes[ni];b.name=n.name;const t=n.translation||[0,0,0];b.position.set(t[0],t[1],t[2]);return b});
+ sk.joints.forEach((ni,k)=>{(nodes[ni].children||[]).forEach(c=>{if(idx[c]!==undefined)bones[k].add(bones[idx[c]])})});
+ const root=bones[idx[sk.skeleton]],ibm=A(sk.inverseBindMatrices);
+ const skeleton=new T.Skeleton(bones,bones.map((b,k)=>new T.Matrix4().fromArray(ibm,k*16)));
+ const g=new T.Group();g.name='Godzilla';g.add(root);
+ const M=[
+  new T.MeshLambertMaterial({map:tex,vertexColors:true,skinning:true,emissive:0x0d1116}),
+  new T.MeshLambertMaterial({color:0x6b1218,skinning:true,emissive:0x1a0305}),
+  new T.MeshLambertMaterial({color:0xcfefff,skinning:true,emissive:0x2a6f8a}),
+  new T.MeshLambertMaterial({color:0x14110f,skinning:true}),
+  new T.MeshLambertMaterial({color:0xd2c29b,skinning:true,emissive:0x1b170e}),
+  new T.MeshBasicMaterial({vertexColors:true,skinning:true})
+ ];
+ M.forEach(m=>noOL(m));
+ for(const p of J.meshes[0].primitives){
+  const at=p.attributes,geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.BufferAttribute(A(at.POSITION),3));
+  geo.setAttribute('normal',new T.BufferAttribute(A(at.NORMAL),3));
+  if(at.TEXCOORD_0)geo.setAttribute('uv',new T.BufferAttribute(A(at.TEXCOORD_0),2));
+  if(at.COLOR_0){const c4=A(at.COLOR_0),n=c4.length/4,c3=new Float32Array(n*3);for(let i=0;i<n;i++){c3[i*3]=c4[i*4];c3[i*3+1]=c4[i*4+1];c3[i*3+2]=c4[i*4+2]}geo.setAttribute('color',new T.BufferAttribute(c3,3))}
+  geo.setAttribute('skinIndex',new T.BufferAttribute(Uint16Array.from(A(at.JOINTS_0)),4));
+  geo.setAttribute('skinWeight',new T.BufferAttribute(new Float32Array(A(at.WEIGHTS_0)),4));
+  geo.setIndex(new T.BufferAttribute(A(p.indices),1));
+  let mat=M[p.material];
+  if(!at.COLOR_0&&mat.vertexColors)mat.vertexColors=false;
+  const sm=new T.SkinnedMesh(geo,mat);sm.frustumCulled=false;g.add(sm);sm.bind(skeleton,new T.Matrix4());
+ }
+ const clips={};
+ for(const an of J.animations){const tr=[];
+  for(const ch of an.channels){const s=an.samplers[ch.sampler],nm=nodes[ch.target.node].name,ti=Float32Array.from(A(s.input)),v=Float32Array.from(A(s.output));
+   tr.push(ch.target.path==='rotation'?new T.QuaternionKeyframeTrack(nm+'.quaternion',ti,v):new T.VectorKeyframeTrack(nm+'.position',ti,v))}
+  clips[an.name]=new T.AnimationClip(an.name,-1,tr)}
+ return{group:g,clips,fin:M[5]};
+}
+
+async function gzLoad(){
+ const buf=await (await fetch('godzilla.glb')).arrayBuffer();
+ const dv=new DataView(buf),jl=dv.getUint32(12,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl))),BS=20+jl+8,bv=J.bufferViews[J.images[0].bufferView];
+ const img=new Image();img.src=URL.createObjectURL(new Blob([new Uint8Array(buf,BS+(bv.byteOffset||0),bv.byteLength)],{type:'image/png'}));await img.decode();
+ const tex=new T.Texture(img);tex.flipY=false;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.needsUpdate=true;
+ const r=gzBuild(buf,tex,noOutline);gz.g=r.group;gz.fin=r.fin;gz.g.scale.setScalar(GZS);gz.g.visible=false;scene.add(gz.g);
+ gz.mx=new T.AnimationMixer(gz.g);
+ const mk=(n,k)=>{const a=gz.mx.clipAction(r.clips[n]);if(k)a.setLoop(T.LoopOnce,1),a.clampWhenFinished=true;return a};
+ gz.A={idle:mk('Idle'),walk:mk('Walk'),roar:mk('Roar',1)};gz.A.walk.setEffectiveTimeScale(0.72);gz.wd=r.clips.Walk.duration/0.72;
+}
+function gzPlay(n,fade){const a=gz.A[n];if(gz.cur===a)return;a.reset();a.enabled=true;a.setEffectiveWeight(1);a.play();if(gz.cur)gz.cur.crossFadeTo(a,fade,false);gz.cur=a}
+function gzDist(){return Math.hypot(cam.position.x-gz.x,cam.position.z-gz.z)}
+function gzStepSnd(){if(!AU||!AU.on||!AU.ctx)return;try{const c=AU.ctx,t=c.currentTime,v=Math.max(0,0.55*(1-gzDist()/650));if(v<0.02)return;const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(62,t);o.frequency.exponentialRampToValueAtTime(24,t+0.5);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+0.6);o.connect(g);g.connect(AU.sfx);o.start(t);o.stop(t+0.65)}catch(e){}}
+function gzRoarSnd(){if(!AU||!AU.on||!AU.ctx)return;try{const c=AU.ctx,t=c.currentTime,D=3.3,vol=Math.min(1,Math.max(0.18,1.15*(1-gzDist()/900)));
+ const out=c.createGain();out.gain.value=vol;out.connect(AU.sfx);
+ const dl=c.createDelay(1);dl.delayTime.value=0.27;const fb=c.createGain();fb.gain.value=0.36;const wet=c.createGain();wet.gain.value=0.35;dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(AU.sfx);out.connect(dl);
+ const env=c.createGain();env.gain.setValueAtTime(0.0001,t);env.gain.exponentialRampToValueAtTime(1,t+0.3);env.gain.setValueAtTime(1,t+1.9);env.gain.exponentialRampToValueAtTime(0.0001,t+D);
+ const tr=c.createGain();tr.gain.value=0.7;const lfo=c.createOscillator();lfo.frequency.setValueAtTime(21,t);lfo.frequency.linearRampToValueAtTime(34,t+D);const lg=c.createGain();lg.gain.value=0.3;lfo.connect(lg);lg.connect(tr.gain);lfo.start(t);lfo.stop(t+D);
+ const lp=c.createBiquadFilter();lp.type='lowpass';lp.Q.value=2.2;lp.frequency.setValueAtTime(600,t);lp.frequency.exponentialRampToValueAtTime(2600,t+0.9);lp.frequency.exponentialRampToValueAtTime(900,t+D);
+ const ws=c.createWaveShaper(),cu=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;cu[i]=(1+70)*x/(1+70*Math.abs(x))}ws.curve=cu;
+ for(const [f,ty,gv] of [[1,'sawtooth',0.30],[1.505,'sawtooth',0.16],[0.5,'square',0.22]]){const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.setValueAtTime(68*f,t);o.frequency.exponentialRampToValueAtTime(205*f,t+0.9);o.frequency.exponentialRampToValueAtTime(150*f,t+2.0);o.frequency.exponentialRampToValueAtTime(58*f,t+D);g.gain.value=gv;o.connect(g);g.connect(tr);o.start(t);o.stop(t+D+0.05)}
+ const nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;const ns=c.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.6;bp.frequency.setValueAtTime(500,t);bp.frequency.exponentialRampToValueAtTime(1500,t+0.9);bp.frequency.exponentialRampToValueAtTime(600,t+D);const ng=c.createGain();ng.gain.value=0.35;ns.connect(bp);bp.connect(ng);ng.connect(tr);ns.start(t);ns.stop(t+D+0.05);
+ tr.connect(lp);lp.connect(ws);ws.connect(env);env.connect(out);
+ const sub=c.createOscillator(),sg=c.createGain();sub.type='sine';sub.frequency.setValueAtTime(46,t);sub.frequency.exponentialRampToValueAtTime(30,t+D);sg.gain.setValueAtTime(0.0001,t);sg.gain.linearRampToValueAtTime(0.7,t+0.4);sg.gain.exponentialRampToValueAtTime(0.0001,t+D);sub.connect(sg);sg.connect(out);sub.start(t);sub.stop(t+D+0.05)}catch(e){}}
+ANIM.push(dt=>{try{
+ dt=Math.min(dt,0.1);const want=gzWant();gz.clk+=dt;
+ if(gz.st==='hidden'){
+  if(!gzSoon())return;
+  if(gz.load===0){gz.load=1;gzLoad().then(()=>{gz.load=2}).catch(e=>{console.error('gz',e);gz.load=-1;setTimeout(()=>{if(gz.load===-1)gz.load=0},30000)});return}
+  if(gz.load!==2||!want)return;
+  gz.st='rise';gz.t=0;gz.x=60;gz.z=506;gz.y=-82;gz.yaw=Math.PI;gz.wp=3;gz.dir=1;gz.rt=20+Math.random()*10;gz.cur=null;gzPlay('idle',0.01);
+  toast('🦖 Godzilla muncul dari laut dekat Pulau Terpencil!','gold')}
+ const g=gz.g;if(!g)return;
+ let roarBump=0;
+ if(gz.st==='rise'){gz.t+=dt;const k=Math.min(1,gz.t/9);gz.y=-82+(GZY+82)*ease(k);if(k>=1){gz.st='roar';gz.roarT=0;gz.snd=false;gzPlay('roar',0.4)}}
+ else if(gz.st==='roam'){
+  if(!want){gz.st='sink';gz.t=0;gzPlay('idle',1.2);toast('Godzilla kembali tenggelam ke dasar laut…')}
+  else{
+   gz.y+=(GZY-gz.y)*Math.min(1,dt*0.6);
+   const P0=GZPATH[gz.wp],dx=P0[0]-gz.x,dz=P0[1]-gz.z,d=Math.hypot(dx,dz);
+   if(d<8){gz.wp+=gz.dir;if(gz.wp>=GZPATH.length){gz.dir=-1;gz.wp=GZPATH.length-2}else if(gz.wp<0){gz.dir=1;gz.wp=1}}
+   const da=wrapA(Math.atan2(dx,dz)-gz.yaw);gz.yaw+=da*Math.min(1,dt*0.7);
+   const sp=11*Math.max(0.3,Math.cos(Math.min(1.4,Math.abs(da))));gz.x+=Math.sin(gz.yaw)*sp*dt;gz.z+=Math.cos(gz.yaw)*sp*dt;
+   gz.rt-=dt;if(gz.rt<=0){gz.rt=20+Math.random()*12;gz.st='roar';gz.roarT=0;gz.snd=false;gzPlay('roar',0.6)}
+   const w=gz.A.walk;if(gz.cur===w){const n=Math.floor(w.time/gz.wd*2);if(n!==gz.sn){gz.sn=n;gzStepSnd()}}}}
+ else if(gz.st==='roar'){
+  gz.roarT+=dt;if(!gz.snd&&gz.roarT>=0.75){gz.snd=true;gzRoarSnd()}
+  roarBump=Math.max(0,Math.sin(Math.PI*Math.min(1,Math.max(0,(gz.roarT-0.5)/3))));
+  if(gz.roarT>=4.0){if(!want){gz.st='sink';gz.t=0;gzPlay('idle',1.2)}else{gz.st='roam';gzPlay('walk',0.8)}}}
+ else if(gz.st==='sink'){
+  if(want){gz.st='roam';gzPlay('walk',0.8)}
+  else{gz.t+=dt;const k=Math.min(1,gz.t/9);gz.y=GZY+(-82-GZY)*ease(k);if(k>=1){gz.st='hidden';g.visible=false;return}}}
+ g.position.set(gz.x,gz.y,gz.z);g.rotation.y=gz.yaw;
+ g.visible=!inRoom;
+ if(g.visible){gz.mx.update(dt);const f=0.95+0.3*Math.sin(gz.clk*3.2)+1.1*roarBump;gz.fin.color.setRGB(f,f,f)}
+}catch(e){console.error('v124 gz',e)}});
+window.__gz=gz;
+}catch(e){console.error('v124',e)}
 
 </script>
 <script>if('serviceWorker' in navigator){let reloaded=false;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||!had)return;reloaded=true;try{if(typeof save==='function')save()}catch(e){}location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{r.update();setInterval(()=>r.update(),30*60*1000)}).catch(()=>{}))}</script>
