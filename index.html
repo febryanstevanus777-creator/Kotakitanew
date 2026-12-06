@@ -344,6 +344,17 @@ body:has(#showUI.on) #toasts{top:auto;bottom:calc(var(--sb) + 18px)}
 #tl #clock{font-size:26px}
 #tlb{margin-top:6px}
 @media (max-height:420px){#tl{width:176px;padding:8px 10px}#tl #lrow{margin-top:6px}#tl .gb{min-height:30px}}
+/* v111: menu kiri diminimize tampil simbol + persen + garis tipis */
+#tl.min{width:226px}
+#tdots{gap:6px}
+#tl.min #tdots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#tdots b{width:auto;height:auto;background:none;overflow:visible;display:block;border-radius:0}
+#tdots b .r{display:flex;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:800;line-height:1.1;white-space:nowrap}
+#tdots b .r s{text-decoration:none;font-size:12px;line-height:1}
+#tdots b .r em{font-style:normal;font-variant-numeric:tabular-nums}
+#tdots b .g{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin-top:4px;overflow:hidden}
+#tdots b .g i{display:block;height:100%;width:100%;background:var(--c);border-radius:2px}
+@media (max-height:420px){#tl.min{width:218px}}
 
 /* koleksi kartu KK48 */
 #kartuBtn{font-size:0!important}#kartuBtn::before{content:"🃏";font-size:16px;line-height:1}
@@ -410,7 +421,7 @@ body.pinching #heli,body.pinching #zoom,body.pinching #act,body.pinching #ride,b
   <div id="labels"></div>
   <div id="tl">
     <div id="tlh"><div id="tlt"><div id="dayn">Hari 1 · Senin</div><div id="clock">06.00</div><div id="wx">Cerah</div><div id="stars"></div></div><button id="tlTg" class="p" aria-label="Kecilkan atau tampilkan menu" aria-expanded="true">–</button></div>
-    <div id="tdots"><b data-k="kenyang" style="--c:#ff8c42"><i></i></b><b data-k="energi" style="--c:#e9a800"><i></i></b><b data-k="bersih" style="--c:#3aa0d8"><i></i></b><b data-k="senang" style="--c:#ef6f9c"><i></i></b></div>
+    <div id="tdots"><b data-k="kenyang" style="--c:#ff8c42"><span class="r"><s>🍚</s><em>0%</em></span><span class="g"><i></i></span></b><b data-k="energi" style="--c:#e9a800"><span class="r"><s>⚡</s><em>0%</em></span><span class="g"><i></i></span></b><b data-k="bersih" style="--c:#3aa0d8"><span class="r"><s>🚿</s><em>0%</em></span><span class="g"><i></i></span></b><b data-k="senang" style="--c:#ef6f9c"><span class="r"><s>😊</s><em>0%</em></span><span class="g"><i></i></span></b></div>
     <div id="tlb"><div id="tlbi">
       <div id="needs"></div>
       <div id="lrow"><button id="misBtn" class="gb p" title="Misi" aria-label="Misi">0/3</button><button id="sndBtn" class="gb p" title="Pengaturan" aria-label="Pengaturan"></button><button id="furnBtn" class="gb gold p" title="Perabot" aria-label="Perabot"></button><button id="penBtn" class="gb p" title="Penampilan" aria-label="Penampilan"></button><button id="kartuBtn" class="gb p" title="Koleksi Kartu" aria-label="Koleksi Kartu"></button></div>
@@ -4322,7 +4333,8 @@ const _ul=updLight;updLight=function(tt){_ul.apply(this,arguments);try{const g=c
 function set(m){tl.classList.toggle('min',m);tg.setAttribute('aria-expanded',!m);try{localStorage.setItem('kk-hudmin',m?'1':'0')}catch(e){}}
 try{if(localStorage.getItem('kk-hudmin')==='1')set(true)}catch(e){}
 tg.addEventListener('click',function(){set(!tl.classList.contains('min'))});
-setInterval(function(){if(!tl.classList.contains('min'))return;try{var n=S.n;[].forEach.call(document.querySelectorAll('#tdots b'),function(b){b.firstChild.style.width=Math.max(0,Math.min(100,n[b.dataset.k]))+'%'})}catch(e){}},500)})();</script>
+function upd(){if(!tl.classList.contains('min'))return;try{var n=S.n;[].forEach.call(document.querySelectorAll('#tdots b'),function(b){var v=Math.max(0,Math.min(100,Math.round(n[b.dataset.k])));b.querySelector('.g i').style.width=v+'%';var e=b.querySelector('em'),t=v+'%';if(e.textContent!==t)e.textContent=t})}catch(e){}}
+tg.addEventListener('click',function(){setTimeout(upd,0)});upd();setInterval(upd,500)})();</script>
 <script>
 /* v97: tombol X kecil di pojok kanan atas + peta tidak memblokir joystick */
 (function(){
