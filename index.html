@@ -427,7 +427,7 @@ body:has(#showUI.on) #toasts{top:auto;bottom:calc(var(--sb) + 18px)}
 
 /* v120b: muat di layar kecil dan HP mendatar */
 #kpkX{position:absolute;left:10px;top:10px;z-index:8;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.8);font-weight:800;color:#1b2f55;font-size:16px}
-#kpkSkip{top:10px}
+#kpkSkip{top:10px}#kpkVer{position:absolute;left:12px;bottom:6px;z-index:8;font:700 11px sans-serif;color:#1b2f55;opacity:.55;pointer-events:none}
 .krev{display:grid;grid-template-columns:auto;justify-items:center;row-gap:8px}.kslot{position:relative}.kinfo{display:flex;flex-direction:column;align-items:center;gap:4px}
 .krev .k3{width:min(56vw,250px,calc((100dvh - 250px)*.667))}.kpnew{left:-6px;top:-6px}
 .kpackw{width:min(48vw,210px,calc((100dvh - 190px)*.6))}.kring .kpack.side{width:min(24vw,110px,calc((100dvh - 190px)*.3))}
@@ -486,7 +486,7 @@ body.pinching #heli,body.pinching #zoom,body.pinching #act,body.pinching #ride,b
     <div class="how" id="iosHint" style="display:none">Di iPhone: ketuk tombol Bagikan lalu pilih "Tambahkan ke Layar Utama".</div>
     <label class="chk"><input type="checkbox" id="lq"> Mode hemat (tanpa bayangan dan garis tepi, lebih ringan di HP lama)</label>
     <div class="how" id="startMsg">Joystick kiri untuk jalan (dorong penuh untuk lari). Geser layar untuk memutar kamera, cubit dua jari atau tombol + / − untuk zoom. Tombol kuning untuk masuk tempat atau ngobrol. Nyalakan suara HP. Di laptop: WASD, Shift lari, E aksi, F motor, M peta, scroll untuk zoom.</div>
-    <div class="credit">© Febryan Games · v130</div>
+    <div class="credit">© Febryan Games · v131</div>
   </div>
 </div>
 
@@ -550,7 +550,7 @@ body.pinching #heli,body.pinching #zoom,body.pinching #act,body.pinching #ride,b
 
 <div id="kk" class="modal"><div class="sheet card kkbox"><h2>Koleksi Kartu KK48</h2><div class="sub" id="kkSub"></div><div id="kkTabs"></div><div id="kkGrid"></div><button class="close" id="kkClose">Tutup</button></div></div>
 <div id="kkv" class="modal"><div class="sheet card kkvbox"><div id="kkv3" class="k3wrap"></div><div class="khint">Geser kartu untuk memutar, ketuk untuk gerakan member</div><div id="kkvInfo"></div><button id="kkvHolo" style="display:none"></button><button class="close" id="kkvClose">Tutup</button></div></div>
-<div id="kpk"><canvas id="kpkFx"></canvas><button id="kpkX" aria-label="Tutup">✕</button><button id="kpkSkip">Lewati</button><div id="kpkStage"></div><div id="kpkMsg"></div><button id="kpkOpenBtn">Buka pack</button><div id="kpkNext"></div></div>
+<div id="kpk"><canvas id="kpkFx"></canvas><div id="kpkVer">v131</div><button id="kpkX" aria-label="Tutup">✕</button><button id="kpkSkip">Lewati</button><div id="kpkStage"></div><div id="kpkMsg"></div><button id="kpkOpenBtn">Buka pack</button><div id="kpkNext"></div></div>
 <div id="kks" class="modal"><div class="sheet card kkbox"><h2>Photocard KK48</h2><div class="sub">Pilih setlist, lalu beli. Kartu yang kamu dapat acak dari setlist itu.</div><div id="ksTabs"></div><div id="ksInfo"></div><div id="ksBuy"></div><div id="ksRes"></div><button class="close" id="ksClose">Tutup</button></div></div>
 <div id="confirm" class="modal"><div class="sheet card cfbox"><h2 id="cfT"></h2><div class="sub" id="cfM"></div><div class="cfB"><button class="big alt" id="cfNo">Batal</button><button class="big" id="cfYes">Ya, yakin</button></div></div></div>
 
@@ -3349,14 +3349,15 @@ $('#ksClose').onclick=()=>{$('#kks').classList.remove('on');busy=false};
 $('#kpkSkip').onclick=()=>{if(KPK.i<0){const pk=$('#kpkStage .kpack.main');if(pk)$('#kpkOpenBtn').click();return}if($('#kpkAgain'))kpkExit();else kpkSummary()};
 $('#kpkX').onclick=kpkExit;
 /* gestur layar penuh: geser/ketuk di area mana saja (pointer + sentuh, tahan pembatalan) */
-{const G={on:0,x:0,y:0,t:0,mv:0,dx:0},SKIP='#kpkX,#kpkSkip,#kpkNext,#kpkOpenBtn,.ksum .kc';
+{const G={on:0,x:0,y:0,t:0,mv:0,dx:0,last:0},SKIP='#kpkX,#kpkSkip,#kpkNext,#kpkOpenBtn,.ksum .kc';
  const inOv=t=>{const e=t&&t.closest?t:(t&&t.parentElement);return !!(e&&e.closest&&e.closest('#kpk'))},skip=t=>{const e=t&&t.closest?t:(t&&t.parentElement);return !!(e&&e.closest&&e.closest(SKIP))};
  const st=(x,y,t,n)=>{if(!KPK.stage||!$('#kpk').classList.contains('on')||!inOv(t)||skip(t))return;if(G.on&&Math.abs(n-G.t)<120)return;G.on=1;G.x=x;G.y=y;G.t=n;G.mv=0;G.dx=0},
   mvf=(x,y)=>{if(!G.on)return;G.dx=x-G.x;G.mv=Math.max(G.mv,Math.hypot(x-G.x,y-G.y));if(KPK.stage==='pack'&&KPK.drag)KPK.drag(G.dx)},
-  en=e=>{if(!G.on)return;G.on=0;const tap=G.mv<10;if(KPK.stage==='pack'){if(KPK.end)KPK.end(tap,G.dx)}else if(KPK.stage==='rev'&&tap)kpkNext()};
+  en=e=>{if(!G.on)return;G.on=0;G.last=performance.now();const tap=G.mv<10;if(KPK.stage==='pack'){if(KPK.end)KPK.end(tap,G.dx)}else if(KPK.stage==='rev'&&tap)kpkNext()};
  addEventListener('pointerdown',e=>st(e.clientX,e.clientY,e.target,e.timeStamp),true);addEventListener('pointermove',e=>mvf(e.clientX,e.clientY),true);addEventListener('pointerup',en,true);addEventListener('pointercancel',en,true);
  const tp=e=>e.touches&&e.touches[0]||e.changedTouches&&e.changedTouches[0];
- addEventListener('touchstart',e=>{const t=tp(e);if(t)st(t.clientX,t.clientY,e.target,e.timeStamp)},{capture:true,passive:true});addEventListener('touchmove',e=>{const t=tp(e);if(t)mvf(t.clientX,t.clientY)},{capture:true,passive:true});addEventListener('touchend',en,{capture:true,passive:true});addEventListener('touchcancel',en,{capture:true,passive:true})}
+ addEventListener('touchstart',e=>{const t=tp(e);if(t)st(t.clientX,t.clientY,e.target,e.timeStamp)},{capture:true,passive:true});addEventListener('touchmove',e=>{const t=tp(e);if(t)mvf(t.clientX,t.clientY)},{capture:true,passive:true});addEventListener('touchend',en,{capture:true,passive:true});addEventListener('touchcancel',en,{capture:true,passive:true});
+ addEventListener('click',e=>{if(!KPK.stage||!$('#kpk').classList.contains('on')||!inOv(e.target)||skip(e.target))return;if(performance.now()-G.last<700)return;G.last=performance.now();if(KPK.stage==='pack'){if(KPK.end)KPK.end(true,0)}else if(KPK.stage==='rev')kpkNext()},true)}
 
 
 
