@@ -2134,12 +2134,22 @@ JZ.addEventListener('pointerdown',e=>{if(joy.id!==null)return;e.preventDefault()
 JZ.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e)});
 const joyEnd=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;K.style.transform='';J.style.left=J.style.top=J.style.bottom='';J.classList.remove('fl')};JZ.addEventListener('pointerup',joyEnd);JZ.addEventListener('pointercancel',joyEnd);
 const cv=ren.domElement,ptrs=new Map();let pinch0=0,pinchZ=11;
+/* v108: jempol kanan, satu tarikan vertikal mengurus zoom dan mendongak.
+   Tarik ke atas: dari zoom out mendekat ke karakter (ZNEAR), lalu terus mendongak ke langit.
+   Tarik ke bawah: dari langit turun ke pandangan biasa (PN), lalu terus zoom out menjauh. */
+const ZNEAR=11,PN=0.38,KZ=0.0094,KP=0.005;
+function rightDrag(dy){let up=-dy;
+ if(up>0){if(zoomT>ZNEAR){const need=Math.log(zoomT/ZNEAR)/KZ,use=Math.min(up,need);zoomT=Math.max(ZNEAR,zoomT*Math.exp(-use*KZ));up-=use}
+  if(up>0)camPitch=Math.max(LOOKMIN,camPitch-up*KP)}
+ else if(up<0){let dn=-up;
+  if(camPitch<PN){const need=(PN-camPitch)/KP,use=Math.min(dn,need);camPitch+=use*KP;dn-=use}
+  if(dn>0)zoomT=Math.min(ZMAX,zoomT*Math.exp(dn*KZ))}}
 cv.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,r:e.clientX>innerWidth*0.5});try{cv.setPointerCapture(e.pointerId)}catch(err){}if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);pinchZ=zoomT}});
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
  if(ptrs.size>=2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0>0&&d>0)zoomT=clamp(pinchZ*pinch0/d,ZMIN,ZMAX)}
  else{if(!inRoom||inRoom.home)camYaw-=dx*0.0065;
   /* v85: geser vertikal di layar mana pun: ke atas = kamera mendongak (sampai langit), ke bawah = kembali turun. Zoom lewat cubit dan tombol + / - */
-  camPitch=clamp(camPitch+dy*0.005,inRoom?0.45:LOOKMIN,1.15);lastDrag=performance.now()}});
+  if(p.r&&!inRoom)rightDrag(dy);else camPitch=clamp(camPitch+dy*0.005,inRoom?0.45:LOOKMIN,1.15);lastDrag=performance.now()}});
 const ptrEnd=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0};cv.addEventListener('pointerup',ptrEnd);cv.addEventListener('pointercancel',ptrEnd);
 cv.addEventListener('wheel',e=>{zoomT=clamp(zoomT*(1+e.deltaY*0.0012),ZMIN,ZMAX)},{passive:true});
 /* v107: saat cubit, tombol kanan terkunci; jari kedua yang mendarat di tombol ikut jadi cubit, bukan menekan tombol */
