@@ -482,7 +482,7 @@ body.pinching #heli,body.pinching #zoom,body.pinching #act,body.pinching #ride,b
     <div class="how" id="iosHint" style="display:none">Di iPhone: ketuk tombol Bagikan lalu pilih "Tambahkan ke Layar Utama".</div>
     <label class="chk"><input type="checkbox" id="lq"> Mode hemat (tanpa bayangan dan garis tepi, lebih ringan di HP lama)</label>
     <div class="how" id="startMsg">Joystick kiri untuk jalan (dorong penuh untuk lari). Geser layar untuk memutar kamera, cubit dua jari atau tombol + / − untuk zoom. Tombol kuning untuk masuk tempat atau ngobrol. Nyalakan suara HP. Di laptop: WASD, Shift lari, E aksi, F motor, M peta, scroll untuk zoom.</div>
-    <div class="credit">© Febryan Games · v124</div>
+    <div class="credit">© Febryan Games · v125</div>
   </div>
 </div>
 
@@ -4486,7 +4486,7 @@ function g3Sync(on){const u=P.obj.userData;if(on&&!u.g3){u.g3=g3Build();u.g3.rot
 const GNO=3.8/2.3,GIN=3.4/2.3,GGI=20/2.3,G3B=GGI;
 function gThump(){if(!AU||!AU.on)return;try{const c=AU.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(34,t+0.28);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.3,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+0.36);o.connect(g);g.connect(AU.sfx);o.start(t);o.stop(t+0.4)}catch(e){}}
 window.__g3wade=()=>{try{const q=P.obj&&P.obj.userData.g3;if(!q||!q.visible||inRoom||!S||S.gmode!=='giant'||!g3On())return false;return q.userData.rs>(GNO+GGI)/2}catch(e){return false}};
-/* v124: cipratan air saat Gundam giant melangkah di laut/kolam */
+/* v125: cipratan air saat Gundam giant melangkah di laut/kolam */
 const SPN=220,spGeo=new T.SphereGeometry(1,6,4),spMat=new T.MeshBasicMaterial({color:0xd6f3ff,transparent:true,opacity:0.9}),spIM=new T.InstancedMesh(spGeo,spMat,SPN);spIM.frustumCulled=false;spIM.count=SPN;scene.add(spIM);
 const spP=[];for(let i=0;i<SPN;i++)spP.push({x:0,y:-99,z:0,vx:0,vy:0,vz:0,l:0,s:1});
 const spD=new T.Object3D();let spI=0;
@@ -4604,14 +4604,14 @@ const _ul=updLight;updLight=function(tt){_ul.apply(this,arguments);try{const g=c
 }
 
 
-/* ===== v124: Godzilla muncul tiap Senin 20.00-21.00 di laut sekitar Pulau Terpencil ===== */
+/* ===== v125: Godzilla muncul tiap Senin 20.00-21.00 di laut sekitar Pulau Terpencil ===== */
 try{
 const GZS=62,GZY=-1.4,GZPATH=[[-5,408],[-14,446],[12,484],[60,502],[108,484],[134,446],[125,408]];
 const gz={st:'hidden',g:null,mx:null,A:{},cur:null,load:0,t:0,x:60,z:506,y:-82,yaw:Math.PI,wp:3,dir:1,rt:16,fin:null,sn:0,snd:false,clk:0,roarT:0,wd:2.4};
-const gzWant=()=>!!S&&(S.day-1)%7===0&&S.t>=1200&&S.t<1260;
-const gzSoon=()=>!!S&&(S.day-1)%7===0&&S.t>=1140&&S.t<1260;
+const gzWant=()=>!!S&&S.t>=1020&&S.t<1440;
+const gzSoon=()=>!!S&&S.t>=960&&S.t<1440;
 const ease=k=>k*k*(3-2*k),wrapA=a=>{while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a};
-/* v124: pembaca GLB Godzilla (tanpa GLTFLoader): rangka, bobot kulit, animasi */
+/* v125: pembaca GLB Godzilla (tanpa GLTFLoader): rangka, bobot kulit, animasi */
 function gzBuild(buf,tex,noOL){
  const dv=new DataView(buf),jl=dv.getUint32(12,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl))),BS=20+jl+8;
  const CT={5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array},NC={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
@@ -4653,7 +4653,7 @@ function gzBuild(buf,tex,noOL){
 }
 
 async function gzLoad(){
- const buf=await (await fetch('godzilla.glb')).arrayBuffer();
+ const rs=await fetch('godzilla.glb');if(!rs.ok)throw new Error('godzilla.glb HTTP '+rs.status);const buf=await rs.arrayBuffer();if(new DataView(buf).getUint32(0,true)!==0x46546C67)throw new Error('godzilla.glb bukan file GLB');
  const dv=new DataView(buf),jl=dv.getUint32(12,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl))),BS=20+jl+8,bv=J.bufferViews[J.images[0].bufferView];
  const img=new Image();img.src=URL.createObjectURL(new Blob([new Uint8Array(buf,BS+(bv.byteOffset||0),bv.byteLength)],{type:'image/png'}));await img.decode();
  const tex=new T.Texture(img);tex.flipY=false;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.needsUpdate=true;
@@ -4680,7 +4680,7 @@ ANIM.push(dt=>{try{
  dt=Math.min(dt,0.1);const want=gzWant();gz.clk+=dt;
  if(gz.st==='hidden'){
   if(!gzSoon())return;
-  if(gz.load===0){gz.load=1;gzLoad().then(()=>{gz.load=2}).catch(e=>{console.error('gz',e);gz.load=-1;setTimeout(()=>{if(gz.load===-1)gz.load=0},30000)});return}
+  if(gz.load===0){gz.load=1;gzLoad().then(()=>{gz.load=2}).catch(e=>{console.error('gz',e);if(!gz.warned){gz.warned=1;toast('Godzilla gagal dimuat: pastikan file godzilla.glb ada di folder yang sama dengan index.html.')}gz.load=-1;setTimeout(()=>{if(gz.load===-1)gz.load=0},30000)});return}
   if(gz.load!==2||!want)return;
   gz.st='rise';gz.t=0;gz.x=60;gz.z=506;gz.y=-82;gz.yaw=Math.PI;gz.wp=3;gz.dir=1;gz.rt=20+Math.random()*10;gz.cur=null;gzPlay('idle',0.01);
   toast('🦖 Godzilla muncul dari laut dekat Pulau Terpencil!','gold')}
@@ -4707,9 +4707,9 @@ ANIM.push(dt=>{try{
  g.position.set(gz.x,gz.y,gz.z);g.rotation.y=gz.yaw;
  g.visible=!inRoom;
  if(g.visible){gz.mx.update(dt);const f=0.95+0.3*Math.sin(gz.clk*3.2)+1.1*roarBump;gz.fin.color.setRGB(f,f,f)}
-}catch(e){console.error('v124 gz',e)}});
+}catch(e){console.error('v125 gz',e)}});
 window.__gz=gz;
-}catch(e){console.error('v124',e)}
+}catch(e){console.error('v125',e)}
 
 </script>
 <script>if('serviceWorker' in navigator){let reloaded=false;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||!had)return;reloaded=true;try{if(typeof save==='function')save()}catch(e){}location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{r.update();setInterval(()=>r.update(),30*60*1000)}).catch(()=>{}))}</script>
