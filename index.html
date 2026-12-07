@@ -550,7 +550,7 @@ body.pinching #heli,body.pinching #zoom,body.pinching #act,body.pinching #ride,b
 
 <div id="kk" class="modal"><div class="sheet card kkbox"><h2>Koleksi Kartu KK48</h2><div class="sub" id="kkSub"></div><div id="kkTabs"></div><div id="kkGrid"></div><button class="close" id="kkClose">Tutup</button></div></div>
 <div id="kkv" class="modal"><div class="sheet card kkvbox"><div id="kkv3" class="k3wrap"></div><div class="khint">Geser kartu untuk memutar, ketuk untuk gerakan member</div><div id="kkvInfo"></div><button id="kkvHolo" style="display:none"></button><button class="close" id="kkvClose">Tutup</button></div></div>
-<div id="kpk"><canvas id="kpkFx"></canvas><div id="kpkVer">v132</div><button id="kpkX" aria-label="Tutup">✕</button><button id="kpkSkip">Lewati</button><div id="kpkStage"></div><div id="kpkMsg"></div><button id="kpkOpenBtn">Buka pack</button><div id="kpkNext"></div></div>
+<div id="kpk"><canvas id="kpkFx"></canvas><div id="kpkVer">v133</div><button id="kpkX" aria-label="Tutup">✕</button><button id="kpkSkip">Lewati</button><div id="kpkStage"></div><div id="kpkMsg"></div><button id="kpkOpenBtn">Buka pack</button><div id="kpkNext"></div></div>
 <div id="kks" class="modal"><div class="sheet card kkbox"><h2>Photocard KK48</h2><div class="sub">Pilih setlist, lalu beli. Kartu yang kamu dapat acak dari setlist itu.</div><div id="ksTabs"></div><div id="ksInfo"></div><div id="ksBuy"></div><div id="ksRes"></div><button class="close" id="ksClose">Tutup</button></div></div>
 <div id="confirm" class="modal"><div class="sheet card cfbox"><h2 id="cfT"></h2><div class="sub" id="cfM"></div><div class="cfB"><button class="big alt" id="cfNo">Batal</button><button class="big" id="cfYes">Ya, yakin</button></div></div></div>
 
@@ -4785,18 +4785,31 @@ drawMap=function(c,big){_dm3(c,big);try{
 /* ===== v129: peringatan "makhluk buas terdeteksi" saat Godzilla dekat pemain ===== */
 try{
 const GZR=250,GZR_OUT=310;
-const st=document.createElement('style');st.textContent='#gzWarn{position:absolute;left:50%;top:calc(var(--st,8px) + 56px);transform:translateX(-50%);z-index:60;pointer-events:none;display:none;align-items:center;gap:8px;background:#d93636;color:#fff;font-weight:800;font-size:15px;padding:7px 16px;border-radius:99px;box-shadow:0 3px 0 rgba(80,10,10,.45),0 0 0 3px rgba(255,255,255,.85);white-space:nowrap;animation:gzw 0.9s ease-in-out infinite}#gzWarn small{font-weight:700;font-size:12px;opacity:.9}@keyframes gzw{0%,100%{background:#d93636}50%{background:#a81f1f}}';document.head.append(st);
-const el=document.createElement('div');el.id='gzWarn';el.innerHTML='<span>⚠ Makhluk buas terdeteksi</span><small id="gzWd"></small>';
-(document.getElementById('app')||document.body).append(el);
-const wd=el.querySelector('#gzWd');let near=false,upd=0;
+const ICO='<svg width="100%" height="100%" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 L5 14 L4 9 L7 7 L8 4 L11 6 L13 3 L15 6 L18 5 L17 9 L20 12 L16 12 L15 20 L12 20 L11 16 L8 20 Z" fill="#c42b2b"/><circle cx="16.5" cy="8" r="1" fill="#fff"/></svg>';
+const st=document.createElement('style');st.textContent='#gzWarn,#gzChip{align-items:center;color:#fff;font-weight:800;background:#c42b2b;border-radius:99px;white-space:nowrap;pointer-events:none;display:none;animation:gzw 1.4s ease-in-out infinite}'
++'#gzWarn{position:absolute;left:50%;top:calc(var(--st,8px) + 56px);transform:translateX(-50%);z-index:60;gap:8px;font-size:14px;padding:4px 16px 4px 5px;box-shadow:0 0 0 2px rgba(255,255,255,.85)}#gzWarn small{font-weight:700;font-size:12px;opacity:.9}'
++'#gzChip{gap:5px;font-size:12px;padding:3px 9px 3px 3px}'
++'.gzI{display:inline-flex;flex:none;background:#fff;border-radius:50%;box-sizing:border-box}#gzWarn .gzI{width:28px;height:28px;padding:3px}#gzChip .gzI{width:20px;height:20px;padding:2px}'
++'@keyframes gzw{0%,100%{opacity:1}50%{opacity:.45}}';document.head.append(st);
+const big=document.createElement('div');big.id='gzWarn';big.innerHTML='<span class="gzI">'+ICO+'</span><span>Makhluk buas terdeteksi</span><small id="gzWd"></small>';
+(document.getElementById('app')||document.body).append(big);
+const chip=document.createElement('div');chip.id='gzChip';chip.innerHTML='<span class="gzI">'+ICO+'</span><span id="gzCd"></span>';
+(document.getElementById('tr')||document.getElementById('app')||document.body).append(chip);
+const wd=big.querySelector('#gzWd'),cd=chip.querySelector('#gzCd');let near=false,upd=0,bigT=0,mode='',pchk=0,pOpen=false;
+const PANEL='.panel.on,.modal.on,#talk.on,#soccer.on,#arc.on,#arcEnd.on,#casStart.on,#kpk.on,#showUI.on,#hsTalk.on,#hsPick.on,#cdn.on';
+const setMode=m=>{if(m===mode)return;mode=m;big.style.display=m==='big'?'flex':'none';chip.style.display=m==='chip'?'flex':'none'};
 function beep(){if(!AU||!AU.on||!AU.ctx)return;try{const c=AU.ctx;for(let i=0;i<3;i++){const t=c.currentTime+i*0.22,o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.setValueAtTime(i%2?660:880,t);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.12,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.18);o.connect(g);g.connect(AU.sfx);o.start(t);o.stop(t+0.2)}}catch(e){}}
 ANIM.push(dt=>{try{
  const gz=window.__gz;const act=!!gz&&gz.st!=='hidden'&&!inRoom&&typeof started!=='undefined'&&started;
- if(!act){if(near||el.style.display==='flex'){near=false;el.style.display='none'}return}
+ if(!act){near=false;setMode('');return}
+ pchk-=dt;if(pchk<=0){pchk=0.2;pOpen=!!document.querySelector(PANEL)}
  const d=Math.hypot(P.pos.x-gz.x,P.pos.z-gz.z);
- if(!near&&d<GZR){near=true;el.style.display='flex';toast('⚠ Makhluk buas terdeteksi di dekatmu!','bad');beep()}
- else if(near&&d>GZR_OUT){near=false;el.style.display='none'}
- if(near){upd-=dt;if(upd<=0){upd=0.25;wd.textContent='· '+Math.round(d)+' m'}}
+ if(!near&&d<GZR){near=true;bigT=4;beep()}
+ else if(near&&d>GZR_OUT){near=false}
+ if(!near||pOpen){setMode('');return}
+ if(bigT>0)bigT-=dt;
+ setMode(bigT>0?'big':'chip');
+ upd-=dt;if(upd<=0){upd=0.25;const m=Math.round(d);wd.textContent='· '+m+' m';cd.textContent=m+' m'}
 }catch(e){console.error('v129 warn',e)}});
 }catch(e){console.error('v129 warn',e)}
 }
