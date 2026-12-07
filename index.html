@@ -550,7 +550,7 @@ body.pinching #heli,body.pinching #zoom,body.pinching #act,body.pinching #ride,b
 
 <div id="kk" class="modal"><div class="sheet card kkbox"><h2>Koleksi Kartu KK48</h2><div class="sub" id="kkSub"></div><div id="kkTabs"></div><div id="kkGrid"></div><button class="close" id="kkClose">Tutup</button></div></div>
 <div id="kkv" class="modal"><div class="sheet card kkvbox"><div id="kkv3" class="k3wrap"></div><div class="khint">Geser kartu untuk memutar, ketuk untuk gerakan member</div><div id="kkvInfo"></div><button id="kkvHolo" style="display:none"></button><button class="close" id="kkvClose">Tutup</button></div></div>
-<div id="kpk"><canvas id="kpkFx"></canvas><div id="kpkVer">v131</div><button id="kpkX" aria-label="Tutup">✕</button><button id="kpkSkip">Lewati</button><div id="kpkStage"></div><div id="kpkMsg"></div><button id="kpkOpenBtn">Buka pack</button><div id="kpkNext"></div></div>
+<div id="kpk"><canvas id="kpkFx"></canvas><div id="kpkVer">v132</div><button id="kpkX" aria-label="Tutup">✕</button><button id="kpkSkip">Lewati</button><div id="kpkStage"></div><div id="kpkMsg"></div><button id="kpkOpenBtn">Buka pack</button><div id="kpkNext"></div></div>
 <div id="kks" class="modal"><div class="sheet card kkbox"><h2>Photocard KK48</h2><div class="sub">Pilih setlist, lalu beli. Kartu yang kamu dapat acak dari setlist itu.</div><div id="ksTabs"></div><div id="ksInfo"></div><div id="ksBuy"></div><div id="ksRes"></div><button class="close" id="ksClose">Tutup</button></div></div>
 <div id="confirm" class="modal"><div class="sheet card cfbox"><h2 id="cfT"></h2><div class="sub" id="cfM"></div><div class="cfB"><button class="big alt" id="cfNo">Batal</button><button class="big" id="cfYes">Ya, yakin</button></div></div></div>
 
@@ -1209,6 +1209,7 @@ function collide(p,r,foot){for(const b of AABB){if(b.water&&foot)continue;const 
   if(d2<r*r){if(d2>1e-6){const d=Math.sqrt(d2);p.x=cx+dx/d*r;p.z=cz+dz/d*r}else{const e=[p.x-b.x0,b.x1-p.x,p.z-b.z0,b.z1-p.z],m=Math.min(...e);if(m===e[0])p.x=b.x0-r;else if(m===e[1])p.x=b.x1+r;else if(m===e[2])p.z=b.z0-r;else p.z=b.z1+r}}}
  for(const c of CIRC){const dx=p.x-c[0],dz=p.z-c[1],d=Math.hypot(dx,dz),m=c[2]+r;if(d<m&&d>1e-4){p.x=c[0]+dx/d*m;p.z=c[1]+dz/d*m}}
  for(const c of cars){if(c.cx===undefined)continue;for(const k of [-1.4,0,1.4]){const cx=c.cx+c.dx*k,cz=c.cz+c.dz*k,dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz),m=1.25+r;if(d<m&&d>1e-4){p.x=cx+dx/d*m;p.z=cz+dz/d*m}}}
+ {const G=window.__gz;if(G&&G.cs&&G.st!=='hidden'&&G.g&&G.g.visible&&G.y>-14)for(const c of G.cs){const dx=p.x-c[0],dz=p.z-c[1],d=Math.hypot(dx,dz),m=c[2]+r;if(d<m){if(d>1e-4){p.x=c[0]+dx/d*m;p.z=c[1]+dz/d*m}else p.x=c[0]+m}}}
  p.x=clamp(p.x,-455,455);p.z=clamp(p.z,-285,foot?486:219)}
 
 /* ===== v86: gedung padat untuk kendaraan terbang, mendarat di atap, terjun, pesawat & burung padat ===== */
@@ -1231,6 +1232,7 @@ function flyCollide(r){const p=P.pos,al=drive.alt;
  for(const b of AABB){if(b.water)continue;if(al>=BH(b)-0.05)continue;const cx=clamp(p.x,b.x0,b.x1),cz=clamp(p.z,b.z0,b.z1),dx=p.x-cx,dz=p.z-cz,d2=dx*dx+dz*dz;
   if(d2<r*r){if(d2>1e-6){const d=Math.sqrt(d2);p.x=cx+dx/d*r;p.z=cz+dz/d*r}else{const e=[p.x-b.x0,b.x1-p.x,p.z-b.z0,b.z1-p.z],m=Math.min(...e);if(m===e[0])p.x=b.x0-r;else if(m===e[1])p.x=b.x1+r;else if(m===e[2])p.z=b.z0-r;else p.z=b.z1+r}}}
  for(const c of CIRC){if(al>=(c[3]||9))continue;const dx=p.x-c[0],dz=p.z-c[1],d=Math.hypot(dx,dz),m=c[2]+r;if(d<m&&d>1e-4){p.x=c[0]+dx/d*m;p.z=c[1]+dz/d*m}}
+ {const G=window.__gz;if(al<58&&G&&G.cs&&G.st!=='hidden'&&G.g&&G.g.visible&&G.y>-14)for(const c of G.cs){const dx=p.x-c[0],dz=p.z-c[1],d=Math.hypot(dx,dz),m=c[2]+r;if(d<m){if(d>1e-4){p.x=c[0]+dx/d*m;p.z=c[1]+dz/d*m}else p.x=c[0]+m}}}
  if(al<2.5)for(const c of cars){if(c.cx===undefined)continue;for(const k of [-1.4,0,1.4]){const cx=c.cx+c.dx*k,cz=c.cz+c.dz*k,dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz),m=1.25+r;if(d<m&&d>1e-4){p.x=cx+dx/d*m;p.z=cz+dz/d*m}}}
  if(al<12){p.x=clamp(p.x,-455,455);p.z=clamp(p.z,-285,219)}else{p.x=clamp(p.x,-540,540);p.z=clamp(p.z,-270,520)}}
 function flyPost(){const V=drive.jet?VT.jet:VT[drive.kind],rm=roofMin(P.pos.x,P.pos.z);if(drive.alt<rm)drive.alt=rm;airObs(V.r);
@@ -4676,19 +4678,32 @@ async function gzLoad(){
 function gzPlay(n,fade){const a=gz.A[n];if(gz.cur===a)return;a.reset();a.enabled=true;a.setEffectiveWeight(1);a.play();if(gz.cur)gz.cur.crossFadeTo(a,fade,false);gz.cur=a}
 function gzDist(){return Math.hypot(cam.position.x-gz.x,cam.position.z-gz.z)}
 function gzStepSnd(){if(!AU||!AU.on||!AU.ctx)return;try{const c=AU.ctx,t=c.currentTime,v=Math.max(0,0.55*(1-gzDist()/650));if(v<0.02)return;const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(62,t);o.frequency.exponentialRampToValueAtTime(24,t+0.5);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+0.6);o.connect(g);g.connect(AU.sfx);o.start(t);o.stop(t+0.65)}catch(e){}}
-function gzRoarSnd(){if(!AU||!AU.on||!AU.ctx)return;try{const c=AU.ctx,t=c.currentTime,D=3.3,vol=Math.min(1,Math.max(0.18,1.15*(1-gzDist()/900)));
- const out=c.createGain();out.gain.value=vol;out.connect(AU.sfx);
- const dl=c.createDelay(1);dl.delayTime.value=0.27;const fb=c.createGain();fb.gain.value=0.36;const wet=c.createGain();wet.gain.value=0.35;dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(AU.sfx);out.connect(dl);
- const env=c.createGain();env.gain.setValueAtTime(0.0001,t);env.gain.exponentialRampToValueAtTime(1,t+0.3);env.gain.setValueAtTime(1,t+1.9);env.gain.exponentialRampToValueAtTime(0.0001,t+D);
- const tr=c.createGain();tr.gain.value=0.7;const lfo=c.createOscillator();lfo.frequency.setValueAtTime(21,t);lfo.frequency.linearRampToValueAtTime(34,t+D);const lg=c.createGain();lg.gain.value=0.3;lfo.connect(lg);lg.connect(tr.gain);lfo.start(t);lfo.stop(t+D);
- const lp=c.createBiquadFilter();lp.type='lowpass';lp.Q.value=2.2;lp.frequency.setValueAtTime(600,t);lp.frequency.exponentialRampToValueAtTime(2600,t+0.9);lp.frequency.exponentialRampToValueAtTime(900,t+D);
- const ws=c.createWaveShaper(),cu=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;cu[i]=(1+70)*x/(1+70*Math.abs(x))}ws.curve=cu;
- for(const [f,ty,gv] of [[1,'sawtooth',0.30],[1.505,'sawtooth',0.16],[0.5,'square',0.22]]){const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.setValueAtTime(68*f,t);o.frequency.exponentialRampToValueAtTime(205*f,t+0.9);o.frequency.exponentialRampToValueAtTime(150*f,t+2.0);o.frequency.exponentialRampToValueAtTime(58*f,t+D);g.gain.value=gv;o.connect(g);g.connect(tr);o.start(t);o.stop(t+D+0.05)}
- const nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;const ns=c.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.6;bp.frequency.setValueAtTime(500,t);bp.frequency.exponentialRampToValueAtTime(1500,t+0.9);bp.frequency.exponentialRampToValueAtTime(600,t+D);const ng=c.createGain();ng.gain.value=0.35;ns.connect(bp);bp.connect(ng);ng.connect(tr);ns.start(t);ns.stop(t+D+0.05);
- tr.connect(lp);lp.connect(ws);ws.connect(env);env.connect(out);
- const sub=c.createOscillator(),sg=c.createGain();sub.type='sine';sub.frequency.setValueAtTime(46,t);sub.frequency.exponentialRampToValueAtTime(30,t+D);sg.gain.setValueAtTime(0.0001,t);sg.gain.linearRampToValueAtTime(0.7,t+0.4);sg.gain.exponentialRampToValueAtTime(0.0001,t+D);sub.connect(sg);sg.connect(out);sub.start(t);sub.stop(t+D+0.05)}catch(e){}}
+const GZ_ROAR_VOL=0.7,GZ_ROAR_FAR=900,GZ_SEG=[[0.02,4.41],[4.93,3.75],[9.18,5.24]];
+gz.rb=null;gz.rbl=0;gz.rn=null;gz.rg=null;gz.rlp=null;gz.cs=null;gz.bm=null;
+const gzRoarVol=d=>{const k=Math.max(0,1-d/GZ_ROAR_FAR);return GZ_ROAR_VOL*k*k*(inRoom?0.3:1)};
+const gzRoarCut=d=>{const k=Math.max(0,1-d/GZ_ROAR_FAR);return 500+11000*k*k};
+function gzRoarLoad(){if(gz.rbl||!AU||!AU.ctx)return;gz.rbl=1;
+ fetch('godzilla-roar.mp3').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}).then(ab=>new Promise((ok,no)=>{const p=AU.ctx.decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no)})).then(buf=>{gz.rb=buf}).catch(e=>{console.error('gz roar',e);setTimeout(()=>{gz.rbl=0},20000)})}
+function gzRoarSnd(){if(!AU||!AU.on||!AU.ctx)return;gzRoarLoad();if(!gz.rb)return;
+ try{const c=AU.ctx,d=gzDist();if(gz.rn){try{gz.rn.stop()}catch(e){}}
+  const sg=GZ_SEG[Math.floor(Math.random()*GZ_SEG.length)],src=c.createBufferSource();src.buffer=gz.rb;
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.Q.value=0.7;lp.frequency.value=gzRoarCut(d);
+  const g=c.createGain();g.gain.value=gzRoarVol(d);src.connect(lp);lp.connect(g);g.connect(AU.sfx);
+  src.start(c.currentTime,sg[0],sg[1]);gz.rn=src;gz.rg=g;gz.rlp=lp;
+  src.onended=()=>{if(gz.rn===src){gz.rn=null;gz.rg=null;gz.rlp=null}}}catch(e){}}
+/* v132: badan Godzilla padat: lingkaran tabrakan mengikuti tulang (pinggul, badan, ekor, kaki) */
+const GZR_B={hips:11,spine:11,chest:10,tail1:8,tail2:6,tail3:4.5,tail4:3,thighL:6,thighR:6,shinL:5,shinR:5,footL:5.5,footR:5.5};
+const GZ_CH=[['hips','spine'],['spine','chest'],['hips','tail1'],['tail1','tail2'],['tail2','tail3'],['tail3','tail4'],['hips','thighL'],['hips','thighR'],['thighL','shinL'],['shinL','footL'],['thighR','shinR'],['shinR','footR']];
+const gzV=new T.Vector3();
+function gzSolid(){const g=gz.g;g.updateMatrixWorld(true);if(!gz.bm){gz.bm={};g.traverse(o=>{if(o.isBone)gz.bm[o.name]=o})}
+ const Q={},cs=[];for(const n in GZR_B){const b=gz.bm[n];if(!b)continue;gzV.setFromMatrixPosition(b.matrixWorld);Q[n]=[gzV.x,gzV.z];cs.push([gzV.x,gzV.z,GZR_B[n]])}
+ for(const [a,b] of GZ_CH){const A=Q[a],B=Q[b];if(!A||!B)continue;const d=Math.hypot(A[0]-B[0],A[1]-B[1]),ra=GZR_B[a],rb=GZR_B[b],n=Math.floor(d/(((ra+rb)/2)*0.9));
+  for(let i=1;i<=n;i++){const t=i/(n+1);cs.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,ra+(rb-ra)*t])}}
+ gz.cs=cs}
 ANIM.push(dt=>{try{
  dt=Math.min(dt,0.1);const want=gzWant();gz.clk+=dt;
+ if(gz.rg&&AU.ctx){const d=gzDist(),tt=AU.ctx.currentTime;gz.rg.gain.setTargetAtTime(gzRoarVol(d),tt,0.08);gz.rlp.frequency.setTargetAtTime(gzRoarCut(d),tt,0.08)}
+ if(gz.st==='rise'&&!gz.rb)gzRoarLoad();
  if(gz.st==='hidden'){
   if(!gzSoon())return;
   if(gz.load===0){gz.load=1;gzLoad().then(()=>{gz.load=2}).catch(e=>{console.error('gz',e);if(!gz.warned){gz.warned=1;toast('Godzilla gagal dimuat: pastikan file godzilla.glb ada di folder yang sama dengan index.html.')}gz.load=-1;setTimeout(()=>{if(gz.load===-1)gz.load=0},30000)});return}
@@ -4717,7 +4732,7 @@ ANIM.push(dt=>{try{
   else{gz.t+=dt;const k=Math.min(1,gz.t/9);gz.y=GZY+(-82-GZY)*ease(k);if(k>=1){gz.st='hidden';g.visible=false;return}}}
  g.position.set(gz.x,gz.y,gz.z);g.rotation.y=gz.yaw;
  g.visible=!inRoom;
- if(g.visible){gz.mx.update(dt);const f=0.95+0.3*Math.sin(gz.clk*3.2)+1.1*roarBump;gz.fin.color.setRGB(f,f,f)}
+ if(g.visible){gz.mx.update(dt);const f=0.95+0.3*Math.sin(gz.clk*3.2)+1.1*roarBump;gz.fin.color.setRGB(f,f,f);gzSolid()}else gz.cs=null
 }catch(e){console.error('v129 gz',e)}});
 window.__gz=gz;window.__gzWant=gzWant;
 }catch(e){console.error('v129',e)}
