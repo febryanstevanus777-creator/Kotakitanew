@@ -489,7 +489,7 @@ body.pinching #heli,body.pinching #zoom,body.pinching #act,body.pinching #ride,b
     <div class="how" id="iosHint" style="display:none">Di iPhone: ketuk tombol Bagikan lalu pilih "Tambahkan ke Layar Utama".</div>
     <label class="chk"><input type="checkbox" id="lq"> Mode hemat (tanpa bayangan dan garis tepi, lebih ringan di HP lama)</label>
     <div class="how" id="startMsg">Joystick kiri untuk jalan (dorong penuh untuk lari). Geser layar untuk memutar kamera, cubit dua jari atau tombol + / − untuk zoom. Tombol kuning untuk masuk tempat atau ngobrol. Nyalakan suara HP. Di laptop: WASD, Shift lari, E aksi, F motor, M peta, scroll untuk zoom.</div>
-    <div class="credit">© Febryan Games · v140</div>
+    <div class="credit">© Febryan Games · v141</div>
   </div>
 </div>
 
@@ -555,7 +555,7 @@ body.pinching #heli,body.pinching #zoom,body.pinching #act,body.pinching #ride,b
 
 <div id="kk" class="modal"><div class="sheet card kkbox"><h2>Koleksi Kartu KK48</h2><div class="sub" id="kkSub"></div><div id="kkTabs"></div><div id="kkGrid"></div><button class="close" id="kkClose">Tutup</button></div></div>
 <div id="kkv" class="modal"><div class="sheet card kkvbox"><div id="kkv3" class="k3wrap"></div><div class="khint">Geser kartu untuk memutar, ketuk untuk gerakan member</div><div id="kkvInfo"></div><button id="kkvHolo" style="display:none"></button><button class="close" id="kkvClose">Tutup</button></div></div>
-<div id="kpk"><canvas id="kpkFx"></canvas><div id="kpkVer">v140</div><button id="kpkX" aria-label="Tutup">✕</button><button id="kpkSkip">Lewati</button><div id="kpkStage"></div><div id="kpkMsg"></div><button id="kpkOpenBtn">Buka pack</button><div id="kpkNext"></div></div>
+<div id="kpk"><canvas id="kpkFx"></canvas><div id="kpkVer">v141</div><button id="kpkX" aria-label="Tutup">✕</button><button id="kpkSkip">Lewati</button><div id="kpkStage"></div><div id="kpkMsg"></div><button id="kpkOpenBtn">Buka pack</button><div id="kpkNext"></div></div>
 <div id="kks" class="modal"><div class="sheet card kkbox"><h2>Photocard KK48</h2><div class="sub">Pilih setlist, lalu beli. Kartu yang kamu dapat acak dari setlist itu.</div><div id="ksTabs"></div><div id="ksInfo"></div><div id="ksBuy"></div><div id="ksRes"></div><button class="close" id="ksClose">Tutup</button></div></div>
 <div id="confirm" class="modal"><div class="sheet card cfbox"><h2 id="cfT"></h2><div class="sub" id="cfM"></div><div class="cfB"><button class="big alt" id="cfNo">Batal</button><button class="big" id="cfYes">Ya, yakin</button></div></div></div>
 
@@ -1625,11 +1625,12 @@ setInterval(beatTick,40);
 const ZN={beach:0,park:0,duck:1,wave:0};
 function zoneCalc(px,pz){let b=0,p=0;
  if(!inRoom||false){
-  if(Math.abs(px)<470)b=clamp((pz-168)/16,0,1);
+  if(Math.abs(px)<470){const u=clamp((pz-176)/28,0,1);b=u*u*(3-2*u)}
   const dx=Math.max(128-px,0,px-172),dz=Math.max(-112-pz,0,pz+8);p=clamp(1-Math.hypot(dx,dz)/18,0,1);
   if(RIDE&&['wheel','carousel','coaster','bumper'].includes(RIDE.type))p=1}
  if(inRoom){b=0;p=0}
- ZN.beach=b;ZN.park=p;ZN.wave=b*clamp((pz-190)/24,0.4,1);ZN.duck=1-0.9*Math.max(b,p)}
+ let w=0;if(!inRoom&&Math.abs(px)<470){const d=Math.max(0,223-pz),f=1-clamp(d/34,0,1);w=f*f*f}
+ ZN.beach=b;ZN.park=p;ZN.wave=w;ZN.duck=1-0.9*Math.max(b,p)}
 function zoneNodes(){if(AU.zn||!AU.on)return;const c=AU.ctx;AU.zn=1;
  AU.beachG=c.createGain();AU.beachG.gain.value=0;AU.beachG.connect(AU.mus);
  AU.parkG=c.createGain();AU.parkG.gain.value=0;AU.parkG.connect(AU.mus);
@@ -1643,7 +1644,7 @@ function zoneNodes(){if(AU.zn||!AU.on)return;const c=AU.ctx;AU.zn=1;
  mkLayer('bandpass',2400,0.5,0.09,0.13,0.9,0.22);
 }
 function zoneAudio(t){zoneNodes();if(!AU.zn)return;
- AU.beachG.gain.setTargetAtTime(ZN.beach*1.0,t,0.9);AU.parkG.gain.setTargetAtTime(ZN.park*1.0,t,0.9);AU.waveG.gain.setTargetAtTime(ZN.wave*0.55,t,0.9)}
+ AU.beachG.gain.setTargetAtTime(ZN.beach*0.75,t,0.6);AU.parkG.gain.setTargetAtTime(ZN.park*1.0,t,0.9);AU.waveG.gain.setTargetAtTime(ZN.wave*0.3,t,0.6)}
 // --- lagu pantai: santai ala reggae pulau (96 bpm), ukulele + steel drum + bass
 const BCH=[[60,64,67],[55,59,62],[57,60,64],[53,57,60],[60,64,67],[55,59,62],[57,60,64],[53,57,60]];
 const BMEL=[[[0,76],[3,79],[6,76],[8,74],[10,72],[12,74]],[[0,71],[3,74],[6,71],[8,67],[12,69],[14,71]],[[0,72],[3,76],[6,72],[8,69],[10,72],[12,76]],[[0,77],[3,76],[6,74],[8,72],[12,74],[14,72]],
