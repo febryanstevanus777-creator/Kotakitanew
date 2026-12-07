@@ -449,6 +449,17 @@ body:has(#showUI.on) #toasts{top:auto;bottom:calc(var(--sb) + 18px)}
  .kkvbox{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center;width:min(680px,96vw);text-align:left;padding:10px 14px}
  .kkvbox .k3wrap{grid-row:1/6;padding:0}.k3wrap .k3{width:min(210px,calc((100dvh - 70px)*.667))}
  .kkvbox .khint,.kkvbox #kkvInfo,.kkvbox #kkvHolo,.kkvbox .close{grid-column:2}}
+/* v132: pilih pack dengan geser kiri/kanan */
+.kpick{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.kcar{display:flex;align-items:center;justify-content:center;gap:clamp(8px,4vw,44px);transition:transform .2s}
+.kcar.sl{animation:kslideL .28s ease-out}.kcar.sr{animation:kslideR .28s ease-out}
+.kcen{width:min(40vw,210px,calc((100dvh - 230px)*.6))}.kcen .kpack.main{animation:kfloat 2.4s ease-in-out infinite;cursor:pointer}
+.kside{width:min(22vw,120px,calc((100dvh - 230px)*.34));opacity:.6;filter:blur(.8px);cursor:pointer}.kside .kpack{width:100%}
+.kside.l{transform:perspective(600px) rotateY(32deg)}.kside.r{transform:perspective(600px) rotateY(-32deg)}
+.kpinfo{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.8);color:#1b2f55;font-weight:800;font-size:12px;padding:4px 12px;border-radius:12px;white-space:nowrap;max-width:76vw;overflow:hidden;text-overflow:ellipsis}
+.kdots{position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:center;gap:7px}.kdots i{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.8}.kdots i.on{background:#1b2f55;opacity:1}
+@keyframes kslideL{from{transform:translateX(60px);opacity:.3}to{transform:none;opacity:1}}@keyframes kslideR{from{transform:translateX(-60px);opacity:.3}to{transform:none;opacity:1}}
+@media (orientation:landscape) and (max-height:560px){.kcen{width:min(30vw,calc((100dvh - 170px)*.6))}.kside{width:min(14vw,calc((100dvh - 170px)*.34))}.kpinfo{top:4px}}
 
 /* ===== v101 ===== */
 button.close:not(#casClose){background:linear-gradient(180deg,#ef5350,#c62828)!important;color:#fff!important;box-shadow:0 3px 0 #8e1b1b!important}
@@ -489,7 +500,7 @@ body.pinching #heli,body.pinching #zoom,body.pinching #act,body.pinching #ride,b
     <div class="how" id="iosHint" style="display:none">Di iPhone: ketuk tombol Bagikan lalu pilih "Tambahkan ke Layar Utama".</div>
     <label class="chk"><input type="checkbox" id="lq"> Mode hemat (tanpa bayangan dan garis tepi, lebih ringan di HP lama)</label>
     <div class="how" id="startMsg">Joystick kiri untuk jalan (dorong penuh untuk lari). Geser layar untuk memutar kamera, cubit dua jari atau tombol + / − untuk zoom. Tombol kuning untuk masuk tempat atau ngobrol. Nyalakan suara HP. Di laptop: WASD, Shift lari, E aksi, F motor, M peta, scroll untuk zoom.</div>
-    <div class="credit">© Febryan Games · v142</div>
+    <div class="credit">© Febryan Games · v145</div>
   </div>
 </div>
 
@@ -555,7 +566,7 @@ body.pinching #heli,body.pinching #zoom,body.pinching #act,body.pinching #ride,b
 
 <div id="kk" class="modal"><div class="sheet card kkbox"><h2>Koleksi Kartu KK48</h2><div class="sub" id="kkSub"></div><div id="kkTabs"></div><div id="kkGrid"></div><button class="close" id="kkClose">Tutup</button></div></div>
 <div id="kkv" class="modal"><div class="sheet card kkvbox"><div id="kkv3" class="k3wrap"></div><div class="khint">Geser kartu untuk memutar, ketuk untuk gerakan member</div><div id="kkvInfo"></div><button id="kkvHolo" style="display:none"></button><button class="close" id="kkvClose">Tutup</button></div></div>
-<div id="kpk"><canvas id="kpkFx"></canvas><div id="kpkVer">v142</div><button id="kpkX" aria-label="Tutup">✕</button><button id="kpkSkip">Lewati</button><div id="kpkStage"></div><div id="kpkMsg"></div><button id="kpkOpenBtn">Buka pack</button><div id="kpkNext"></div></div>
+<div id="kpk"><canvas id="kpkFx"></canvas><div id="kpkVer">v145</div><button id="kpkX" aria-label="Tutup">✕</button><button id="kpkSkip">Lewati</button><div id="kpkStage"></div><div id="kpkMsg"></div><button id="kpkOpenBtn">Buka pack</button><div id="kpkNext"></div></div>
 <div id="kks" class="modal"><div class="sheet card kkbox"><h2>Photocard KK48</h2><div class="sub">Pilih setlist, lalu beli. Kartu yang kamu dapat acak dari setlist itu.</div><div id="ksTabs"></div><div id="ksInfo"></div><div id="ksBuy"></div><div id="ksRes"></div><button class="close" id="ksClose">Tutup</button></div></div>
 <div id="confirm" class="modal"><div class="sheet card cfbox"><h2 id="cfT"></h2><div class="sub" id="cfM"></div><div class="cfB"><button class="big alt" id="cfNo">Batal</button><button class="big" id="cfYes">Ya, yakin</button></div></div></div>
 
@@ -3297,7 +3308,7 @@ function openKoleksi(){if(busy)return;busy=true;sfxTick();kkRender();$('#kk').cl
 
 /* ---- beli kartu ---- */
 function ksRender(){const own=kOwn(),n=KCARDS.filter(c=>c.si===ksTab&&own[c.id]).length;kTabs($('#ksTabs'),ksTab,i=>{ksTab=i;ksRender()},true);
- $('#ksInfo').textContent='Setlist: '+KSET[ksTab].n+' · terkumpul '+n+'/50 · Peluang: '+KODDS.map(o=>o[0]+' '+o[1]+'%').join(', ')+' · Hologram langka '+Math.round(KHOLO*100)+'% di tiap kartu. Pack isi 5 kartu berbeda, pasti ada minimal 1 kartu R atau lebih';
+ $('#ksInfo').textContent='Setlist: '+KSET[ksTab].n+' · terkumpul '+n+'/50 · Peluang: '+KODDS.map(o=>o[0]+' '+o[1]+'%').join(', ')+' · Hologram langka '+Math.round(KHOLO*100)+'% di tiap kartu. Pack isi 5 kartu berbeda, pasti ada minimal 1 kartu R atau lebih. Setelah membeli, geser kiri atau kanan untuk memilih pack, lalu ketuk pack untuk membuka';
  const b=$('#ksBuy');b.innerHTML='';for(const [q,pr] of [[1,KPRICE1],[5,KPRICE5]]){const x=document.createElement('button');x.className='big'+(q>1?' alt':'');x.textContent=(q>1?'Beli 1 pack (5 kartu) · ':'Beli 1 kartu · ')+rp(pr);x.onclick=()=>ksBuy(q,pr);b.append(x)}}
 function kRoll(minR){const L=minR?KODDS.filter(o=>o[0]!=='N'):KODDS,tot=L.reduce((a,o)=>a+o[1],0);let r=Math.random()*tot,a=0;for(const [k,w] of L){a+=w;if(r<a)return k}return L[0][0]}
 function kDraw(si,q){const res=[],used=new Set(),mem=new Set(),own=kOwn(),oh=kOwnH();
@@ -3307,8 +3318,8 @@ function kDraw(si,q){const res=[],used=new Set(),mem=new Set(),own=kOwn(),oh=kOw
  for(const r of res){own[r.id]=(own[r.id]||0)+1;if(r.holo)oh[r.id]=(oh[r.id]||0)+1}
  const rk={N:0,R:1,SR:2,SSR:3};res.sort((a,b)=>(rk[a.rar]+(a.holo?4:0))-(rk[b.rar]+(b.holo?4:0)));return res}
 function ksBuy(q,pr){if(S.money<pr){toast('Uangmu kurang. Harganya '+rp(pr)+'.','bad');return}
- confirmBox(q>1?'Beli 1 pack (5 kartu)?':'Beli 1 kartu?',KSET[ksTab].n+' · '+rp(pr)+(q>1?'. Isi 5 kartu berbeda, pasti ada minimal 1 kartu R atau lebih.':'. Kartu didapat acak dari setlist ini.'),'Ya, beli',()=>{S.money-=pr;const si=ksTab,res=kDraw(si,q);sfxCoin();hud();save();ksRender();kpkOpen(res,q,pr,si)})}
-function openKartuShop(){if(busy)return;busy=true;sfxTick();ksRender();$('#ksRes').innerHTML='';$('#kks').classList.add('on')}
+ confirmBox(q>1?'Beli 1 pack (5 kartu)?':'Beli 1 kartu?',rp(pr)+(q>1?'. Isi 5 kartu berbeda, pasti ada minimal 1 kartu R atau lebih.':'.')+' Setelah ini kamu memilih pack dengan geser kiri atau kanan.','Ya, beli',()=>{S.money-=pr;S.kartuPend={q:q,pr:pr};sfxCoin();hud();save();ksRender();kpkPickOpen(q,pr,ksTab)})}
+function openKartuShop(){if(busy)return;busy=true;sfxTick();ksRender();$('#ksRes').innerHTML='';$('#kks').classList.add('on');if(S.kartuPend)kpkPickOpen(S.kartuPend.q,S.kartuPend.pr,ksTab)}
 
 /* ---- animasi buka pack ---- */
 const KPK={res:[],i:0,q:1,pr:0,si:0,o:null,busy:0};
@@ -3326,15 +3337,31 @@ function kPackArt(si){const st=KSET[si],W=192,H=320,cv=document.createElement('c
  const bb=g.createLinearGradient(0,H-60,0,H);bb.addColorStop(0,'rgba(20,12,40,.2)');bb.addColorStop(1,'rgba(20,12,40,.9)');g.fillStyle=bb;g.fillRect(0,H-60,W,60);g.fillStyle='#fff';g.font='800 12px sans-serif';g.fillText('PHOTOCARD',W/2,H-38);g.font='800 15px "Baloo 2",sans-serif';kFitText(g,st.n,W/2,H-18,172,15);
  g.fillStyle='rgba(255,255,255,.35)';for(let x=0;x<W;x+=6){g.fillRect(x,0,3,3);g.fillRect(x,H-3,3,3)}return cv.toDataURL()}
 function kpkOpen(res,q,pr,si){KPK.res=res;KPK.q=q;KPK.pr=pr;KPK.si=si;KPK.i=-1;KPK.busy=0;$('#kpk').classList.add('on');kpkPack()}
-function kpkPack(){const st=$('#kpkStage'),art=kPackArt(KPK.si);$('#kpkSkip').textContent='Lewati';st.innerHTML='';$('#kpkMsg').innerHTML='Geser atau ketuk di mana saja pada layar untuk membuka';$('#kpkNext').style.display='none';$('#kpk').classList.remove('rev');
+
+const KPA={};function kPackURL(si){return KPA[si]||(KPA[si]=kPackArt(si))}
+function kpkPackHTML(si,cls){const a=kPackURL(si);return '<div class="kpack '+cls+'"><div class="kp-top" style="background-image:url('+a+')"></div><div class="kp-body" style="background-image:url('+a+')"></div><div class="kp-shine"></div></div>'}
+function kpkPickRender(anim){const n=KSET.length,si=KPK.pi,own=kOwn(),cnt=KCARDS.filter(c=>c.si===si&&own[c.id]).length;let dots='';for(let i=0;i<n;i++)dots+='<i'+(i===si?' class="on"':'')+'></i>';
+ $('#kpkStage').innerHTML='<div class="kpick"><div class="kpinfo">'+KSET[si].n+' · '+(si+1)+'/'+n+' · terkumpul '+cnt+'/50 · isi '+KPK.q+' kartu</div><div class="kcar'+(anim?' '+anim:'')+'"><div class="kside l" data-d="-1">'+kpkPackHTML((si+n-1)%n,'')+'</div><div class="kcen">'+kpkPackHTML(si,'main')+'</div><div class="kside r" data-d="1">'+kpkPackHTML((si+1)%n,'')+'</div></div><div class="kdots">'+dots+'</div></div>';
+ $('#kpkMsg').innerHTML='Geser kiri atau kanan untuk memilih pack, ketuk pack untuk membuka'}
+function kpkPickMove(d){const n=KSET.length;KPK.pi=(KPK.pi+d+n)%n;ksTab=KPK.pi;sfxTick();ksRender();kpkPickRender(d>0?'sl':'sr')}
+function kpkPickOpen(q,pr,si){KPK.gen=(KPK.gen||0)+1;KPK.q=q;KPK.pr=pr;KPK.pi=si;KPK.res=[];KPK.i=-1;KPK.busy=0;KPK.stage='pick';if(KPK.o){KPK.o.destroy();KPK.o=null}
+ const ov=$('#kpk');ov.classList.add('on');ov.classList.remove('rev');$('#kpkNext').style.display='none';$('#kpkSkip').textContent='Lewati';$('#kpkSkip').style.display='';
+ const ob=$('#kpkOpenBtn');ob.style.display='';ob.onclick=()=>kpkCommit(false);
+ KPK.drag=dx=>{const c=document.querySelector('.kcar');if(c){c.style.transition='none';c.style.transform='translateX('+(dx*0.5)+'px)'}};
+ KPK.end=(tap,dx)=>{const c=document.querySelector('.kcar');if(c){c.style.transition='';c.style.transform=''}
+  if(!tap&&Math.abs(dx)>=40){kpkPickMove(dx<0?1:-1);return}
+  if(tap){const t=KPK.tgt,sd=t&&t.closest&&t.closest('.kside');if(sd)kpkPickMove(+sd.dataset.d);else if(t&&t.closest&&t.closest('.kcen'))kpkCommit(false)}};
+ kpkPickRender()}
+function kpkCommit(skip){if(KPK.stage!=='pick')return;const si=KPK.pi,res=kDraw(si,KPK.q);S.kartuPend=null;save();KPK.res=res;KPK.si=si;ksTab=si;ksRender();if(skip)kpkSummary();else kpkPack()}
+function kpkPack(){const st=$('#kpkStage'),art=kPackArt(KPK.si);$('#kpkSkip').textContent='Lewati';$('#kpkSkip').style.display='';st.innerHTML='';$('#kpkMsg').innerHTML='Geser atau ketuk di mana saja pada layar untuk membuka';$('#kpkNext').style.display='none';$('#kpk').classList.remove('rev');
  const best=KPK.res.some(r=>r.holo)?'holo':KPK.res.some(r=>r.rar==='SSR')?'ssr':KPK.res.some(r=>r.rar==='SR')?'sr':'n';
  const mkp=cls=>'<div class="kpack '+cls+'"><div class="kp-top" style="background-image:url('+art+')"></div><div class="kp-body" style="background-image:url('+art+')"></div><div class="kp-shine"></div></div>';
  st.innerHTML='<div class="kring">'+mkp('side l')+mkp('side r')+'</div><div class="kpackw">'+mkp('main')+'<div class="kswipe"><i></i></div></div><div id="kpkFlash"></div>';
  const w=st.querySelector('.kpackw'),pk=w.querySelector('.kpack'),bar=w.querySelector('.kswipe i');let x0=null,done=0;kSfx('pack');
  const tear=()=>{if(done)return;done=1;x0=null;kSfx('tear');pk.classList.add('tear');bar.style.width='100%';const r=pk.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*0.12;
   kFxBurst(cx,cy,60,['#fff','#ffe08a','#9ad0ff','#ff9fd1'],7,0);$('#kpkMsg').innerHTML='';
-  setTimeout(()=>{$('#kpkFlash').classList.add('on');kFxBurst(cx,r.top+r.height/2,best==='holo'?120:best==='ssr'?100:70,best==='holo'?['#ff5fa2','#ffb347','#fff35c','#5cff9d','#5cc8ff','#b05cff']:best==='ssr'?['#ffe08a','#ffc233','#fff']:best==='sr'?['#c9a7ff','#9b5de5','#fff']:['#fff','#bfe6ff','#ffe08a'],9,1);pk.classList.add('burst')},480);
-  setTimeout(()=>{$('#kpkFlash').classList.remove('on');kpkShow(0)},1250)};
+  const gg=KPK.gen;setTimeout(()=>{if(KPK.gen!==gg)return;$('#kpkFlash').classList.add('on');kFxBurst(cx,r.top+r.height/2,best==='holo'?120:best==='ssr'?100:70,best==='holo'?['#ff5fa2','#ffb347','#fff35c','#5cff9d','#5cc8ff','#b05cff']:best==='ssr'?['#ffe08a','#ffc233','#fff']:best==='sr'?['#c9a7ff','#9b5de5','#fff']:['#fff','#bfe6ff','#ffe08a'],9,1);pk.classList.add('burst')},480);
+  setTimeout(()=>{if(KPK.gen!==gg)return;$('#kpkFlash').classList.remove('on');kpkShow(0)},1250)};
  KPK.stage='pack';KPK.drag=dx=>{if(done)return;const p=Math.min(1,Math.abs(dx)/Math.max(50,w.offsetWidth*0.3));bar.style.width=(p*100)+'%';pk.style.transform='rotate('+(Math.sign(dx)*p*5)+'deg) translateX('+(dx*0.12)+'px)';if(p>=1)tear()};
  KPK.end=(tap,dx)=>{if(done)return;bar.style.width='0';pk.style.transform='';if(tap||Math.abs(dx)>=40)tear()};
  $('#kpkOpenBtn').onclick=tear;$('#kpkOpenBtn').style.display=''}
@@ -3346,8 +3373,8 @@ function kpkShow(i){const r=KPK.res[i];if(!r){kpkSummary();return}KPK.i=i;KPK.st
  $('#kpkMsg').innerHTML=(i+1)+' / '+KPK.res.length+' · ketuk di mana saja untuk lanjut, geser kartu untuk memutar';
  const rc=wrap.querySelector('.kslot').getBoundingClientRect(),cx=rc.left+rc.width/2,cy=rc.top+rc.height/2;
  if(r.holo){kSfx('holo');kFxBurst(cx,cy,110,['#ff5fa2','#ffb347','#fff35c','#5cff9d','#5cc8ff','#b05cff'],8,1)}else if(r.rar==='SSR'){kSfx('ssr');kFxBurst(cx,cy,90,['#ffe08a','#ffc233','#fff'],8,1);wrap.classList.add('shk')}else if(r.rar==='SR'){kSfx('sr');kFxBurst(cx,cy,50,['#c9a7ff','#9b5de5','#fff'],6,0)}else if(r.rar==='R'){kSfx('r');kFxBurst(cx,cy,24,['#9ad0ff','#fff'],4,0)}else kSfx('n')}
-function kpkNext(){if(KPK.busy)return;KPK.busy=1;const w=$('#kpkStage .krev');if(w){w.classList.add('out')}setTimeout(()=>{KPK.busy=0;kpkShow(KPK.i+1)},280)}
-function kpkSummary(){KPK.stage='sum';if(KPK.o){KPK.o.destroy();KPK.o=null}const st=$('#kpkStage');st.innerHTML='<div class="ksum"><h3>Hasil buka pack</h3><div class="kgrid"></div></div>';$('#kpk').classList.add('rev');
+function kpkNext(){if(KPK.busy)return;KPK.busy=1;const w=$('#kpkStage .krev');if(w){w.classList.add('out')}const g2=KPK.gen;setTimeout(()=>{KPK.busy=0;if(KPK.gen!==g2)return;kpkShow(KPK.i+1)},280)}
+function kpkSummary(){KPK.stage='sum';KPK.gen=(KPK.gen||0)+1;KPK.busy=0;$('#kpkOpenBtn').style.display='none';$('#kpkSkip').style.display='';if(KPK.o){KPK.o.destroy();KPK.o=null}const st=$('#kpkStage');st.innerHTML='<div class="ksum"><h3>Hasil buka pack</h3><div class="kgrid"></div></div>';$('#kpk').classList.add('rev');
  const gr=st.querySelector('.kgrid');KPK.res.forEach((r,i)=>{const d=document.createElement('div');d.className='kc';d.style.animationDelay=(i*0.08)+'s';const im=document.createElement('img');im.src=kURL(r.id);d.append(im);if(r.isNew){const s=document.createElement('span');s.className='nw';s.textContent='BARU';d.append(s)}if(r.holo){const h=document.createElement('span');h.className='hl';h.textContent='✦ HOLO';d.append(h)}d.onclick=()=>kkView(r.id,r.holo);gr.append(d)});
  $('#kpkMsg').innerHTML='';const nx=$('#kpkNext');nx.style.display='flex';nx.innerHTML='<button class="big" id="kpkAgain">Beli lagi</button><button class="big alt" id="kpkDone">Selesai, kembali ke permainan</button>';$('#kpkSkip').textContent='Tutup';$('#kpkAgain').onclick=()=>{kpkClose();ksBuy(KPK.q,KPK.pr)};$('#kpkDone').onclick=kpkExit}
 function kpkExit(){kpkClose();$('#kks').classList.remove('on');busy=false}
@@ -3356,18 +3383,18 @@ $('#kartuBtn').onclick=openKoleksi;
 $('#kkClose').onclick=()=>{$('#kk').classList.remove('on');busy=false};
 $('#kkvClose').onclick=kkvClose;
 $('#ksClose').onclick=()=>{$('#kks').classList.remove('on');busy=false};
-$('#kpkSkip').onclick=()=>{if(KPK.i<0){const pk=$('#kpkStage .kpack.main');if(pk)$('#kpkOpenBtn').click();return}if($('#kpkAgain'))kpkExit();else kpkSummary()};
-$('#kpkX').onclick=kpkExit;
+const kpkGo=()=>{if(KPK.stage==='pick')kpkCommit(true);else if(KPK.stage==='pack'||KPK.stage==='rev')kpkSummary();else kpkExit()};$('#kpkSkip').onclick=kpkGo;
+$('#kpkX').onclick=kpkGo;
 /* gestur layar penuh: geser/ketuk di area mana saja (pointer + sentuh, tahan pembatalan) */
 {const G={on:0,x:0,y:0,t:0,mv:0,dx:0,last:0},SKIP='#kpkX,#kpkSkip,#kpkNext,#kpkOpenBtn,.ksum .kc';
  const inOv=t=>{const e=t&&t.closest?t:(t&&t.parentElement);return !!(e&&e.closest&&e.closest('#kpk'))},skip=t=>{const e=t&&t.closest?t:(t&&t.parentElement);return !!(e&&e.closest&&e.closest(SKIP))};
- const st=(x,y,t,n)=>{if(!KPK.stage||!$('#kpk').classList.contains('on')||!inOv(t)||skip(t))return;if(G.on&&Math.abs(n-G.t)<120)return;G.on=1;G.x=x;G.y=y;G.t=n;G.mv=0;G.dx=0},
-  mvf=(x,y)=>{if(!G.on)return;G.dx=x-G.x;G.mv=Math.max(G.mv,Math.hypot(x-G.x,y-G.y));if(KPK.stage==='pack'&&KPK.drag)KPK.drag(G.dx)},
-  en=e=>{if(!G.on)return;G.on=0;G.last=performance.now();const tap=G.mv<10;if(KPK.stage==='pack'){if(KPK.end)KPK.end(tap,G.dx)}else if(KPK.stage==='rev'&&tap)kpkNext()};
+ const st=(x,y,t,n)=>{if(!KPK.stage||!$('#kpk').classList.contains('on')||!inOv(t)||skip(t))return;if(G.on&&Math.abs(n-G.t)<120)return;G.on=1;KPK.tgt=t;G.x=x;G.y=y;G.t=n;G.mv=0;G.dx=0},
+  mvf=(x,y)=>{if(!G.on)return;G.dx=x-G.x;G.mv=Math.max(G.mv,Math.hypot(x-G.x,y-G.y));if((KPK.stage==='pack'||KPK.stage==='pick')&&KPK.drag)KPK.drag(G.dx)},
+  en=e=>{if(!G.on)return;G.on=0;G.last=performance.now();const tap=G.mv<10;if(KPK.stage==='pack'||KPK.stage==='pick'){if(KPK.end)KPK.end(tap,G.dx)}else if(KPK.stage==='rev'&&tap)kpkNext()};
  addEventListener('pointerdown',e=>st(e.clientX,e.clientY,e.target,e.timeStamp),true);addEventListener('pointermove',e=>mvf(e.clientX,e.clientY),true);addEventListener('pointerup',en,true);addEventListener('pointercancel',en,true);
  const tp=e=>e.touches&&e.touches[0]||e.changedTouches&&e.changedTouches[0];
  addEventListener('touchstart',e=>{const t=tp(e);if(t)st(t.clientX,t.clientY,e.target,e.timeStamp)},{capture:true,passive:true});addEventListener('touchmove',e=>{const t=tp(e);if(t)mvf(t.clientX,t.clientY)},{capture:true,passive:true});addEventListener('touchend',en,{capture:true,passive:true});addEventListener('touchcancel',en,{capture:true,passive:true});
- addEventListener('click',e=>{if(!KPK.stage||!$('#kpk').classList.contains('on')||!inOv(e.target)||skip(e.target))return;if(performance.now()-G.last<700)return;G.last=performance.now();if(KPK.stage==='pack'){if(KPK.end)KPK.end(true,0)}else if(KPK.stage==='rev')kpkNext()},true)}
+ addEventListener('click',e=>{if(!KPK.stage||!$('#kpk').classList.contains('on')||!inOv(e.target)||skip(e.target))return;if(performance.now()-G.last<700)return;G.last=performance.now();if(KPK.stage==='pack'||KPK.stage==='pick'){KPK.tgt=e.target;if(KPK.end)KPK.end(true,0)}else if(KPK.stage==='rev')kpkNext()},true)}
 
 
 
