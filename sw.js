@@ -14,3 +14,5 @@ self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')retu
   return}
  if(url.hostname.includes('fonts.g')){e.respondWith(caches.open(CACHE).then(async c=>{const hit=await c.match(req);const net=fetch(req).then(res=>{c.put(req,res.clone());return res}).catch(()=>hit);return hit||net}))}
 });
+
+
