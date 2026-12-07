@@ -550,7 +550,7 @@ body.pinching #heli,body.pinching #zoom,body.pinching #act,body.pinching #ride,b
 
 <div id="kk" class="modal"><div class="sheet card kkbox"><h2>Koleksi Kartu KK48</h2><div class="sub" id="kkSub"></div><div id="kkTabs"></div><div id="kkGrid"></div><button class="close" id="kkClose">Tutup</button></div></div>
 <div id="kkv" class="modal"><div class="sheet card kkvbox"><div id="kkv3" class="k3wrap"></div><div class="khint">Geser kartu untuk memutar, ketuk untuk gerakan member</div><div id="kkvInfo"></div><button id="kkvHolo" style="display:none"></button><button class="close" id="kkvClose">Tutup</button></div></div>
-<div id="kpk"><canvas id="kpkFx"></canvas><div id="kpkVer">v135</div><button id="kpkX" aria-label="Tutup">✕</button><button id="kpkSkip">Lewati</button><div id="kpkStage"></div><div id="kpkMsg"></div><button id="kpkOpenBtn">Buka pack</button><div id="kpkNext"></div></div>
+<div id="kpk"><canvas id="kpkFx"></canvas><div id="kpkVer">v136</div><button id="kpkX" aria-label="Tutup">✕</button><button id="kpkSkip">Lewati</button><div id="kpkStage"></div><div id="kpkMsg"></div><button id="kpkOpenBtn">Buka pack</button><div id="kpkNext"></div></div>
 <div id="kks" class="modal"><div class="sheet card kkbox"><h2>Photocard KK48</h2><div class="sub">Pilih setlist, lalu beli. Kartu yang kamu dapat acak dari setlist itu.</div><div id="ksTabs"></div><div id="ksInfo"></div><div id="ksBuy"></div><div id="ksRes"></div><button class="close" id="ksClose">Tutup</button></div></div>
 <div id="confirm" class="modal"><div class="sheet card cfbox"><h2 id="cfT"></h2><div class="sub" id="cfM"></div><div class="cfB"><button class="big alt" id="cfNo">Batal</button><button class="big" id="cfYes">Ya, yakin</button></div></div></div>
 
@@ -4436,7 +4436,7 @@ function jetSndStart(){if(!AU.on||JS.n)return;try{const c=AU.ctx,t=c.currentTime
  const rb=c.createBiquadFilter();rb.type='lowpass';rb.frequency.value=220;const gR=c.createGain();gR.gain.value=0;ns.connect(rb);rb.connect(gR);
  const o1=c.createOscillator(),o2=c.createOscillator(),wf=c.createBiquadFilter();o1.type='sawtooth';o2.type='triangle';o1.frequency.value=180;o2.frequency.value=362;wf.type='bandpass';wf.frequency.value=900;wf.Q.value=2.2;
  const gW2=c.createGain();gW2.gain.value=0;o1.connect(wf);o2.connect(wf);wf.connect(gW2);
- const out=c.createGain();out.gain.value=0.45;gN.connect(out);gR.connect(out);gW2.connect(out);out.connect(AU.sfx);
+ const out=c.createGain();out.gain.value=0.7;gN.connect(out);gR.connect(out);gW2.connect(out);out.connect(AU.sfx);
  ns.start();o1.start();o2.start();
  gN.gain.setTargetAtTime(0.14,t,0.3);gR.gain.setTargetAtTime(0.36,t,0.3);gW2.gain.setTargetAtTime(0.008,t,0.3);
  JS.n={ns,o1,o2,bp,gN,gR,gW2,out}}catch(e){JS.n=null}}
@@ -4444,13 +4444,13 @@ function jetSndUpd(v,climb){const n=JS.n;if(!n||!AU.on)return;const t=AU.ctx.cur
  n.bp.frequency.setTargetAtTime(500+k*900,t,0.12);n.gN.gain.setTargetAtTime(0.12+k*0.1,t,0.12);n.gR.gain.setTargetAtTime(0.3+k*0.1,t,0.12);
  n.o1.frequency.setTargetAtTime(170+k*260,t,0.15);n.o2.frequency.setTargetAtTime(342+k*520,t,0.15);n.gW2.gain.setTargetAtTime(0.007+k*0.005,t,0.15)}
 function jetSndStop(){const n=JS.n;if(!n)return;JS.n=null;try{const t=AU.ctx.currentTime;n.out.gain.setTargetAtTime(0,t,0.12);setTimeout(()=>{try{n.ns.stop();n.o1.stop();n.o2.stop();n.out.disconnect()}catch(e){}},700)}catch(e){}}
-function sfxTransform(up){if(!AU.on)return;try{const c=AU.ctx,t=c.currentTime;
+function sfxTransform(up){if(!AU.on)return;try{const c=AU.ctx,t=c.currentTime,M=c.createGain();M.gain.value=0.45;M.connect(AU.sfx);
  const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='sawtooth';f.type='lowpass';f.frequency.value=2600;
  o.frequency.setValueAtTime(up?160:1300,t);o.frequency.exponentialRampToValueAtTime(up?1300:140,t+0.5);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.16,t+0.05);g.gain.linearRampToValueAtTime(0,t+0.6);o.connect(f);f.connect(g);g.connect(AU.sfx);o.start(t);o.stop(t+0.65);
- [0,0.09,0.2,0.32].forEach((d,i)=>beep(up?[196,262,330,392][i]:[392,330,262,196][i],t+d,0.07,'square',0.09));
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.16,t+0.05);g.gain.linearRampToValueAtTime(0,t+0.6);o.connect(f);f.connect(g);g.connect(M);o.start(t);o.stop(t+0.65);
+ [0,0.09,0.2,0.32].forEach((d,i)=>beep(up?[196,262,330,392][i]:[392,330,262,196][i],t+d,0.07,'triangle',0.09,M));
  const nb=c.createBuffer(1,c.sampleRate*0.7,c.sampleRate),dd=nb.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*(1-i/dd.length);
- const ns=c.createBufferSource(),ng=c.createGain(),nf=c.createBiquadFilter();ns.buffer=nb;nf.type='bandpass';nf.frequency.value=1800;ng.gain.value=0.22;ns.connect(nf);nf.connect(ng);ng.connect(AU.sfx);ns.start(t+0.05)}catch(e){}}
+ const ns=c.createBufferSource(),ng=c.createGain(),nf=c.createBiquadFilter();ns.buffer=nb;nf.type='bandpass';nf.frequency.value=1800;ng.gain.value=0.22;ns.connect(nf);nf.connect(ng);ng.connect(M);ns.start(t+0.05)}catch(e){}}
 /* animasi saat terbang */
 window.jetAnim=function(m,dt,jx,sp,d){const u=m.userData,t=u.tilt;u.age=(u.age||0)+dt;const k=Math.min(1,u.age/0.55),e=1-Math.pow(1-k,3);m.scale.setScalar(1.1*(0.2+0.8*e));
  if(d.climbTo&&d.alt<d.climbTo&&!(hDown||keys.KeyZ)){d.alt=Math.min(d.climbTo,d.alt+dt*16)}else d.climbTo=0;
