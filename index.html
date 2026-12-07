@@ -550,7 +550,7 @@ body.pinching #heli,body.pinching #zoom,body.pinching #act,body.pinching #ride,b
 
 <div id="kk" class="modal"><div class="sheet card kkbox"><h2>Koleksi Kartu KK48</h2><div class="sub" id="kkSub"></div><div id="kkTabs"></div><div id="kkGrid"></div><button class="close" id="kkClose">Tutup</button></div></div>
 <div id="kkv" class="modal"><div class="sheet card kkvbox"><div id="kkv3" class="k3wrap"></div><div class="khint">Geser kartu untuk memutar, ketuk untuk gerakan member</div><div id="kkvInfo"></div><button id="kkvHolo" style="display:none"></button><button class="close" id="kkvClose">Tutup</button></div></div>
-<div id="kpk"><canvas id="kpkFx"></canvas><div id="kpkVer">v136</div><button id="kpkX" aria-label="Tutup">✕</button><button id="kpkSkip">Lewati</button><div id="kpkStage"></div><div id="kpkMsg"></div><button id="kpkOpenBtn">Buka pack</button><div id="kpkNext"></div></div>
+<div id="kpk"><canvas id="kpkFx"></canvas><div id="kpkVer">v137</div><button id="kpkX" aria-label="Tutup">✕</button><button id="kpkSkip">Lewati</button><div id="kpkStage"></div><div id="kpkMsg"></div><button id="kpkOpenBtn">Buka pack</button><div id="kpkNext"></div></div>
 <div id="kks" class="modal"><div class="sheet card kkbox"><h2>Photocard KK48</h2><div class="sub">Pilih setlist, lalu beli. Kartu yang kamu dapat acak dari setlist itu.</div><div id="ksTabs"></div><div id="ksInfo"></div><div id="ksBuy"></div><div id="ksRes"></div><button class="close" id="ksClose">Tutup</button></div></div>
 <div id="confirm" class="modal"><div class="sheet card cfbox"><h2 id="cfT"></h2><div class="sub" id="cfM"></div><div class="cfB"><button class="big alt" id="cfNo">Batal</button><button class="big" id="cfYes">Ya, yakin</button></div></div></div>
 
@@ -1281,9 +1281,10 @@ function audioUpd(){if(!AU.on)return;const c=AU.ctx,t=c.currentTime,h=S.t/60,day
  let cnt=0;for(const n of npcs)if(n.obj.visible&&Math.abs(n.pos.x-px)<9&&Math.abs(n.pos.z-pz)<9)cnt++;want.orang=Math.min(1,pp+cnt*0.12)*0.9*inside;
  want.malamjalan=nightK*0.55*(0.35+0.65*clamp(1-rd/22,0,1))*inside;
  want.jangkrik=nightK*(0.35+0.55*clamp(1-Math.hypot(px+30,pz-30)/45,0,1))*inside;
+ if(SHOW){for(const k in want)want[k]=0}
  for(const k in AU.els){const e=AU.els[k],w=want[k]||0;e.g.gain.setTargetAtTime(w,t,MUS.includes(k)?1.2:0.5);
   if(w>0.01){e.idle=0;if(e.a.paused&&!AU.paused)e.a.play().catch(()=>{})}else{e.idle=(e.idle||0)+0.15;if(e.idle>8&&!e.a.paused)e.a.pause()}}
- AU.rainG.gain.setTargetAtTime(started&&raining()?0.35*inside:0,t,0.8);
+ AU.rainG.gain.setTargetAtTime(started&&raining()&&!SHOW?0.35*inside:0,t,SHOW?0.3:0.8);
  AU.engG.gain.setTargetAtTime(riding&&!busy&&!['heli','bike','becak'].includes(drive.kind)?0.16:0,t,0.15);AU.o1.frequency.setTargetAtTime(42+playerSpeed*4.5,t,0.15);AU.o2.frequency.setTargetAtTime(21+playerSpeed*2.2,t,0.15)}
 function audioPause(p){if(!AU.ctx)return;AU.paused=!!p;for(const k in AU.els){const a=AU.els[k].a;if(p)a.pause();else a.play().catch(()=>{})}if(p)AU.ctx.suspend&&AU.ctx.suspend();else AU.ctx.resume&&AU.ctx.resume()}
 function volUI(){$('#vMus').value=VOL.mus;$('#vSfx').value=VOL.sfx;$('#oMus').textContent=VOL.mus;$('#oSfx').textContent=VOL.sfx;$('#sndOff').textContent=VOL.mute?'Nyalakan suara':'Bisukan semua';$('#sndBtn').textContent=VOL.mute?'Pengaturan (bisu)':'Pengaturan'}
@@ -2946,7 +2947,7 @@ function startShow(){if(SHOW||CDN95.on)return;const h=S.t/60;if(S.tiket!==S.day)
  audioInit();busy=true;const R=inRoom,spb=60/SONG.bpm,t0=SONG.off,notes=[];let lx=0.5,ly=0.5;const rp=()=>{for(let i=0;i<20;i++){const x=0.12+Math.random()*0.76,y=0.26+Math.random()*0.44;if(Math.hypot((x-lx)*1.2,y-ly)>0.22){lx=x;ly=y;return[x,y]}}lx=0.12+Math.random()*0.76;ly=0.26+Math.random()*0.44;return[lx,ly]};
  for(const bar of [4,5,6,9,10,11,14,15,16])for(let k=0;k<3;k++){const q=rp();notes.push({t:t0+(bar*4+k)*spb,hit:0,x:q[0],y:q[1],k})}for(let k=0;k<4;k++){const q=rp();notes.push({t:t0+(19*4+k)*spb,hit:0,x:q[0],y:q[1],k})}
  const pats=[['heart','Gambar hati!',7],['star','Gambar bintang!',12],['inf','Gambar tak hingga!',17]].map(a=>({name:a[0],lab:a[1],t0:t0+(a[2]*4+0.5)*spb,dur:5.5*spb,done:false,strokes:[],cur:null}));
- let au=null;try{if(AU.ctx){if(!AU.showEl){const a2=new Audio(SONG.file);a2.crossOrigin='anonymous';a2.preload='auto';const sr2=AU.ctx.createMediaElementSource(a2);AU.showG=AU.ctx.createGain();AU.showG.gain.value=0.4;sr2.connect(AU.showG);AU.showG.connect(AU.mus);AU.showEl=a2}au=AU.showEl}else{au=new Audio(SONG.file)}au.currentTime=0;au.loop=false;au.play().then(()=>{au.pause();au.currentTime=0}).catch(()=>{})}catch(e){au=null}
+ let au=null;try{if(AU.ctx){if(!AU.showEl){const a2=new Audio(SONG.file);a2.crossOrigin='anonymous';a2.preload='auto';const sr2=AU.ctx.createMediaElementSource(a2);AU.showG=AU.ctx.createGain();AU.showG.gain.value=0.9;sr2.connect(AU.showG);AU.showG.connect(AU.mus);AU.showEl=a2}au=AU.showEl}else{au=new Audio(SONG.file)}au.currentTime=0;au.loop=false;au.play().then(()=>{au.pause();au.currentTime=0}).catch(()=>{})}catch(e){au=null}
  SHOW={R,t0,spb,notes,pats,fx:[],total:notes.length+pats.length*3,step:0,next:t0,score:0,perfect:0,au,start:performance.now()+4500,lc:0,lp:0,end:SONG.dur+0.4,done:false,msg:'',msgT:0};S.tiket=0;
  P.pos.set(R.ox,0,R.oz+3.4);P.yaw=Math.PI;P.obj.userData.yaw=Math.PI;$('#hud').classList.remove('on');$('#showUI').classList.add('on');$('#shRes').classList.remove('on');$('#shScore').textContent='Skor 0/'+(notes.length+9);
  $('#shSong').textContent='KK48 · "Kota Kita"';{const Sh=SHOW;cdRun(Sh,()=>{Sh.start=performance.now();Sh.lc=0;Sh.lp=0;try{if(Sh.au){Sh.au.currentTime=0;Sh.au.play().catch(()=>{})}}catch(e){}toast('Ketuk lingkaran saat cincin sampai di tengah, dan gambar pola dengan jarimu saat muncul.','gold')})}}
